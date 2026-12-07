@@ -519,34 +519,105 @@
   /* ------------------------------------------------------------ maratona */
   function watchlist() {
     var done = store("doom.watch") || {}, mode = store("doom.watchMode") || "oficial";
-    var list = $("#watchList");
+    var list = $("#watchList"), byId = {};
+    D.watch.forEach(function (w) { byId[w.id] = w; });
     list.innerHTML = D.watch.map(function (w) {
-      return '<li class="witem" data-id="' + w.id + '" data-list="' + w.list + '" data-fast="' + !!w.fast + '"><span class="witem__n"></span><div><div class="witem__t">' + esc(w.t) + "<small>" + w.y + " · " + (w.m ? (w.m >= 300 ? "≈" + Math.round(w.m / 60) + "h" : w.m + " min") : "—") + "</small></div><p>" + esc(w.why) + '</p><div class="witem__tags">' + (w.list === "oficial" ? "<span>Coleção Disney+</span>" : '<span class="extra">Extra · ' + esc(w.where || "Disney+") + "</span>") + (w.fast ? '<span class="fast">Sem tempo</span>' : "") + '</div></div><label class="check"><input type="checkbox" aria-label="Já assisti ' + esc(w.t) + '"' + (done[w.id] ? " checked" : "") + "><span></span></label></li>";
+      var tag = w.list === "oficial" ? "<span>Coleção Disney+</span>" : w.list === "ultimato" ? '<span class="extra">Saga do Infinito</span>' : '<span class="extra">Extra · ' + esc(w.where || "Disney+") + "</span>";
+      return '<li class="witem" data-id="' + w.id + '"><span class="witem__n"></span><div><div class="witem__t">' + esc(w.t) + "<small>" + w.y + " · " + (w.m ? (w.m >= 300 ? "≈" + Math.round(w.m / 60) + "h" : w.m + " min") : "—") + "</small></div><p>" + esc(w.why) + '</p><div class="witem__tags">' + tag + '<span class="uni-tag">' + esc(D.watchUni[w.id] || "Terra-616") + "</span>" + (w.fast ? '<span class="fast">Sem tempo</span>' : "") + '</div></div><label class="check"><input type="checkbox" aria-label="Já assisti ' + esc(w.t) + '"' + (done[w.id] ? " checked" : "") + "><span></span></label></li>";
     }).join("");
+    // ids visíveis em cada modo, já na ordem de exibição
+    function ids(m) {
+      if (D.watchOrder[m]) return D.watchOrder[m];
+      return D.watch.filter(function (w) {
+        return m === "rapido" ? w.fast : m === "tudo" ? w.list !== "ultimato" : w.list === "oficial";
+      }).map(function (w) { return w.id; });
+    }
     function update() {
-      var vis = 0, seen = 0, mins = 0, n = 0;
+      var vis = ids(mode), seen = 0, mins = 0;
+      list.dataset.mode = mode;
       $$(".witem", list).forEach(function (li) {
-        var show = mode === "tudo" || (mode === "oficial" && li.dataset.list === "oficial") || (mode === "rapido" && li.dataset.fast === "true");
-        li.hidden = !show;
-        var w = D.watch.filter(function (x) { return x.id === li.dataset.id; })[0], on = !!done[w.id];
+        var i = vis.indexOf(li.dataset.id), w = byId[li.dataset.id], on = !!done[w.id];
+        li.hidden = i < 0;
+        li.style.order = i;
         li.classList.toggle("is-done", on);
-        if (show) { vis++; n++; li.querySelector(".witem__n").textContent = pad(n); if (on) seen++; else if (w.m) mins += w.m; }
+        if (i < 0) return;
+        li.querySelector(".witem__n").textContent = pad(i + 1);
+        if (on) seen++; else if (w.m) mins += w.m;
       });
-      $("#watchCount").textContent = seen + "/" + vis;
+      $("#watchCount").textContent = seen + "/" + vis.length;
       $("#watchHours").textContent = mins ? "≈" + (mins / 60).toFixed(1).replace(".", ",") + "h restantes" : "Pronto para o cinema!";
-      $("#watchRing").style.strokeDashoffset = String(327 * (1 - (vis ? seen / vis : 0)));
+      $("#watchRing").style.strokeDashoffset = String(327 * (1 - (vis.length ? seen / vis.length : 0)));
       $$("#watchModes button").forEach(function (b) { b.setAttribute("aria-checked", String(b.dataset.mode === mode)); });
+      if (!reduce && window.gsap) gsap.fromTo($$(".witem:not([hidden])", list), { opacity: 0, y: 14 }, { opacity: 1, y: 0, stagger: 0.03, duration: 0.6, ease: "expo.out", overwrite: true, clearProps: "opacity,transform" });
       if (window.ScrollTrigger) ScrollTrigger.refresh();
     }
     list.addEventListener("change", function (e) {
       var li = e.target.closest(".witem"); if (!li) return;
       done[li.dataset.id] = e.target.checked; store("doom.watch", done); update();
     });
+    function setMode(m) {
+      mode = m; store("doom.watchMode", mode); update();
+      var b = $('#watchModes [data-mode="' + m + '"]');
+      if (b && b.scrollIntoView) b.parentNode.scrollTo({ left: b.offsetLeft - 20, behavior: reduce ? "auto" : "smooth" });
+    }
     $("#watchModes").addEventListener("click", function (e) {
-      var b = e.target.closest("button"); if (!b) return;
-      mode = b.dataset.mode; store("doom.watchMode", mode); update();
+      var b = e.target.closest("button"); if (b) setMode(b.dataset.mode);
     });
     update();
+    searches(setMode);
+  }
+
+  /* --------------------------------- as buscas do Google, respondidas */
+  function searches(setMode) {
+    var listEl = $("#qList"), ans = $("#qAns"), cur = -1;
+    var arrow = '<svg class="qi__go" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 17 7 7M7 15V7h8"/></svg>';
+    var lens = '<svg class="qi__lens" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>';
+    listEl.innerHTML = D.searches.map(function (s, i) {
+      return '<li><button class="qi" role="tab" id="qt' + i + '" aria-controls="qAns" aria-selected="false" data-i="' + i + '">' + lens + "<span>" + esc(s.q) + "</span>" + arrow + "</button></li>";
+    }).join("");
+    function show(i, fromUser) {
+      if (i === cur) return;
+      cur = i;
+      var s = D.searches[i];
+      $$(".qi", listEl).forEach(function (b, k) { b.setAttribute("aria-selected", String(k === i)); b.tabIndex = k === i ? 0 : -1; });
+      ans.setAttribute("aria-labelledby", "qt" + i);
+      ans.innerHTML = '<p class="qans__k">Resposta · ' + pad(i + 1) + "/" + pad(D.searches.length) + '</p><p class="qans__big"><b>' + esc(s.big) + "</b><span>" + esc(s.unit) + '</span></p><p class="qans__a">' + esc(s.a) + '</p><div class="qans__cta"><button class="btn btn--doom btn--small" data-go="' + s.mode + '">Ver a lista ↓</button>' + (s.link ? '<a class="btn btn--ghost btn--small" href="' + s.link.url + '" target="_blank" rel="noopener">' + esc(s.link.t) + " ↗</a>" : "") + "</div>";
+      if (!reduce && window.gsap) {
+        gsap.timeline()
+          .fromTo(ans, { clipPath: "inset(0 0 100% 0 round 18px)" }, { clipPath: "inset(0 0 0% 0 round 18px)", duration: 0.7, ease: "expo.out" })
+          .from(ans.children, { y: 18, opacity: 0, stagger: 0.06, duration: 0.6, ease: "expo.out" }, 0.1)
+          .from(".qans__big b", { scale: 0.6, filter: "blur(8px)", duration: 0.8, ease: "back.out(2)" }, 0.12);
+      }
+      setMode(s.mode);
+      if (fromUser && matchMedia("(max-width: 899px)").matches) ans.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    }
+    listEl.addEventListener("click", function (e) {
+      var b = e.target.closest(".qi"); if (b) show(+b.dataset.i, true);
+    });
+    listEl.addEventListener("keydown", function (e) {
+      var d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return;
+      e.preventDefault();
+      var n = (cur + d + D.searches.length) % D.searches.length; show(n, false); $("#qt" + n).focus();
+    });
+    ans.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-go]"); if (!b) return;
+      var t = $("#watchTop");
+      if (lenis) lenis.scrollTo(t, { offset: -(70 + 10), duration: 1.2 }); else t.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+    });
+    // primeira resposta sem trocar o modo salvo do visitante
+    var saved = store("doom.watchMode");
+    show(0, false);
+    if (saved) setMode(saved);
+    // digitação da busca quando a seção entra na tela
+    var q = "tudo para assistir antes de doomsday", typed = $("#qType");
+    if (reduce || !window.gsap || !window.ScrollTrigger) { typed.textContent = q; $("#qbox").classList.add("is-on"); return; }
+    var o = { n: 0 };
+    gsap.set(".qi", { opacity: 0, y: 16 });
+    gsap.timeline({ scrollTrigger: { trigger: "#qbox", start: "top 78%", once: true } })
+      .fromTo("#qbox .qbox__bar", { clipPath: "inset(0 100% 0 0 round 999px)" }, { clipPath: "inset(0 0% 0 0 round 999px)", duration: 0.9, ease: "expo.out" })
+      .to(o, { n: q.length, duration: 1.6, ease: "none", onUpdate: function () { typed.textContent = q.slice(0, Math.round(o.n)); } }, 0.3)
+      .to(".qi", { opacity: 1, y: 0, stagger: 0.07, duration: 0.7, ease: "expo.out" }, "-=0.2")
+      .add(function () { $("#qbox").classList.add("is-on"); });
   }
 
   /* -------------------------------------------------------------- konami */

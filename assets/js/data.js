@@ -545,7 +545,45 @@ window.DOOM = {
     { id: "quant", list: "extra", t: "Homem-Formiga e a Vespa: Quantumania", y: 2023, m: 125, why: "Cassie adulta e o último filme de Scott.", fast: false },
     { id: "x3", list: "extra", t: "X-Men: O Confronto Final", y: 2006, m: 104, why: "O Fera de Kelsey Grammer e o fim (?) da Mística da Fox.", fast: false },
     { id: "dofp", list: "extra", t: "X-Men: Dias de um Futuro Esquecido", y: 2014, m: 132, why: "A última vez que vimos Xavier, Magneto e Ciclope originais — e Sentinelas.", fast: false },
-    { id: "marvels", list: "extra", t: "As Marvels", y: 2023, m: 105, why: "A cena pós-créditos com o Fera da Fox no MCU.", fast: false }
+    { id: "marvels", list: "extra", t: "As Marvels", y: 2023, m: 105, why: "A cena pós-créditos com o Fera da Fox no MCU.", fast: false },
+
+    { id: "im1", list: "ultimato", t: "Homem de Ferro", y: 2008, m: 126, why: "Onde tudo começa: Tony Stark e o “Eu sou o Homem de Ferro”." },
+    { id: "gotg", list: "ultimato", t: "Guardiões da Galáxia", y: 2014, m: 121, why: "Nebulosa, Gamora e a Joia do Poder." },
+    { id: "cw", list: "ultimato", t: "Capitão América: Guerra Civil", y: 2016, m: 147, why: "A briga que separa os Vingadores e deixa Tony e Steve sem se falar." },
+    { id: "rag", list: "ultimato", t: "Thor: Ragnarok", y: 2017, m: 130, why: "Asgard cai, e Thor e Hulk entram na nave que Thanos ataca." },
+    { id: "aw", list: "ultimato", t: "Homem-Formiga e a Vespa", y: 2018, m: 118, why: "O reino quântico: a cena pós-créditos é a chave da viagem no tempo." },
+    { id: "cm", list: "ultimato", t: "Capitã Marvel", y: 2019, m: 123, why: "Carol Danvers e o pager de Fury. Ela aparece no fim de Guerra Infinita." }
+  ],
+
+  // ordem da história: as três Terras que se encontram no filme (u) e a posição em cada uma (c)
+  watchOrder: {
+    historia: ["cap1", "av1", "iw", "eg", "loki", "shang", "nwh", "mom", "wf", "bnw", "tb", "xmen", "x2", "dw", "ff"],
+    destino: ["mom", "ff", "encore", "bnd", "loki"],
+    ultimato: ["im1", "cap1", "av1", "gotg", "cw", "rag", "aw", "iw", "cm"]
+  },
+  watchUni: { xmen: "Terra-10005", x2: "Terra-10005", dw: "Terra-10005", ff: "Terra-828" },
+
+  // o que o Google sugere ao buscar “tudo para assistir antes de doomsday” (dez/2026) e a nossa resposta
+  searches: [
+    { q: "lista de filmes para assistir doomsday", mode: "oficial", big: "15", unit: "títulos",
+      a: "A lista que vale é a oficial do Disney+: 14 filmes e a série Loki. Dá umas 42 horas, ou 6 títulos se você estiver sem tempo." },
+    { q: "quais filmes assistir para entender vingadores: doomsday em ordem", mode: "historia", big: "3", unit: "Terras",
+      a: "Em ordem da história: primeiro a Terra-616 (Capitão América até Thunderbolts*), depois os X-Men da Fox (Terra-10005) e, por fim, o Quarteto Fantástico (Terra-828). O filme é justamente o encontro dessas três Terras." },
+    { q: "15 filmes para assistir antes de doomsday", mode: "oficial", big: "14+1", unit: "filmes + série",
+      a: "Os “15 filmes” são, na verdade, 14 filmes e uma série (Loki, temporadas 1 e 2). Vão de X-Men (2000) a Quarteto Fantástico: Primeiros Passos (2025)." },
+    { q: "marvel divulga filmes para assistir antes de doomsday", mode: "oficial", big: "ago", unit: "2026",
+      a: "A Marvel e o Disney+ divulgaram a coleção “Contagem regressiva para Vingadores: Doutor Destino” em agosto de 2026. Ela dispensa rever a franquia inteira e se concentra em Vingadores, X-Men, multiverso e heróis novos.",
+      link: { t: "Ver a coleção no Disney+", url: "https://www.disneyplus.com/pt-br/browse/page-cfb0556c-d5f9-4022-9bf3-e28af2ced14d" } },
+    { q: "filmes para assistir antes de vingadores doomsday disney", mode: "oficial", big: "D+", unit: "num lugar só",
+      a: "Todos os títulos ficam juntos numa coleção do Disney+. Os extras saíram depois: Homem-Aranha: Um Novo Dia está nos cinemas e no digital, e o Ultimato Encore foi relançado nos cinemas.",
+      link: { t: "Abrir a coleção no Disney+", url: "https://www.disneyplus.com/pt-br/browse/page-cfb0556c-d5f9-4022-9bf3-e28af2ced14d" } },
+    { q: "o que assistir antes de vingadores: ultimato", mode: "ultimato", big: "9", unit: "filmes",
+      a: "Começou agora e quer chegar a Ultimato primeiro? Estes 9 filmes contam o essencial da Saga do Infinito sem precisar ver os 22." },
+    { q: "lista oficial de filmes para assistir antes de vingadores doomsday", mode: "oficial", big: "15", unit: "oficiais",
+      a: "É esta, na ordem em que o Disney+ apresenta. Marque o que já viu: o progresso fica salvo neste aparelho.",
+      link: { t: "Fonte: Marvel.com", url: "https://www.marvel.com/articles/movies/avengers-doomsday-what-to-watch-guide-movies-shows-disney-plus" } },
+    { q: "quais filmes assistir para entender vingadores: doutor destino", mode: "destino", big: "5", unit: "pistas",
+      a: "Para entender o próprio Destino: as Incursões em Multiverso da Loucura, a primeira aparição dele em Quarteto Fantástico, as cenas novas do Ultimato Encore, Um Novo Dia e a TVA de Loki. Para a história nos quadrinhos, veja a seção Quem é Destino." }
   ],
 
   faq: [

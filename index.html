@@ -424,13 +424,24 @@
         <header class="section-head">
           <p class="eyebrow"><i>10</i> Antes do cinema</p>
           <h2 id="marTitle" data-split>O que assistir antes</h2>
-          <p class="lead" data-reveal>A lista oficial da coleção <em>Contagem para Vingadores: Doutor Destino</em> do Disney+ (15 títulos), uma versão de emergência e os extras que saíram depois. Marque o que já viu: guardamos o seu progresso neste aparelho.</p>
+          <p class="lead" data-reveal>As 8 dúvidas que mais aparecem no Google, respondidas. Inclui a lista oficial do Disney+ (15 títulos), a ordem da história, uma versão para quem está sem tempo, o caminho até Ultimato e o que ver para entender o Destino. Marque o que já viu: o seu progresso fica salvo neste aparelho.</p>
         </header>
-        <div class="watch-top" data-reveal>
-          <div class="seg seg--big" role="radiogroup" aria-label="Modo da maratona" id="watchModes">
+        <div class="qbox" id="qbox">
+          <div class="qbox__bar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span id="qType"></span><i class="qbox__caret"></i></div>
+          <p class="qbox__hint">O que todo mundo pesquisa — toque numa busca para ver a resposta</p>
+          <div class="qbox__grid">
+            <ul class="qbox__list" id="qList" role="tablist" aria-label="Buscas mais feitas"></ul>
+            <div class="qans" id="qAns" role="tabpanel" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="watch-top" id="watchTop" data-reveal>
+          <div class="seg seg--big seg--scroll" role="radiogroup" aria-label="Modo da maratona" id="watchModes">
             <button role="radio" aria-checked="true" data-mode="oficial">Oficial · 15</button>
+            <button role="radio" aria-checked="false" data-mode="historia">Em ordem</button>
             <button role="radio" aria-checked="false" data-mode="rapido">Sem tempo · 6</button>
+            <button role="radio" aria-checked="false" data-mode="destino">Entender Destino</button>
             <button role="radio" aria-checked="false" data-mode="tudo">Completo + extras</button>
+            <button role="radio" aria-checked="false" data-mode="ultimato">Antes de Ultimato</button>
           </div>
           <div class="watch-progress">
             <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="ring-bg"/><circle cx="60" cy="60" r="52" class="ring" id="watchRing"/></svg>
