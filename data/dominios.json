@@ -1,0 +1,1562 @@
+{
+ "meta": {
+  "titulo": "Domínios do Mundo Bélico (Battleworld) — Guerras Secretas, HQ de 2015",
+  "contagem": {
+   "total_no_arquivo": 64,
+   "numerados_no_mapa_da_hq": 41,
+   "nota": "A fonte A numera 41 entradas no mapa (#1 Greenland a #41 Escudo), mais sub-áreas (19A, 20A-D, 21A-D, 22A-C, 41A). '44' não foi confirmado em nenhuma fonte lida. Itens #42-#59 ficam fora do mapa; a paródia Secret Wars Too e domínios sem nome foram excluídos."
+  },
+  "muralha": "O Escudo separa 3 domínios do resto. As fontes não dizem em que direção fica: o 'sul' é escolha artística do site.",
+  "origem_dos_dados": {
+   "1984": "outro Mundo Bélico (o primeiro), não entra aqui",
+   "2015": "todos os domínios deste arquivo",
+   "cinema": "nada aqui; spoilers dos filmes ficam atrás de botão no site"
+  },
+  "fontes": {
+   "A": "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
+   "B": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
+  }
+ },
+ "dominios": [
+  {
+   "id": "greenland",
+   "nome": "Greenland",
+   "nome_pt": "Gamamundo",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Sem governante",
+   "origem_hq": "Planet Hulk",
+   "resumo": "Domínio da série Planet Hulk.",
+   "clima": "deserto",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 78.4,
+    "lon": -180.0,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "dunas ocre",
+   "cor": "#c98a3c",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "dystopia",
+   "nome": "Dystopia",
+   "nome_pt": "Distopia",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Sem governante",
+   "origem_hq": "Future Imperfect",
+   "resumo": "Domínio da série Future Imperfect.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 75.1,
+    "lon": -42.5,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "domain-of-apocalypse",
+   "nome": "Domain of Apocalypse",
+   "nome_pt": "Domínio de Apocalipse",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Sem governante",
+   "origem_hq": "Age of Apocalypse",
+   "resumo": "Domínio da série Age of Apocalypse.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 71.8,
+    "lon": 95.0,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "egyptia",
+   "nome": "Egyptia",
+   "nome_pt": "Egípcia",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Khonshu e Bast",
+   "origem_hq": "Forever Yesterday; série principal; Secret Wars Journal",
+   "resumo": "Domínio da série Forever Yesterday; série principal; Secret Wars Journal.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 68.5,
+    "lon": -127.5,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
+    "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
+   ],
+   "confianca": "alta (2 fontes)"
+  },
+  {
+   "id": "technopolis",
+   "nome": "Technopolis",
+   "nome_pt": "Tecnópolis",
+   "nome_pt_origem": "Panini",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Kiri Oshiro",
+   "origem_hq": "Armor Wars",
+   "resumo": "Domínio da série Armor Wars.",
+   "clima": "cidade de alta tecnologia",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 65.2,
+    "lon": 10.0,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "torres de vidro e neon",
+   "cor": "#4fc3ff",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "valley-of-doom",
+   "nome": "Valley of Doom",
+   "nome_pt": "Vale de Destino",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Governador Roxxon",
+   "origem_hq": "1872",
+   "resumo": "Domínio da série 1872.",
+   "clima": "faroeste",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 61.9,
+    "lon": 147.5,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "cânions vermelhos",
+   "cor": "#b4553a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "spider-island",
+   "nome": "Spider-Island",
+   "nome_pt": "Ilha-Aranha",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Peter Parker",
+   "origem_hq": "Spider-Island",
+   "resumo": "Domínio da série Spider-Island.",
+   "clima": "infestada de homens-aranha",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 58.6,
+    "lon": -75.0,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "the-regency",
+   "nome": "The Regency",
+   "nome_pt": "A Regência",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Sem governante",
+   "origem_hq": "Amazing Spider-Man: Renew Your Vows",
+   "resumo": "Domínio da série Amazing Spider-Man: Renew Your Vows.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 55.3,
+    "lon": 62.6,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "king-james-england",
+   "nome": "King James' England",
+   "nome_pt": "Inglaterra do Rei James",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Charles Xavier",
+   "origem_hq": "1602: Witch Hunter Angela",
+   "resumo": "Domínio da série 1602: Witch Hunter Angela.",
+   "clima": "Inglaterra elisabetana",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 52.0,
+    "lon": -159.9,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "weirdworld",
+   "nome": "Weirdworld",
+   "nome_pt": "Mundo Estranho",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Rainha Bruxa le Fay",
+   "origem_hq": "Weirdworld",
+   "resumo": "Domínio da série Weirdworld.",
+   "clima": "ilha flutuante, magia",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 48.8,
+    "lon": -22.4,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "ilhas e mar",
+   "cor": "#2f9fb0",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "kun-lun",
+   "nome": "K'un-L'un",
+   "nome_pt": "K'un-L'un",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Imperador Shang-Chi",
+   "origem_hq": "Master of Kung Fu",
+   "resumo": "Domínio da série Master of Kung Fu.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 45.5,
+    "lon": 115.1,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "utopolis",
+   "nome": "Utopolis",
+   "nome_pt": "Utopolis",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Hyperion",
+   "origem_hq": "Squadron Sinister",
+   "resumo": "Domínio da série Squadron Sinister.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 42.2,
+    "lon": -107.4,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
+    "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
+   ],
+   "confianca": "alta (2 fontes)"
+  },
+  {
+   "id": "new-mars",
+   "nome": "New Mars",
+   "nome_pt": "Nova Marte",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "não informado",
+   "origem_hq": "não informado",
+   "resumo": "Aparece no mapa; sem detalhes nas fontes.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 38.9,
+    "lon": 30.1,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte); governante não informado"
+  },
+  {
+   "id": "doomgard",
+   "nome": "Doomgard",
+   "nome_pt": "Doomgard",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "não informado",
+   "origem_hq": "Thors",
+   "resumo": "Lar da Tropa Thor, a polícia do Mundo Bélico.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 35.6,
+    "lon": 167.6,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
+    "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
+   ],
+   "confianca": "alta (2 fontes); governante não informado"
+  },
+  {
+   "id": "higher-avalon",
+   "nome": "Higher Avalon",
+   "nome_pt": "Alta Avalon",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Brian Braddock",
+   "origem_hq": "série principal",
+   "resumo": "Domínio da série série principal.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 32.3,
+    "lon": -54.9,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
+    "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
+   ],
+   "confianca": "alta (2 fontes)"
+  },
+  {
+   "id": "arachnia",
+   "nome": "Arachnia",
+   "nome_pt": "Aracnia",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Sem governante",
+   "origem_hq": "Spider-Verse",
+   "resumo": "Domínio da série Spider-Verse.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 29.0,
+    "lon": 82.6,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "marville",
+   "nome": "Marville",
+   "nome_pt": "Marville",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "não informado",
+   "origem_hq": "Giant-Size Little Marvel: AvX",
+   "resumo": "Domínio da série Giant-Size Little Marvel: AvX.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 25.7,
+    "lon": -139.9,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte); governante não informado"
+  },
+  {
+   "id": "isle-of-agamotto",
+   "nome": "Isle of Agamotto",
+   "nome_pt": "Ilha de Agamotto",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Sem governante",
+   "origem_hq": "série principal",
+   "resumo": "Ilha secreta do Doutor Estranho.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 22.4,
+    "lon": -2.4,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "ilhas e mar",
+   "cor": "#2f9fb0",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
+    "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
+   ],
+   "confianca": "alta (2 fontes)"
+  },
+  {
+   "id": "doomstadt",
+   "nome": "Doomstadt",
+   "nome_pt": "Doomstadt",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Deus Imperador Destino",
+   "origem_hq": "série principal; Runaways; Ghost Racers",
+   "resumo": "Capital do Mundo Bélico; Castelo Destino fica aqui.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 20.0,
+    "lon": 0.0,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#2dff8a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
+    "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
+   ],
+   "confianca": "alta (2 fontes)"
+  },
+  {
+   "id": "norseheim",
+   "nome": "Norseheim",
+   "nome_pt": "Norseheim",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "parte de outro domínio",
+   "parte_de": "doomstadt",
+   "governante": "Deus Imperador Destino",
+   "origem_hq": "Future Imperfect",
+   "resumo": "Domínio da série Future Imperfect.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 16.0,
+    "lon": 6.0,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "kingdom-of-manhattan",
+   "nome": "Kingdom of Manhattan",
+   "nome_pt": "Reino de Manhattan",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "não informado",
+   "origem_hq": "não informado",
+   "resumo": "Aparece no mapa; sem detalhes nas fontes.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 15.9,
+    "lon": -87.4,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte); governante não informado"
+  },
+  {
+   "id": "new-attilan",
+   "nome": "New Attilan",
+   "nome_pt": "Nova Attilan",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "parte de outro domínio",
+   "parte_de": "kingdom-of-manhattan",
+   "governante": "Raio Negro (Blackagar Boltagon)",
+   "origem_hq": "Inhumans: Attilan Rising",
+   "resumo": "Domínio da série Inhumans: Attilan Rising.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 11.9,
+    "lon": -81.4,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "manhattan-616",
+   "nome": "Earth-616 Manhattan",
+   "nome_pt": "Manhattan da Terra-616",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "parte de outro domínio",
+   "parte_de": "kingdom-of-manhattan",
+   "governante": "Raio Negro (Blackagar Boltagon)",
+   "origem_hq": "Ultimate End",
+   "resumo": "Domínio da série Ultimate End.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 11.9,
+    "lon": -75.4,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "manhattan-1610",
+   "nome": "Earth-1610 Manhattan",
+   "nome_pt": "Manhattan da Terra-1610",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "parte de outro domínio",
+   "parte_de": "kingdom-of-manhattan",
+   "governante": "Raio Negro (Blackagar Boltagon)",
+   "origem_hq": "Ultimate End",
+   "resumo": "Domínio da série Ultimate End.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 11.9,
+    "lon": -69.4,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "monster-metropolis",
+   "nome": "Manhattan: Monster Metropolis",
+   "nome_pt": "Metrópole Monstro",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "parte de outro domínio",
+   "parte_de": "kingdom-of-manhattan",
+   "governante": "Sem governante",
+   "origem_hq": "Mrs. Deadpool and the Howling Commandos",
+   "resumo": "Domínio da série Mrs. Deadpool and the Howling Commandos.",
+   "clima": "subterrâneo",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 11.9,
+    "lon": -63.4,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "city",
+   "nome": "City",
+   "nome_pt": "Cidade",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "não informado",
+   "origem_hq": "não informado",
+   "resumo": "Aparece no mapa; sem detalhes nas fontes.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 12.6,
+    "lon": 50.2,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "torres de vidro e neon",
+   "cor": "#4fc3ff",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte); governante não informado"
+  },
+  {
+   "id": "holy-wood",
+   "nome": "Holy Wood",
+   "nome_pt": "Holy Wood",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "parte de outro domínio",
+   "parte_de": "city",
+   "governante": "Destruído",
+   "origem_hq": "The Korvac Saga",
+   "resumo": "Domínio da série The Korvac Saga.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 8.6,
+    "lon": 56.2,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "forest-hills",
+   "nome": "Forest Hills",
+   "nome_pt": "Forest Hills",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "parte de outro domínio",
+   "parte_de": "city",
+   "governante": "Destruído",
+   "origem_hq": "The Korvac Saga",
+   "resumo": "Domínio da série The Korvac Saga.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 8.6,
+    "lon": 62.2,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "yinsen-city",
+   "nome": "Yinsen City",
+   "nome_pt": "Cidade Yinsen",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "parte de outro domínio",
+   "parte_de": "city",
+   "governante": "Big Boss Hill",
+   "origem_hq": "Captain Britain and the Mighty Defenders",
+   "resumo": "Domínio da série Captain Britain and the Mighty Defenders.",
+   "clima": "não informado",
+   "vizinhos": [
+    "warzone"
+   ],
+   "posicao": {
+    "lat": 8.6,
+    "lon": 68.2,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "torres de vidro e neon",
+   "cor": "#4fc3ff",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "mondo-city",
+   "nome": "Mondo City",
+   "nome_pt": "Cidade Mondo",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "parte de outro domínio",
+   "parte_de": "city",
+   "governante": "Big Boss Hill",
+   "origem_hq": "Captain Britain and the Mighty Defenders",
+   "resumo": "Domínio da série Captain Britain and the Mighty Defenders.",
+   "clima": "não informado",
+   "vizinhos": [
+    "yinsen-city"
+   ],
+   "posicao": {
+    "lat": 8.6,
+    "lon": 74.2,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "torres de vidro e neon",
+   "cor": "#4fc3ff",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "warzone",
+   "nome": "Warzone",
+   "nome_pt": "Zona de Guerra",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "não informado",
+   "origem_hq": "Civil War",
+   "resumo": "Domínio da série Civil War.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 9.3,
+    "lon": -172.3,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte); governante não informado"
+  },
+  {
+   "id": "the-iron",
+   "nome": "The Iron",
+   "nome_pt": "O Ferro",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "parte de outro domínio",
+   "parte_de": "warzone",
+   "governante": "Jennifer Walters e Peter Parker",
+   "origem_hq": "Civil War",
+   "resumo": "Domínio da série Civil War.",
+   "clima": "não informado",
+   "vizinhos": [
+    "the-divide"
+   ],
+   "posicao": {
+    "lat": 5.3,
+    "lon": -166.3,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "the-divide",
+   "nome": "The Divide",
+   "nome_pt": "A Divisa",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "parte de outro domínio",
+   "parte_de": "warzone",
+   "governante": "Jennifer Walters e Peter Parker",
+   "origem_hq": "Civil War",
+   "resumo": "Domínio da série Civil War.",
+   "clima": "não informado",
+   "vizinhos": [
+    "the-iron",
+    "the-blue"
+   ],
+   "posicao": {
+    "lat": 5.3,
+    "lon": -160.3,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "the-blue",
+   "nome": "The Blue",
+   "nome_pt": "O Azul",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "parte de outro domínio",
+   "parte_de": "warzone",
+   "governante": "Jennifer Walters e Peter Parker",
+   "origem_hq": "Civil War",
+   "resumo": "Domínio da série Civil War.",
+   "clima": "não informado",
+   "vizinhos": [
+    "the-divide"
+   ],
+   "posicao": {
+    "lat": 5.3,
+    "lon": -154.3,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "new-quack-city",
+   "nome": "New Quack City",
+   "nome_pt": "Nova Quack City",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "não informado",
+   "origem_hq": "Howard the Human",
+   "resumo": "Domínio da série Howard the Human.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 6.0,
+    "lon": -34.8,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "torres de vidro e neon",
+   "cor": "#4fc3ff",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte); governante não informado"
+  },
+  {
+   "id": "far-east",
+   "nome": "Far East",
+   "nome_pt": "Extremo Oriente",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "não informado",
+   "origem_hq": "Where Monsters Dwell",
+   "resumo": "Domínio da série Where Monsters Dwell.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": 2.7,
+    "lon": 102.7,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte); governante não informado"
+  },
+  {
+   "id": "valley-of-flame",
+   "nome": "Valley of Flame",
+   "nome_pt": "Vale das Chamas",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "não informado",
+   "origem_hq": "Where Monsters Dwell",
+   "resumo": "Domínio da série Where Monsters Dwell.",
+   "clima": "selva pré-histórica",
+   "vizinhos": [],
+   "posicao": {
+    "lat": -0.6,
+    "lon": -119.8,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "cânions vermelhos",
+   "cor": "#b4553a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte); governante não informado"
+  },
+  {
+   "id": "hydra-empire",
+   "nome": "Hydra Empire",
+   "nome_pt": "Império Hidra",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Confederação Unida da Hidra",
+   "origem_hq": "Hail Hydra",
+   "resumo": "Domínio da série Hail Hydra.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": -3.9,
+    "lon": 17.7,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "2099",
+   "nome": "2099",
+   "nome_pt": "2099",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Miguel Stone",
+   "origem_hq": "Secret Wars 2099",
+   "resumo": "Domínio da série Secret Wars 2099.",
+   "clima": "cidade futurista",
+   "vizinhos": [],
+   "posicao": {
+    "lat": -7.2,
+    "lon": 155.2,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "torres de vidro e neon",
+   "cor": "#4fc3ff",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "hala-field",
+   "nome": "Hala Field",
+   "nome_pt": "Campo de Hala",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Jacqueline Cochran",
+   "origem_hq": "Captain Marvel and the Carol Corps",
+   "resumo": "Domínio da série Captain Marvel and the Carol Corps.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": -10.5,
+    "lon": -67.3,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "monarchy-of-m",
+   "nome": "Monarchy of M",
+   "nome_pt": "Monarquia de M",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Rei Erik Magnus",
+   "origem_hq": "House of M",
+   "resumo": "Domínio da série House of M.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": -13.8,
+    "lon": 70.2,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "sentinel-territories",
+   "nome": "Sentinel Territories",
+   "nome_pt": "Territórios Sentinela",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Presidente Robert Kelly",
+   "origem_hq": "Years of Future Past",
+   "resumo": "Domínio da série Years of Future Past.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": -17.0,
+    "lon": -152.3,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "wastelands",
+   "nome": "Wastelands",
+   "nome_pt": "Terras Devastadas",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "não informado",
+   "origem_hq": "Old Man Logan",
+   "resumo": "Domínio da série Old Man Logan.",
+   "clima": "deserto",
+   "vizinhos": [],
+   "posicao": {
+    "lat": -20.3,
+    "lon": -14.8,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "dunas ocre",
+   "cor": "#c98a3c",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte); governante não informado"
+  },
+  {
+   "id": "mutopia",
+   "nome": "Mutopia",
+   "nome_pt": "Mutopia",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "não informado",
+   "origem_hq": "E is For Extinction",
+   "resumo": "Domínio da série E is For Extinction.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": -23.6,
+    "lon": 122.7,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte); governante não informado"
+  },
+  {
+   "id": "westchester",
+   "nome": "Westchester",
+   "nome_pt": "Westchester",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Presidente Robert Kelly",
+   "origem_hq": "X-Men '92",
+   "resumo": "Domínio da série X-Men '92.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": -26.9,
+    "lon": -99.8,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "killville",
+   "nome": "Killville",
+   "nome_pt": "Killville",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "MODOK",
+   "origem_hq": "MODOK Assassin",
+   "resumo": "Domínio da série MODOK Assassin.",
+   "clima": "devastada por guerra",
+   "vizinhos": [],
+   "posicao": {
+    "lat": -30.2,
+    "lon": 37.8,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "arcadia",
+   "nome": "Arcadia",
+   "nome_pt": "Arcádia",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Jennifer Walters",
+   "origem_hq": "A-Force",
+   "resumo": "Domínio da série A-Force.",
+   "clima": "nação insular",
+   "vizinhos": [],
+   "posicao": {
+    "lat": -33.5,
+    "lon": 175.3,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "ilhas e mar",
+   "cor": "#2f9fb0",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
+    "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
+   ],
+   "confianca": "alta (2 fontes)"
+  },
+  {
+   "id": "bar-sinister",
+   "nome": "Bar Sinister",
+   "nome_pt": "Bar Sinistro",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Senhor Sinistro",
+   "origem_hq": "série principal; Secret Wars Journal",
+   "resumo": "Domínio da série série principal; Secret Wars Journal.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": {
+    "lat": -36.8,
+    "lon": -47.2,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
+    "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
+   ],
+   "confianca": "alta (2 fontes)"
+  },
+  {
+   "id": "limbo",
+   "nome": "Limbo",
+   "nome_pt": "Limbo",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Madelyne Pryor",
+   "origem_hq": "Inferno",
+   "resumo": "Domínio da série Inferno.",
+   "clima": "infernal",
+   "vizinhos": [],
+   "posicao": {
+    "lat": -40.1,
+    "lon": 90.3,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "fendas de lava",
+   "cor": "#ff4433",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "deadlands",
+   "nome": "Deadlands",
+   "nome_pt": "Terras Mortas",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "além do Escudo",
+   "parte_de": null,
+   "governante": "Fora da jurisdição de Destino",
+   "origem_hq": "Marvel Zombies",
+   "resumo": "Além do Escudo: zumbis.",
+   "clima": "apocalipse zumbi",
+   "vizinhos": [
+    "shield"
+   ],
+   "posicao": {
+    "lat": -72.0,
+    "lon": -60,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "terra morta cinzenta",
+   "cor": "#5b6b55",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
+    "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
+   ],
+   "confianca": "alta (2 fontes)"
+  },
+  {
+   "id": "perfection",
+   "nome": "Perfection",
+   "nome_pt": "Perfeição",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "além do Escudo",
+   "parte_de": null,
+   "governante": "Fora da jurisdição de Destino",
+   "origem_hq": "Age of Ultron",
+   "resumo": "Além do Escudo: drones de Ultron.",
+   "clima": "não informado",
+   "vizinhos": [
+    "shield"
+   ],
+   "posicao": {
+    "lat": -72.0,
+    "lon": 60,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
+    "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
+   ],
+   "confianca": "alta (2 fontes)"
+  },
+  {
+   "id": "new-xandar",
+   "nome": "New Xandar",
+   "nome_pt": "Nova Xandar",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "além do Escudo",
+   "parte_de": null,
+   "governante": "Fora da jurisdição de Destino",
+   "origem_hq": "The Infinity Gauntlet",
+   "resumo": "Além do Escudo: criaturas da Onda de Aniquilação.",
+   "clima": "não informado",
+   "vizinhos": [
+    "shield"
+   ],
+   "posicao": {
+    "lat": -72.0,
+    "lon": 180,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
+    "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
+   ],
+   "confianca": "alta (2 fontes)"
+  },
+  {
+   "id": "shield",
+   "nome": "Shield",
+   "nome_pt": "O Escudo",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "domínio do mapa",
+   "parte_de": null,
+   "governante": "Desmoronou",
+   "origem_hq": "Siege",
+   "resumo": "Muralha (antes chamada de \"Muro\") que separa Terras Mortas, Perfeição e Nova Xandar do resto. É também um Coisa gigante e consciente; cai na edição #6.",
+   "clima": "não informado",
+   "vizinhos": [
+    "deadlands",
+    "perfection",
+    "new-xandar"
+   ],
+   "posicao": {
+    "lat": -55.0,
+    "lon": 0.0,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
+    "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
+   ],
+   "confianca": "alta (2 fontes)"
+  },
+  {
+   "id": "subterranea",
+   "nome": "Subterranea",
+   "nome_pt": "Subterrânea",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "parte de outro domínio",
+   "parte_de": "shield",
+   "governante": "Homem-Toupeira",
+   "origem_hq": "Secret Wars Journal",
+   "resumo": "Domínio da série Secret Wars Journal.",
+   "clima": "subterrâneo",
+   "vizinhos": [
+    "shield"
+   ],
+   "posicao": {
+    "lat": -59.0,
+    "lon": 6.0,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "média (1 fonte)"
+  },
+  {
+   "id": "breakland",
+   "nome": "Breakland",
+   "nome_pt": "Breakland",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "fora do mapa",
+   "parte_de": null,
+   "governante": "Destruído",
+   "origem_hq": "Siege",
+   "resumo": "Domínio da série Siege.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": null,
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "baixa: fora do mapa da HQ"
+  },
+  {
+   "id": "x-topia",
+   "nome": "X-Topia",
+   "nome_pt": "X-Topia",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "fora do mapa",
+   "parte_de": null,
+   "governante": "Rachel Grey",
+   "origem_hq": "X-Tinction Agenda",
+   "resumo": "Domínio da série X-Tinction Agenda.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": null,
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "baixa: fora do mapa da HQ"
+  },
+  {
+   "id": "old-town",
+   "nome": "Old Town",
+   "nome_pt": "Old Town",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "fora do mapa",
+   "parte_de": null,
+   "governante": "não informado",
+   "origem_hq": "Secret Wars Journal",
+   "resumo": "Domínio da série Secret Wars Journal.",
+   "clima": "não informado",
+   "vizinhos": [
+    "domain-of-apocalypse"
+   ],
+   "posicao": null,
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "baixa: fora do mapa da HQ; governante não informado"
+  },
+  {
+   "id": "walled-city",
+   "nome": "Walled City of New York",
+   "nome_pt": "Cidade Murada de Nova York",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "fora do mapa",
+   "parte_de": null,
+   "governante": "não informado",
+   "origem_hq": "Hank Johnson, Agent of Hydra",
+   "resumo": "Domínio da série Hank Johnson, Agent of Hydra.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": null,
+   "visual": "torres de vidro e neon",
+   "cor": "#4fc3ff",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "baixa: fora do mapa da HQ; governante não informado"
+  },
+  {
+   "id": "bug-world",
+   "nome": "Bug World",
+   "nome_pt": "Mundo Inseto",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "fora do mapa",
+   "parte_de": null,
+   "governante": "não informado",
+   "origem_hq": "Hank Johnson, Agent of Hydra",
+   "resumo": "Domínio da série Hank Johnson, Agent of Hydra.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": null,
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "baixa: fora do mapa da HQ; governante não informado"
+  },
+  {
+   "id": "metropolitia",
+   "nome": "Metropolitia",
+   "nome_pt": "Metropolitia",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "fora do mapa",
+   "parte_de": null,
+   "governante": "Homem-Gorila / Barão Helmut Zemo",
+   "origem_hq": "Secret Wars: Agents of Atlas",
+   "resumo": "Domínio da série Secret Wars: Agents of Atlas.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": null,
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "baixa: fora do mapa da HQ"
+  },
+  {
+   "id": "salvation",
+   "nome": "Salvation",
+   "nome_pt": "Salvação",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "fora do mapa",
+   "parte_de": null,
+   "governante": "Sem governante",
+   "origem_hq": "Age of Ultron vs. Marvel Zombies",
+   "resumo": "Refúgio escondido entre Terras Mortas e Perfeição; não aparece no mapa.",
+   "clima": "não informado",
+   "vizinhos": [
+    "deadlands",
+    "perfection"
+   ],
+   "posicao": {
+    "lat": -76.0,
+    "lon": 228,
+    "tipo": "artística (não há mapa oficial com coordenadas)"
+   },
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "baixa: fora do mapa da HQ"
+  },
+  {
+   "id": "knowhere",
+   "nome": "Knowhere",
+   "nome_pt": "Lugarnenhum",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "fora do mapa",
+   "parte_de": null,
+   "governante": "Sem governante",
+   "origem_hq": "Guardians of Knowhere",
+   "resumo": "Orbita o Mundo Bélico como lua.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": null,
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "baixa: fora do mapa da HQ"
+  },
+  {
+   "id": "mojo-dot-mojo",
+   "nome": "Mojo dot Mojo",
+   "nome_pt": "Mojo dot Mojo",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "fora do mapa",
+   "parte_de": null,
+   "governante": "Sem governante",
+   "origem_hq": "Secret Wars: Battleworld",
+   "resumo": "Domínio da série Secret Wars: Battleworld.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": null,
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "baixa: fora do mapa da HQ"
+  },
+  {
+   "id": "negative-zone",
+   "nome": "Negative Zone",
+   "nome_pt": "Zona Negativa",
+   "nome_pt_origem": "tradução do site (não oficial)",
+   "grupo": "fora do mapa",
+   "parte_de": null,
+   "governante": "Sem governante",
+   "origem_hq": "Civil War",
+   "resumo": "Fica dentro do Mundo Bélico, no núcleo.",
+   "clima": "não informado",
+   "vizinhos": [],
+   "posicao": null,
+   "visual": "planície de retalhos",
+   "cor": "#8aa39a",
+   "fonte": [
+    "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
+   ],
+   "confianca": "baixa: fora do mapa da HQ"
+  }
+ ]
+}
