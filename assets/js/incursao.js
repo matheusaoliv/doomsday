@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { criarChao } from './chao.js';
 import { criarMontagem } from './montagem.js';
+import { iniciarMapa } from './mapa.js';
 
 const $ = (id) => document.getElementById(id);
 const section = $('incursao');
@@ -262,7 +263,7 @@ ground.add(gSun);
 const state = { p: 0, m: 0 };
 let earthA, earthB, earthSky, chao3d, mont, tImp = null, ready = false, axis = new THREE.Vector3(1, 0, 0), baseZ = 8.5, lastBeat = -1;
 const caps = [...document.querySelectorAll('#incCaps li')];
-let monCaps = [], lastStep = -1;
+let monCaps = [], lastStep = -1, mapa = null;
 const hud = $('incHud'), km = $('incKm'), bar = $('incBar'), count = $('incCount'), intro = $('incIntro');
 const fmt = new Intl.NumberFormat('pt-BR');
 
@@ -308,6 +309,17 @@ function frame() {
 
   if (!ready) { requestAnimationFrame(frame); return; }
   renderer.clear();
+
+  // ----- mapa: o planeta pronto, girado pela pessoa
+  if (mapa?.ativo()) {
+    for (const o of [earthA, earthB, portal, contactGlow, ...trails, ...arcs, ...flashes]) o.visible = false;
+    frags.visible = false; hud.classList.remove('is-on'); count.classList.remove('is-on');
+    mapa.frame(t);
+    bgU.uTime.value = t; bgU.uDark.value = 0;
+    renderer.render(bgScene, cam);
+    renderer.render(space, cam);
+    requestAnimationFrame(frame); return;
+  }
 
   // ----- montagem: continua do último quadro da incursão (núcleo de magma), no mesmo canvas
   section.classList.toggle('is-done', state.m > 0);
@@ -520,6 +532,10 @@ criarMontagem({ space, cam, magma, fireRing, magmaU, low, reduce }).then((m) => 
   for (const { s: n, html } of m.legendas) { const li = document.createElement('li'); li.dataset.s = n; li.innerHTML = html; ol.append(li); }
   monCaps = [...ol.children];
   mont = m;
+  mapa = iniciarMapa({ mont: m, cam, reduce });
+  const ir = $('mapaIr');
+  [...m.pecas].sort((a, b) => a.dado.numero_no_mapa - b.dado.numero_no_mapa).forEach((p) => ir.add(new Option(`${p.dado.numero_no_mapa}. ${p.dado.nome_pt}`, p.id)));
+  ir.addEventListener('change', () => ir.value && mapa.voar(ir.value));
 }).catch((e) => console.error('montagem', e));
 
 // ---------------------------------------------------------------- Terra da NASA

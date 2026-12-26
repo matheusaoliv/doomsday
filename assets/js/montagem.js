@@ -266,10 +266,20 @@ export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, 
   let camDist = 0, tAntes = 0;
   return {
     legendas,
+    pecas: pecas.map((p) => ({ id: p.id, dado: p.dado, centro: p.centro, viz: p.viz })),
     esconder() { grupo.visible = false; },
+    // modo mapa: o planeta pronto, girado por q (quaternion), câmera a dist do centro
+    mapa(t, q, dist) {
+      grupo.visible = true; grupo.quaternion.copy(q);
+      magma.visible = true; magma.scale.setScalar(.88); fireRing.visible = false; magmaU.uTime.value = t; magmaU.uGlow.value = 1;
+      for (const p of pecas) { p.g.visible = true; p.g.position.set(0, 0, 0); p.g.quaternion.identity(); p.g.scale.setScalar(1); p.g.children[1].userData.tick(t); }
+      mar.visible = true; mar.scale.setScalar(R + .004);
+      cam.position.set(0, 0, dist); cam.lookAt(0, 0, 0);
+      camDist = 0;                                                    // ao voltar para a montagem, a câmera recomeça certa
+    },
     // m: 0-1 na seção da montagem; devolve o índice da legenda ativa
     render(m, t, baseZ) {
-      grupo.visible = true;
+      grupo.visible = true; grupo.quaternion.identity();
       // 1) o último quadro da incursão: magma .6, anel 1, câmera em baseZ + 1.5. Daqui o núcleo cresce e esfria.
       const esfria = ease(janela(m, 0, ESFRIA));
       magma.visible = true; magma.scale.setScalar(.6 + (.88 - .6) * esfria);

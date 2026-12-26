@@ -69,9 +69,38 @@
       </div>
     </section>
 
+    <section class="mapa" id="mapa" aria-labelledby="mapaTitle">
+      <div class="mapa__palco" id="mapaPalco" tabindex="0" aria-describedby="mapaAjuda">
+        <header class="mapa__topo">
+          <h2 id="mapaTitle">Mapa do Battleworld</h2>
+          <p id="mapaAjuda">Geografia da HQ <i>Guerras Secretas</i> (2015), com posições aproximadas. Não é o mapa do filme. Arraste ou use as setas para girar; toque num número para ver o domínio.</p>
+          <fieldset class="mapa__camadas">
+            <legend>Camada</legend>
+            <label><input type="radio" name="mapaCamada" value="hq" checked> HQ de 2015</label>
+            <label><input type="radio" name="mapaCamada" value="filme"> Confirmado no filme</label>
+          </fieldset>
+          <label class="mapa__ir">Ir para <select id="mapaIr"><option value="">escolha um domínio</option></select></label>
+        </header>
+        <div class="mapa__marcas" id="mapaMarcas"></div>
+        <div class="mapa__spoiler" id="mapaSpoiler" role="alertdialog" aria-labelledby="mapaSpoilerT" hidden>
+          <p id="mapaSpoilerT"><b>Aviso de spoiler.</b> Esta camada mostra o que já foi confirmado sobre o Battleworld no filme <i>Vingadores: Doutor Destino</i>.</p>
+          <button type="button" id="mapaSpoilerSim">Mostrar mesmo assim</button>
+        </div>
+        <aside class="mapa__ficha" id="mapaFicha" aria-live="polite">
+          <p>Escolha um número no planeta ou na lista acima.</p>
+          <p class="mapa__ref">Referência de posições: o mapa oficial de 2014, usado só para conferir; o desenho deste planeta é do site. Leia também <a href="https://www.marvel.com/articles/movies/avengers-doomsday-battleworld-comic-book-history-explained" rel="noopener" target="_blank">a história do Battleworld no site da Marvel</a> (em inglês).</p>
+        </aside>
+        <div class="mapa__ctl" role="group" aria-label="Zoom do mapa">
+          <button type="button" id="mapaMais" aria-label="Aproximar">+</button>
+          <button type="button" id="mapaMenos" aria-label="Afastar">−</button>
+          <button type="button" id="mapaInicio">Ver tudo</button>
+        </div>
+      </div>
+    </section>
+
     <section class="fim" id="fim" aria-labelledby="fimTitle">
       <h2 id="fimTitle">O que sobrou vira o núcleo do Battleworld</h2>
-      <p>Os 41 domínios já encaixam no núcleo. O mapa e as fichas estão em produção.</p>
+      <p>A lista completa dos domínios, com busca e filtros, está em produção.</p>
       <p><a class="bw-btn" href="index.html#guerras">Voltar ao guia de Guerras Secretas</a></p>
     </section>
   </main>

@@ -74,7 +74,7 @@ main:has(.inc--static) #incCanvas, .inc--static .inc__hud, .inc--static .inc__ba
 
 /* montagem: palco preso na tela por 600vh; o canvas fixo fica atrás */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.inc, .mon { position: relative; z-index: 1; }
+.inc, .mon, .mapa { position: relative; z-index: 1; }
 .mon { height: 1000vh; }
 .mon__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .mon__caps li { max-width: min(460px, calc(100% - 48px)); }
@@ -93,3 +93,35 @@ main:has(.inc--static) #incCanvas, .inc--static .inc__hud, .inc--static .inc__ba
   .mon__caps { bottom: 76px; }
 }
 .inc.is-done .inc__caps, .inc.is-done .inc__bar, .inc.is-done .inc__skip, .inc.is-done .inc__hud { opacity: 0; transition: opacity .3s; }
+
+/* mapa: o canvas fixo atrás mostra o planeta; aqui só a interface */
+.mapa__palco { position: relative; height: 100vh; height: 100svh; overflow: hidden; touch-action: pan-y; cursor: grab; }
+.mapa__palco:focus-visible { outline: 2px solid var(--doom); outline-offset: -4px; }
+.mapa__topo { position: absolute; top: 64px; left: 16px; max-width: min(420px, calc(100% - 32px)); padding: 14px 16px; border-radius: 12px; background: var(--panel); backdrop-filter: blur(14px); z-index: 2; }
+.mapa__topo h2 { margin: 0 0 4px; font: 700 clamp(20px, 3vw, 28px)/1.1 var(--ff-display); color: var(--gold); }
+.mapa__topo p { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.mapa__camadas { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 8px; padding: 0; border: 0; font-size: 14px; }
+.mapa__camadas legend { float: left; margin-right: 8px; font: 600 11px/1.9 var(--ff-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.mapa__camadas label, .mapa__ir { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer; }
+.mapa__ir { font-size: 14px; } .mapa__ir select { max-width: 220px; min-height: 36px; background: #0b100d; color: var(--ink); border: 1px solid rgba(255,255,255,.2); border-radius: 8px; }
+.mapa__marcas { position: absolute; inset: 0; pointer-events: none; }
+.mapa__n { position: absolute; left: 0; top: 0; pointer-events: auto; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 14px; border: 1px solid rgba(255,255,255,.5);
+  background: rgba(4,6,5,.78); color: var(--ink); font: 700 12px/1 var(--ff-mono); cursor: pointer; }
+.mapa__n::before { content: ""; position: absolute; inset: -8px; }   /* área de toque de 44px */
+.mapa__n:hover, .mapa__n:focus-visible { border-color: var(--doom); color: var(--doom); outline: none; }
+.mapa__ficha { position: absolute; right: 16px; bottom: 76px; width: min(380px, calc(100% - 32px)); max-height: 45vh; overflow: auto; padding: 14px 16px; border-radius: 12px; background: var(--panel); backdrop-filter: blur(14px); z-index: 2; font-size: 14px; }
+.mapa__ficha h3 { margin: 0 0 6px; font: 700 22px/1.15 var(--ff-display); color: var(--gold); }
+.mapa__ficha h3 span { font: 400 12px var(--ff-mono); color: var(--muted); }
+.mapa__ficha dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 8px 0 0; } .mapa__ficha dt { color: var(--muted); } .mapa__ficha dd { margin: 0; }
+.mapa__ficha em, .mapa__ref { color: var(--muted); font-size: 12px; }
+.mapa__spoiler { position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; padding: 24px; text-align: center; background: rgba(4,6,5,.88); z-index: 3; }
+.mapa__spoiler[hidden] { display: none; }
+.mapa__spoiler button, .mapa__ctl button { min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid rgba(255,255,255,.18); border-radius: 8px; background: var(--panel); color: var(--ink); font: 600 14px/1 var(--ff-mono); cursor: pointer; }
+.mapa__spoiler button:focus-visible, .mapa__ctl button:focus-visible, .mapa__topo input:focus-visible, .mapa__ir select:focus-visible { outline: 2px solid var(--doom); outline-offset: 2px; }
+.mapa__ctl { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 8px; z-index: 2; }
+@media (max-width: 640px) {
+  .mapa__topo { top: 56px; left: 8px; right: 8px; max-width: none; padding: 10px 12px; }
+  .mapa__topo p { display: none; }
+  .mapa__ficha { left: 8px; right: 8px; width: auto; bottom: 68px; max-height: 32vh; }
+  .mapa__ctl { right: 8px; bottom: 8px; }
+}
