@@ -6,6 +6,13 @@ import * as THREE from 'three';
 // Formato: { id: 'doomstadt', nota: 'o que foi confirmado', fontes: ['https://...'] }
 const FILME = [];
 
+// onde fica cada número no mapa oficial (recorte de 1600x882), em % da imagem. Vários lugares = domínio dividido.
+const PONTOS = { 1: [[798, 48]], 2: [[902, 100]], 3: [[88, 387], [1540, 401]], 4: [[226, 260]], 5: [[226, 438]], 6: [[260, 347]], 7: [[380, 215]], 8: [[334, 398]],
+  9: [[413, 330]], 10: [[524, 510]], 11: [[408, 410]], 12: [[556, 354]], 13: [[674, 544]], 14: [[674, 329]], 15: [[672, 431]], 16: [[594, 572]], 17: [[541, 664]],
+  18: [[715, 272]], 19: [[809, 374]], 20: [[742, 386]], 21: [[765, 475]], 22: [[856, 573]], 23: [[639, 634]], 24: [[685, 664]], 25: [[800, 673]], 26: [[946, 640]],
+  27: [[1146, 439]], 28: [[1049, 561]], 29: [[1004, 378]], 30: [[1187, 291]], 31: [[1353, 482]], 32: [[1338, 288]], 33: [[1442, 314]], 34: [[1049, 297]],
+  35: [[1176, 693]], 36: [[1176, 583]], 37: [[265, 728], [1349, 694]], 38: [[350, 819], [1193, 816]], 39: [[519, 819]], 40: [[846, 800]], 41: [[579, 736]] };
+
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export function iniciarMapa({ mont, cam, reduce }) {
@@ -26,6 +33,7 @@ export function iniciarMapa({ mont, cam, reduce }) {
   });
 
   function mostrar(p) {
+    pontos.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === p.id)));
     const d = p.dado, viz = p.viz.map((id) => porId.get(id)?.dado.nome_pt).filter(Boolean);
     const fontes = (d.fonte || []).map((u, i) => `<a href="${esc(u)}" rel="noopener" target="_blank">fonte ${i + 1}</a>`).join(' · ');
     ficha.innerHTML = `<h3>${esc(d.nome_pt)} <span>nº ${d.numero_no_mapa}</span></h3>
@@ -67,6 +75,21 @@ export function iniciarMapa({ mont, cam, reduce }) {
     e.preventDefault(); alvo = null; yaw += k[0]; pitch = THREE.MathUtils.clamp(pitch + k[1], -1.3, 1.3);
   });
   ficha.dataset.vazio = ficha.innerHTML;
+
+  // vista do mapa oficial: um botão sobre cada número da imagem
+  const pontos = [];
+  for (const p of mont.pecas) for (const [x, y] of PONTOS[p.dado.numero_no_mapa] || []) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'mapa__ponto'; b.dataset.id = p.id; b.setAttribute('aria-pressed', 'false');
+    b.style.left = `${(x / 16).toFixed(2)}%`; b.style.top = `${(y / 8.82).toFixed(2)}%`;
+    b.setAttribute('aria-label', `${p.dado.numero_no_mapa}. ${p.dado.nome_pt}`); b.title = p.dado.nome_pt;
+    b.addEventListener('click', () => mostrar(p));
+    $('mapaPontos').append(b); pontos.push(b);
+  }
+  for (const r of document.querySelectorAll('input[name="mapaVista"]')) r.addEventListener('change', () => {
+    const hq = r.value === 'hq';
+    palco.classList.toggle('is-hq', hq); $('mapaOficial').hidden = !hq;
+  });
 
   // camadas
   const aviso = $('mapaSpoiler');

@@ -73,7 +73,12 @@
       <div class="mapa__palco" id="mapaPalco" tabindex="0" aria-describedby="mapaAjuda">
         <header class="mapa__topo">
           <h2 id="mapaTitle">Mapa do Battleworld</h2>
-          <p id="mapaAjuda">Geografia da HQ <i>Guerras Secretas</i> (2015), com posições aproximadas. Não é o mapa do filme. Arraste ou use as setas para girar; toque num número para ver o domínio.</p>
+          <p id="mapaAjuda">Geografia da HQ <i>Guerras Secretas</i> (2015), com posições aproximadas. Não é o mapa do filme. No planeta 3D, arraste ou use as setas para girar. Toque num número para ver o domínio.</p>
+          <fieldset class="mapa__camadas">
+            <legend>Vista</legend>
+            <label><input type="radio" name="mapaVista" value="3d" checked> Planeta 3D do site</label>
+            <label><input type="radio" name="mapaVista" value="hq"> Mapa oficial da HQ</label>
+          </fieldset>
           <fieldset class="mapa__camadas">
             <legend>Camada</legend>
             <label><input type="radio" name="mapaCamada" value="hq" checked> HQ de 2015</label>
@@ -82,13 +87,21 @@
           <label class="mapa__ir">Ir para <select id="mapaIr"><option value="">escolha um domínio</option></select></label>
         </header>
         <div class="mapa__marcas" id="mapaMarcas"></div>
+        <figure class="mapa__oficial" id="mapaOficial" hidden>
+          <div class="mapa__img">
+            <img src="assets/img/battleworld-mapa-hq-2014.webp" width="1600" height="882" loading="lazy" decoding="async"
+              alt="Mapa oficial do Battleworld de Guerras Secretas, com os 41 domínios numerados. Os números são botões que abrem a ficha de cada domínio.">
+            <div id="mapaPontos"></div>
+          </div>
+          <figcaption>Mapa: Marvel (2014), mostrado em projeto de fã, não oficial e sem venda. Recorte sem os logos; os botões e as fichas são do site.</figcaption>
+        </figure>
         <div class="mapa__spoiler" id="mapaSpoiler" role="alertdialog" aria-labelledby="mapaSpoilerT" hidden>
           <p id="mapaSpoilerT"><b>Aviso de spoiler.</b> Esta camada mostra o que já foi confirmado sobre o Battleworld no filme <i>Vingadores: Doutor Destino</i>.</p>
           <button type="button" id="mapaSpoilerSim">Mostrar mesmo assim</button>
         </div>
         <aside class="mapa__ficha" id="mapaFicha" aria-live="polite">
           <p>Escolha um número no planeta ou na lista acima.</p>
-          <p class="mapa__ref">Referência de posições: o mapa oficial de 2014, usado só para conferir; o desenho deste planeta é do site. Leia também <a href="https://www.marvel.com/articles/movies/avengers-doomsday-battleworld-comic-book-history-explained" rel="noopener" target="_blank">a história do Battleworld no site da Marvel</a> (em inglês).</p>
+          <p class="mapa__ref">O planeta 3D segue as posições do mapa oficial de 2014; o desenho dele é do site. Leia também <a href="https://www.marvel.com/articles/movies/avengers-doomsday-battleworld-comic-book-history-explained" rel="noopener" target="_blank">a história do Battleworld no site da Marvel</a> (em inglês).</p>
         </aside>
         <div class="mapa__ctl" role="group" aria-label="Zoom do mapa">
           <button type="button" id="mapaMais" aria-label="Aproximar">+</button>

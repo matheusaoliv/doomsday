@@ -1,6 +1,6 @@
 # Mapa do Battleworld: comparação com a HQ de 2015
 
-O planeta do site segue a **posição relativa** dos 41 domínios numerados no mapa oficial da Marvel (2014). Esse mapa foi usado só para conferir as posições: ele não aparece no site, não vira textura e não teve os contornos copiados. O desenho, o relevo e os mares são do site.
+O planeta do site segue a **posição relativa** dos 41 domínios numerados no mapa oficial da Marvel (2014). O site tem duas vistas: o **planeta 3D**, com desenho, relevo e mares próprios (o mapa oficial serviu só para conferir as posições, sem textura nem contornos copiados), e o **mapa oficial da HQ**, mostrado como imagem recortada sem os logos, com crédito à Marvel e um botão sobre cada número.
 
 - **Posição:** latitude e longitude aproximadas, tiradas de `data/dominios.json`. Para mudar uma posição, basta editar esse arquivo.
 - **Vizinhos:** calculados pelas divisas do planeta do site. As fontes lidas (Wikipedia, verbetes *Secret Wars*) não listam vizinhos, por isso todos estão marcados como **não confirmado**.
