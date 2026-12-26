@@ -21,7 +21,14 @@ const CENAS = [
   { t: 'Steve Rogers, um dos poucos que ainda lembram, vai parar nas arenas de luta do Battleworld.', f: [F.looper, F.dog, F.syfy] },
   { t: 'Pós-créditos (só nas sessões Infinity Vision): Hulks montados em dinossauros vermelhos, numa região que pode ser do Battleworld.', f: [F.dog, F.syfy, F.looper] },
 ];
+// post de Natal de Robert Downey Jr. (Instagram, 25/12/2026): a "lista de Natal do Victor"
+const LISTA = { f: ['https://www.ibtimes.co.uk/robert-downey-doctor-doom-christmas-list-secret-wars-1840977',
+  'https://thedisneyscoop.com/doctor-doom-christmas-list-three-peters-robert-downey-jr-photos',
+  'https://letsscream.com/avengers-secret-wars-robert-downey-jr-doctor-doom-christmas-list/'],
+  riscados: ['Thor', 'Loki', 'Scott Lang (Homem-Formiga)', 'Scott Summers (Ciclope)', 'Hank McCoy (Fera)', 'Kurt Wagner (Noturno)'] };
 const NAO_CONFIRMADO = [
+  'Que a lista de Natal mostre o elenco de Vingadores: Guerras Secretas: a Marvel não apresentou o post como anúncio de elenco.',
+  'Que Peter 2 (o Homem-Aranha de Tobey Maguire) esteja riscado, como sugerem vídeos de fãs: as três matérias lidas dizem que não está.',
   'Qual região do Battleworld aparece no pós-créditos: Den of Geek e SYFY sugerem Gamamundo (Greenland, nº 1) ou a Terra Selvagem, só como hipótese.',
   'O nome Doomstadt para a cidade de Destino no filme, e a plateia gritando "Nômade" para Steve: aparecem só em resumos de busca, sem fonte lida.',
 ];
@@ -224,6 +231,8 @@ export function iniciarMapa({ mont, cam, reduce }) {
       <p>Nenhum dos 41 domínios do mapa aparece com nome no filme, então nenhum número acende nesta camada. O mapa continua sendo o da HQ de 2015.</p>
       <p><b>Cenas que tocam o Battleworld</b> (resumo do site, em ordem):</p>
       <ol class="mapa__cenas">${CENAS.map((c) => `<li>${esc(c.t)} <em>${c.f.length > 1 ? 'confirmado' : 'uma fonte só'}</em> ${c.f.map(link).join(' ')}</li>`).join('')}</ol>
+      <p><b>Depois do filme: a lista de Natal do Victor</b></p>
+      <p>No Natal de 2026, Robert Downey Jr. postou no Instagram uma arte de Destino com a "lista de Natal do Victor", com mais de 75 nomes e a frase "colecione todos". Seis nomes estão riscados: ${LISTA.riscados.map(esc).join(', ')}. Matérias ligam os riscos às mortes do filme. Peter 1, Peter 2 e Peter 3 aparecem sem risco, e Miles também está na lista. <em>confirmado</em> ${LISTA.f.map(link).join(' ')}</p>
       <p><b>Não confirmado</b></p><ul>${NAO_CONFIRMADO.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
       <p class="mapa__ref">Conferido em 26/12/2026.</p>`;
   }
