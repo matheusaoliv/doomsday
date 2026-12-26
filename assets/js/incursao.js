@@ -1,7 +1,7 @@
 // A Incursão: 15 cenas controladas pela rolagem (roteiro em docs/battleworld-spec.md, seção 10).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { criarLago } from './lago.js';
+import { criarChao } from './chao.js';
 
 const $ = (id) => document.getElementById(id);
 const section = $('incursao');
@@ -15,6 +15,9 @@ const BEATS = [
   [.38, 'space'], [.44, 'ground', 3], [.48, 'space'], [.56, 'ground', 4], [.62, 'space'],
   [.68, 'ground', 5], [.74, 'space'], [.82, 'space'], [.86, 'space'], [.92, 'space'],
 ];
+// cenário do chão -> cena 3D (as que faltam ainda usam o desenho antigo em shader)
+const CHAO_3D = { 0: 'lago', 1: 'cidade', 2: 'deserto', 3: 'gelo', 4: 'cidade-sobe', 5: 'cidade-fogo' };
+
 function beatAt(p) {
   let i = BEATS.length - 1;
   while (i > 0 && p < BEATS[i][0]) i--;
@@ -256,7 +259,7 @@ ground.add(gSun);
 
 // ---------------------------------------------------------------- estado
 const state = { p: 0 };
-let earthA, earthB, earthSky, lago, lagoPronto = false, ready = false, axis = new THREE.Vector3(1, 0, 0), baseZ = 8.5, lastBeat = -1;
+let earthA, earthB, earthSky, chao3d, ready = false, axis = new THREE.Vector3(1, 0, 0), baseZ = 8.5, lastBeat = -1;
 const caps = [...document.querySelectorAll('#incCaps li')];
 const hud = $('incHud'), km = $('incKm'), bar = $('incBar'), flash = $('incFlash'), intro = $('incIntro');
 const fmt = new Intl.NumberFormat('pt-BR');
@@ -269,7 +272,7 @@ function resize() {
   // em pé (celular), as Terras ficam uma em cima da outra
   axis.set(a < 1 ? 0 : 1, a < 1 ? -1 : 0, 0);
   baseZ = a < 1 ? 12 : Math.max(8.5, 12 - a * 2.2);
-  lago?.resize(a);
+  chao3d?.resize(a);
 }
 addEventListener('resize', resize);
 resize();
@@ -304,8 +307,7 @@ function frame() {
   if (!ready) { requestAnimationFrame(frame); return; }
   renderer.clear();
 
-  if (kind === 'ground' && gType === 0 && lagoPronto) {
-    lago.render(t, k, reduce);
+  if (kind === 'ground' && CHAO_3D[gType] && chao3d.render(CHAO_3D[gType], t, k, reduce)) {
     hud.classList.remove('is-on');
     flash.style.opacity = 0;
     requestAnimationFrame(frame); return;
@@ -472,8 +474,8 @@ new GLTFLoader().load(`assets/models/terra-${low ? 1024 : 2048}.glb`, (gltf) => 
   earthSky.renderOrder = 1;
   space.add(earthA, earthB);
   ground.add(earthSky);
-  lago = criarLago(renderer, makeEarth(wrap(), 0xff7a5a), low, () => { lagoPronto = true; });
-  lago.resize(innerWidth / innerHeight);
+  chao3d = criarChao(renderer, makeEarth(wrap(), 0xff7a5a), low);
+  chao3d.resize(innerWidth / innerHeight);
   ready = true;
   document.body.classList.add('is-ready');
 }, undefined, () => {
