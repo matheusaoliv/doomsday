@@ -1,0 +1,13 @@
+{
+  "skills": {
+    "scroll-3d-world": {
+      "commit": "9b8cd66379c9243fba7ad4f846e08f1dec3ff0b7",
+      "computedHash": "6fc8ececccd108d4dbe76538f2ad3b55abf0caa946fefd38a284e872e02694fc",
+      "installMode": "copy",
+      "skillPath": "skills/scroll-3d-world/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
