@@ -89,8 +89,13 @@
       <div class="intro__stage">
         <canvas class="intro__gl" id="gl" aria-hidden="true"></canvas>
         <div class="intro__fallback" aria-hidden="true"></div>
+        <div class="intro__beam" aria-hidden="true"></div>
+        <canvas class="intro__dust" id="introDust" aria-hidden="true"></canvas>
+        <div class="intro__bars" aria-hidden="true"><i></i><i></i></div>
+        <div class="intro__flash" id="introFlash" aria-hidden="true"></div>
 
         <div class="intro__pre" id="introPre">
+          <p class="intro__type" aria-hidden="true"><span id="introType">Três universos colidem.</span><i class="intro__caret"></i></p>
           <p class="eyebrow">Um guia de fã para</p>
           <p class="intro__pre-title">Vingadores: Doutor Destino</p>
           <p class="intro__pre-date">Em cartaz · Guerras Secretas em 17 · 12 · 2027</p>
@@ -102,6 +107,7 @@
           <h1 class="hero__title">
             <span class="hero__pre">Vingadores</span>
             <span class="hero__main" id="heroMain">Doutor Destino</span>
+            <span class="stamp" id="heroStamp" aria-hidden="true">Em cartaz</span>
           </h1>
           <p class="hero__tag">Três universos. Uma decisão impensável.</p>
           <div class="hero__meta">
@@ -129,6 +135,7 @@
         <p class="eyebrow">Doomsday já estreou · o relógio agora conta até o fim da saga</p>
         <h2 class="countdown__title" id="cdTitle" data-split>Guerras Secretas chega em</h2>
         <div class="countdown__digits" id="digits" role="timer" aria-live="off" aria-label="Tempo até a estreia">
+          <div class="leader" aria-hidden="true"><i></i></div>
           <div class="unit"><div class="unit__num" data-unit="d"></div><span>dias</span></div>
           <i class="sep">:</i>
           <div class="unit"><div class="unit__num" data-unit="h"></div><span>horas</span></div>
@@ -509,7 +516,7 @@
         <svg class="sw__world" id="swWorld" viewBox="-300 -300 600 600" aria-hidden="true"></svg>
         <div class="sw__title">
           <p class="eyebrow">Capítulo final da Saga do Multiverso</p>
-          <h2 id="swTitle"><span>Vingadores</span><b id="swWord">Guerras Secretas</b></h2>
+          <h2 id="swTitle"><span>Vingadores</span> <b id="swWord">Guerras Secretas</b></h2>
           <p class="sw__date" id="swDate"></p>
         </div>
         <div class="sw__scroll" aria-hidden="true"><span>Role para montar o Mundo Bélico</span><i></i></div>
@@ -536,11 +543,40 @@
         <p class="sub-p" data-reveal>Só caminhos legais: Panini, bibliotecas, Marvel Unlimited e as amostras oficiais. Sem link pirata, nunca.</p>
         <div class="swc" id="swComics"></div>
 
+        <h3 class="sub-h" data-reveal>Guerras Secretas (2015), edição por edição</h3>
+        <ol class="issues" id="swIssues"></ol>
+
+        <h3 class="sub-h" data-reveal>O mapa do Mundo Bélico: os 41 domínios</h3>
+        <p class="sub-p" data-reveal>Cada domínio é um pedaço de uma realidade morta, com um barão no comando. Ao lado, a HQ que se passa lá. Nomes traduzidos livremente quando a Panini não tem versão.</p>
+        <label class="dom-search" data-reveal><span class="sr-only">Buscar domínio, barão ou HQ</span><input type="search" id="domSearch" placeholder="Buscar domínio, barão ou HQ…" autocomplete="off"></label>
+        <ul class="domains" id="swDomains"></ul>
+        <p class="vcount" id="domCount" aria-live="polite"></p>
+
+        <h3 class="sub-h" data-reveal>Como o Mundo Bélico funciona</h3>
+        <div class="inst" id="swInst"></div>
+
+        <h3 class="sub-h" data-reveal>Quem é quem</h3>
+        <div class="who">
+          <article class="who__84" data-reveal><p class="toon__y">1984 · Jim Shooter</p><h4>Os convocados pelo Beyonder</h4><dl id="sw84"></dl></article>
+          <article class="who__15" data-reveal><p class="toon__y">2015 · Jonathan Hickman</p><h4>Os personagens do fim do multiverso</h4><ul id="sw15"></ul></article>
+        </div>
+
+        <h3 class="sub-h" data-reveal>Todos os tie-ins de 2015</h3>
+        <div class="tieins" id="swTie"></div>
+
+        <h3 class="sub-h" data-reveal>Glossário rápido</h3>
+        <dl class="gloss" id="swGloss"></dl>
+
         <h3 class="sub-h" data-reveal>Desenhos com episódios de Guerras Secretas</h3>
         <div class="toons" id="swToons"></div>
 
         <h3 class="sub-h" data-reveal>Vídeos para chegar sabendo tudo</h3>
         <div class="vgrid" id="swVideos"></div>
+        <h3 class="sub-h" data-reveal>Bastidores: o caminho até 2027</h3>
+        <ol class="prod" id="swProd"></ol>
+
+        <h3 class="sub-h" data-reveal>Brinquedos, games e outras HQs</h3>
+        <div class="inst" id="swMedia"></div>
         <p class="fine" id="swUpdated"></p>
       </div>
     </section>

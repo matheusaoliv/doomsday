@@ -190,6 +190,7 @@
     $("#sinceBar").style.transform = "scaleX(" + pct + ")";
     $("#sincePct").textContent = (pct * 100).toFixed(1) + "% do caminho";
     if (secs === 0 || !$("#cdSr").textContent) $("#cdSr").textContent = "Faltam " + days + " dias, " + hours + " horas e " + mins + " minutos para a estreia no " + r.label + ".";
+    if (!reduce && D.__pulse) pulseShard(secs);
     var hand = $("#clockHand");
     if (hand) hand.setAttribute("transform", "rotate(" + (secs * 6) + ")");
     var arc = $("#clockArc");
@@ -221,6 +222,17 @@
       var a = (k / 12) * Math.PI * 2;
       o += '<text x="' + (Math.sin(a) * 218).toFixed(1) + '" y="' + (-Math.cos(a) * 218 + 9).toFixed(1) + '" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="26" fill="rgba(233,241,236,.35)">' + rn + "</text>";
     });
+    // anel do Mundo Bélico: domínios em dois aros, um caco por segundo do minuto
+    o += '<g id="clockShards">';
+    [[118, 168, 24], [172, 206, 36]].forEach(function (ring, ri) {
+      for (var q = 0; q < ring[2]; q++) {
+        var b0 = q / ring[2] * Math.PI * 2 - Math.PI / 2 + ri * 0.05, b1 = (q + 1) / ring[2] * Math.PI * 2 - Math.PI / 2 + ri * 0.05 - 0.012;
+        var P = function (rr, an) { return (Math.cos(an) * rr).toFixed(1) + " " + (Math.sin(an) * rr).toFixed(1); };
+        var col = ["#2dff8a", "#d4ae5b", "#4fc3ff", "#ff4433", "#b28cff"][(q * 3 + ri) % 5];
+        o += '<path d="M' + P(ring[0], b0) + " L" + P(ring[1], b0) + " A" + ring[1] + " " + ring[1] + " 0 0 1 " + P(ring[1], b1) + " L" + P(ring[0], b1) + " A" + ring[0] + " " + ring[0] + " 0 0 0 " + P(ring[0], b0) + 'Z" fill="' + col + '" fill-opacity="' + (0.06 + Math.random() * 0.12).toFixed(2) + '" stroke="' + col + '" stroke-opacity=".35" data-a="' + ((b0 + b1) / 2).toFixed(3) + '"/>';
+      }
+    });
+    o += "</g>";
     o += '<g id="clockHand" opacity=".55"><line y1="24" y2="-240" stroke="#2dff8a" stroke-width="1.2"/><circle r="5" fill="#2dff8a"/></g>';
     svg.innerHTML = o;
 
@@ -677,6 +689,7 @@
     extras();
     cineMotion();
     cineFX();
+    countdownFX(); D.__pulse = true;
     ScrollTrigger.sort();
   }
 
@@ -756,11 +769,11 @@
       .to(st, { mask: 0, duration: 0.08 }, 0.36)
       .fromTo("#hero", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05 }, 0.44)
       .from(".hero__eyebrow, .hero__pre, .hero__tag, .hero__meta, .hero__cta", { y: 50, autoAlpha: 0, stagger: 0.02, duration: 0.12, ease: "power3.out" }, 0.44)
-      .from("#heroMain", { yPercent: 30, autoAlpha: 0, scale: 0.94, duration: 0.16, ease: "power3.out" }, 0.46)
       .to("#incursion", { autoAlpha: 1, duration: 0.05 }, 0.62)
       .to(st, { inc: 1, duration: 0.36, ease: "power1.in" }, 0.62)
       .to("#incursionBar", { scaleX: 1, duration: 0.36 }, 0.62)
       .to("#hero", { y: -40, duration: 0.36 }, 0.62);
+    heroFX(tl);
     // a cena acompanha a timeline (inclusive durante o “scrub”, depois que a rolagem para)
     var pct = $("#incursionPct"), lastPct = -1;
     tl.eventCallback("onUpdate", function () {
@@ -1065,12 +1078,29 @@
       return '<article class="swc__card swc__card--' + c.tier + '"><p class="swc__n">' + pad(i + 1) + " · " + esc(c.year) + "</p><h4>" + esc(c.t) + '</h4><p class="swc__orig">' + esc(c.orig) + '</p><p class="swc__by">' + esc(c.by) + "</p><p>" + esc(c.why) + '</p><p class="swc__br"><b>No Brasil</b>' + esc(c.br) + '</p><div class="swc__links">' + links(c.read) + "</div></article>";
     }).join("") + "</div>";
     $("#swToons").innerHTML = S.toons.map(function (t) {
-      return '<article class="toon" data-reveal><header><p class="toon__y">' + esc(t.year) + "</p><h4>" + esc(t.show) + "</h4></header><p>" + esc(t.note) + '</p><ol class="toon__eps">' + t.eps.map(function (e) { return "<li><span>" + esc(e[0]) + "</span>" + esc(e[1]) + "</li>"; }).join("") + '</ol><p class="toon__where"><b>Onde ver</b>' + esc(t.whereTxt) + '</p><div class="swc__links">' + links(t.where) + "</div></article>";
+      return '<article class="toon" data-reveal><header><p class="toon__y">' + esc(t.year) + "</p><h4>" + esc(t.show) + "</h4></header><p>" + esc(t.note) + '</p>' + (t.eps.length > 6 ? '<details class="toon__more"><summary>Ver os ' + t.eps.length + ' episódios</summary>' : "") + '<ol class="toon__eps">' + t.eps.map(function (e) { return "<li><span>" + esc(e[0]) + "</span>" + esc(e[1]) + "</li>"; }).join("") + "</ol>" + (t.eps.length > 6 ? "</details>" : "") + '<p class="toon__where"><b>Onde ver</b>' + esc(t.whereTxt) + '</p><div class="swc__links">' + links(t.where) + "</div></article>";
     }).join("");
     $("#swVideos").innerHTML = S.videos.map(function (v) {
       return '<button class="vcard" data-play="' + v.id + '" data-title="' + esc(v.t) + '" data-channel="' + esc(v.ch) + '"><span class="vcard__thumb"><img src="' + thumb(v.id, "hqdefault") + '" alt="" loading="lazy" decoding="async" width="480" height="360">' + (v.dur ? '<span class="vcard__dur">' + esc(v.dur) + "</span>" : "") + (v.sp ? '<span class="vcard__cat"><span class="tag tag--rumor">Spoiler</span></span>' : "") + '</span><span class="vcard__meta vcard__meta--noimg"><span><b>' + esc(v.t) + "</b><small>" + esc(v.ch) + "</small></span></span></button>";
     }).join("");
     $("#swUpdated").textContent = S.note;
+    $("#swIssues").innerHTML = S.issues.map(function (i) { return '<li data-reveal><span class="issues__n">' + esc(i.n) + '</span><div><small>' + esc(i.d) + "</small><h4>" + esc(i.t) + "</h4><p>" + esc(i.x) + "</p></div></li>"; }).join("");
+    $("#swDomains").innerHTML = S.domains.map(function (d, i) { return '<li style="--h:' + (i * 37 % 360) + '"><b>' + esc(d[0]) + "</b><span>" + esc(d[1]) + "</span><small>" + esc(d[2]) + "</small></li>"; }).join("");
+    var doms = $$("#swDomains li"), dc = $("#domCount");
+    function domFilter() {
+      var q = $("#domSearch").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), n = 0;
+      doms.forEach(function (li) { var hit = !q || li.textContent.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").indexOf(q) > -1; li.hidden = !hit; n += hit; });
+      dc.textContent = n + " de " + doms.length + " domínios";
+    }
+    $("#domSearch").addEventListener("input", domFilter); domFilter();
+    function cards(list) { return list.map(function (c) { return '<article class="inst__c" data-reveal><h4>' + esc(c.t) + "</h4><p>" + esc(c.x) + "</p></article>"; }).join(""); }
+    $("#swInst").innerHTML = cards(S.institutions);
+    $("#swMedia").innerHTML = cards(S.media);
+    $("#sw84").innerHTML = [["Heróis", S.cast84.herois], ["Vilões", S.cast84.viloes], ["E também", S.cast84.outros]].map(function (r) { return "<div><dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("");
+    $("#sw15").innerHTML = S.cast15.map(function (c) { return "<li><b>" + esc(c[0]) + "</b> " + esc(c[1]) + "</li>"; }).join("");
+    $("#swTie").innerHTML = S.tieins.map(function (t) { return '<details class="tie" data-reveal><summary>' + esc(t.t) + ' <span class="n">' + t.x.split(", ").length + "</span></summary><p>" + t.x.split(", ").map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</p></details>"; }).join("");
+    $("#swGloss").innerHTML = S.glossary.map(function (g) { return "<div data-reveal><dt>" + esc(g[0]) + "</dt><dd>" + esc(g[1]) + "</dd></div>"; }).join("");
+    $("#swProd").innerHTML = S.prod.map(function (p) { return '<li data-reveal><time>' + esc(p[0]) + "</time><p>" + esc(p[1]) + "</p></li>"; }).join("");
 
     // trava de spoilers (lembra a escolha neste aparelho)
     var body = $("#spoilBody"), btn = $("#spoilBtn"), head = body.querySelector("h3");
@@ -1231,6 +1261,91 @@
       .to("#cutName", { autoAlpha: 0, duration: 0.25 }, "+=0.25")
       .to("#cut .cut__bar", { scaleY: 0, duration: 0.6 }, "<")
       .set(c, { autoAlpha: 0 });
+  }
+
+
+  /* ===================================================================
+     ABERTURA (ideias A + B + C) e CONTAGEM (relógio do Mundo Bélico)
+     Tese: “um trailer que você rola” — o texto datilografa a premissa,
+     o título cai como num corte de trailer, os mundos colidem e os
+     cacos viram o relógio de Guerras Secretas.
+     =================================================================== */
+  function typeLines(el, lines, done) { // A: premissa datilografada, cada frase parada ≥ 0,9 s
+    var tl = gsap.timeline({ onComplete: done });
+    lines.forEach(function (line) {
+      var o = { n: 0 };
+      tl.to(o, { n: line.length, duration: line.length * 0.045, ease: "none", onUpdate: function () { el.textContent = line.slice(0, Math.round(o.n)); } })
+        .to({}, { duration: 0.9 })
+        .to(o, { n: 0, duration: 0.25, ease: "power2.in", onUpdate: function () { el.textContent = line.slice(0, Math.round(o.n)); } });
+    });
+    return tl;
+  }
+  function dust(canvas) { // B: poeira no feixe do projetor (para quando sai da tela)
+    var ctx = canvas.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1), P = [], W = 0, H = 0, on = true;
+    function size() { W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    size(); window.addEventListener("resize", size);
+    var n = window.innerWidth < 760 ? 40 : 90;
+    for (var i = 0; i < n; i++) P.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + 0.3, v: Math.random() * 0.00025 + 0.00008, a: Math.random() * 6.28 });
+    gsap.ticker.add(function () {
+      if (!on) return;
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < P.length; i++) {
+        var p = P[i]; p.y -= p.v; p.a += 0.01; if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
+        var x = (p.x + Math.sin(p.a) * 0.006) * W, y = p.y * H, cx = Math.abs(x / W - 0.5); // mais brilho no centro do feixe
+        ctx.globalAlpha = Math.max(0, 0.7 - cx * 1.6) * (0.5 + Math.sin(p.a * 3) * 0.3);
+        ctx.beginPath(); ctx.arc(x, y, p.r, 0, 6.283); ctx.fillStyle = "#e8fff2"; ctx.fill();
+      }
+    });
+    return function (v) { on = v; if (!v) ctx.clearRect(0, 0, W, H); };
+  }
+  function heroFX(tl) {
+    // A — premissa datilografada depois do carregamento
+    var typed = $("#introType");
+    gsap.delayedCall(2.4, function () {
+      typeLines(typed, ["16 de dezembro de 2026.", "Três universos colidem.", "Um homem decide o fim."], function () {
+        typed.textContent = "Role para entrar";
+        gsap.fromTo(typed, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 });
+      });
+    });
+    // B — feixe do projetor e poeira
+    var setDust = dust($("#introDust"));
+    ScrollTrigger.create({ trigger: "#inicio", start: "top bottom", end: "bottom top", onToggle: function (s) { setDust(s.isActive); } });
+    gsap.to(".intro__beam", { opacity: 0.75, duration: 0.09, repeat: -1, yoyo: true, ease: "steps(1)", repeatDelay: 2.7 });
+    // A — título cai como corte de trailer, com o selo “Em cartaz”
+    var split = new SplitText("#heroMain", { type: "words,chars", wordsClass: "w", charsClass: "ch" });
+    tl.fromTo(split.chars, { scale: 1.6, autoAlpha: 0, yPercent: -20 }, { scale: 1, autoAlpha: 1, yPercent: 0, stagger: 0.008, duration: 0.12, ease: "expo.out" }, 0.46)
+      .fromTo(".intro__stage", { x: 0, y: 0 }, { keyframes: { x: [0, -9, 7, -4, 2, 0], y: [0, 5, -6, 3, -1, 0] }, duration: 0.05 }, 0.56)
+      .fromTo("#heroStamp", { scale: 2.4, rotate: -24, autoAlpha: 0 }, { scale: 1, rotate: -8, autoAlpha: 1, duration: 0.07, ease: "back.out(2.4)" }, 0.57)
+    // C — os mundos colidem: clarão, tremor e o título se estilhaça
+      .fromTo("#introFlash", { autoAlpha: 0 }, { autoAlpha: 0.95, duration: 0.015, ease: "power4.in" }, 0.97)
+      .to("#introFlash", { autoAlpha: 0, duration: 0.08, ease: "power2.out" }, 0.985)
+      .to(".intro__stage", { keyframes: { x: [0, 14, -12, 8, -5, 0], y: [0, -10, 9, -6, 3, 0] }, duration: 0.06 }, 0.975)
+      .to(split.chars, { x: function () { return gsap.utils.random(-480, 480); }, y: function () { return gsap.utils.random(-320, 260); }, rotate: function () { return gsap.utils.random(-140, 140); },
+        scale: function () { return gsap.utils.random(0.3, 1.4); }, autoAlpha: 0, duration: 0.2, ease: "power3.in", stagger: { each: 0.004, from: "center" } }, 0.99)
+      .to(".hero__pre, .hero__eyebrow, .hero__meta, .hero__cta, #heroStamp, #incursion", { autoAlpha: 0, y: -30, duration: 0.1, ease: "power2.in" }, 0.99)
+      .to(".hero__tag", { scale: 1.08, duration: 0.2, ease: "none" }, 0.99)
+      .to({}, { duration: 0.08 });
+  }
+
+  // contagem: anel de cacos que se monta (C), feixe de início de filme (B) e dígitos com tremor (A)
+  function countdownFX() {
+    var shards = $$("#clockShards path");
+    shards.forEach(function (p) {
+      var a = +p.dataset.a, d = 420 + Math.random() * 300;
+      gsap.set(p, { x: Math.cos(a) * d, y: Math.sin(a) * d, rotation: gsap.utils.random(-120, 120), opacity: 0, svgOrigin: "0 0" });
+    });
+    gsap.to(shards, { x: 0, y: 0, rotation: 0, opacity: 1, ease: "power3.out", stagger: { each: 0.01, from: "random" },
+      scrollTrigger: { trigger: "#contagem", start: "top 95%", end: "top 15%", scrub: 0.8 } });
+    gsap.fromTo(".countdown__clock", { rotate: -25, scale: 1.25 }, { rotate: 0, scale: 1, ease: "none", scrollTrigger: { trigger: "#contagem", start: "top bottom", end: "bottom top", scrub: true } });
+    // o feixe gira em sincronia com o segundo do relógio
+    var leader = $(".leader"); if (leader) leader.style.animationDelay = -(Date.now() % 1000) + "ms";
+  }
+  function pulseShard(secs) { // a cada segundo, um caco do anel acende (chamado pelo tick)
+    var list = $$("#clockShards path"); if (!list.length) return;
+    var p = list[secs % list.length];
+    p.animate([{ fillOpacity: 0.9 }, { fillOpacity: p.getAttribute("fill-opacity") }], { duration: 900, easing: "cubic-bezier(.23,1,.32,1)" });
+    var s = $('[data-unit="s"]');
+    s.animate([{ textShadow: "-6px 0 rgba(255,68,51,.8), 6px 0 rgba(79,195,255,.8)" }, { textShadow: "0 0 rgba(0,0,0,0)" }], { duration: 220, easing: "ease-out" });
   }
 
   /* ============================================================= INÍCIO */

@@ -117,6 +117,98 @@
   };
 
 
+  /* ------------------------------------------- Guerras Secretas: o arquivo completo */
+  (function (S) {
+    S.comics[0].br = "Abril: minissérie “Secret Wars (Guerras Secretas)” em 12 edições (1986). Panini: “Guerras Secretas – Edição Especial Encadernada” (2008) e a caixa “Coleção Histórica Marvel: Guerras Secretas” (2016).";
+    S.comics[5].br = "Panini: 9 edições (jul a nov/2016), depois encadernado (2019) e “Marvel Essenciais: Guerras Secretas”. Na tradução, o Battleworld virou “Mundo Bélico” e o Deus Imperador, “Deus Destino”.";
+    S.toons[1].note = "Os 26 episódios da 4ª temporada (2017–2018) adaptam Guerras Secretas: uma nova Cabala espalha os Vingadores pelo tempo e pelo espaço, o Pantera Negra monta uma equipe nova para achá-los, e o Beyonder cria com Loki um Mundo Bélico. Títulos em inglês; os títulos em português não foram confirmados.";
+    S.toons[1].eps = [["1", "...Assemble"], ["2", "Avengers No More"], ["3", "Avengers No More, Part 2"], ["4", "The Sleeper Awakens"], ["5", "Prison Break"], ["6", "The Incredible Herc"], ["7", "Show Your Work"], ["8", "Sneakers"], ["9", "Why I Hate Halloween"], ["10", "The Once and Future Kang"], ["11", "Dimension Z"], ["12", "The Most Dangerous Hunt"], ["13", "Under the Spell of the Enchantress"], ["14", "The Return"], ["15", "New Year's Resolution"], ["16", "The Eye of Agamotto"], ["17", "The Eye of Agamotto, Part 2"], ["18", "Beyond"], ["19", "Underworld"], ["20", "The Immortal Weapon"], ["21", "The Vibranium Coast"], ["22", "Weirdworld"], ["23", "Westland"], ["24", "The Citadel"], ["25", "The Wastelands"], ["26", "All Things Must End"]];
+    S.toons[1].year = "2017–2018 · 26 episódios";
+
+    S.issues = [
+      { n: "#0", d: "Dia do Quadrinho Grátis 2015", t: "O prólogo", x: "Um resumo de tudo o que leva ao fim, contado pela Fundação Futuro." },
+      { n: "#1", d: "mai/2015", t: "O Fim dos Tempos", x: "A Terra-616 e a Terra Ultimate (1610) colidem na última incursão. Só o bote de Reed escapa; Sue, Ben e quase toda a Fundação Futuro se perdem." },
+      { n: "#2", d: "mai/2015", t: "Destino Messias", x: "Surge o Mundo Bélico: Deus Destino, a Tropa Thor e os barões. Um barão é exilado para além do Escudo. A Cabala sai do bote Ultimate." },
+      { n: "#3", d: "jun/2015", t: "O Olho de Destino", x: "O Xerife Estranho esconde Miles Morales. Os sobreviventes da 616 acordam na Ilha de Agamotto depois de 8 anos." },
+      { n: "#4", d: "jul/2015", t: "Todos os anjos cantam…", x: "Batalha em Utopolis. Destino quebra o pescoço do Ciclope-Fênix e mata o Doutor Estranho." },
+      { n: "#5", d: "ago/2015", t: "Owen Reece morreu por nós", x: "A revelação: a bomba do Homem Molecular matou os Beyonders e deu o poder a Destino. Os heróis se espalham pelos domínios; Thanos chega ao Escudo." },
+      { n: "#6", d: "out/2015", t: "Nós os erguemos…", x: "O “Profeta” lidera uma revolta. Namor e T'Challa conseguem a Manopla do Infinito. O Escudo cai." },
+      { n: "#7", d: "nov/2015", t: "Rei dos Mortos", x: "O Profeta é Maximus. A Tropa Thor se rebela. O Pantera Negra, como Rei dos Mortos, ergue o exército de zumbis." },
+      { n: "#8", d: "dez/2015", t: "Cerco", x: "Franklin e Galactus derrubam o Coisa gigante. Destino arranca o esqueleto de Thanos. Groot vira a nova Árvore do Mundo." },
+      { n: "#9", d: "jan/2016", t: "Além", x: "O Homem Molecular passa o poder a Reed. O Mundo Bélico acaba, a 616 volta (com Miles nela) e Destino tem o rosto curado." }
+    ];
+
+    S.institutions = [
+      { t: "Deus Destino", x: "Governa do trono na Árvore do Mundo, no Castelo Destino, com o poder dos Beyonders." },
+      { t: "Xerife Estranho", x: "O braço direito de Destino; comanda a Tropa Thor, a polícia do Mundo Bélico." },
+      { t: "A Tropa Thor", x: "Dezenas de Thors de outras realidades que mantêm a ordem entre os domínios." },
+      { t: "Os barões", x: "Cada domínio tem um barão, que governa com a permissão de Destino." },
+      { t: "O Escudo", x: "Uma muralha gigante, e também um Ben Grimm gigante e consciente, que separa os domínios do que há de pior. Quem desobedece é exilado para o outro lado." },
+      { t: "A Fundação", x: "A Fundação Futuro de Valéria, a divisão de justiça do império." },
+      { t: "Sol e lua", x: "O Tocha Humana é o sol do Mundo Bélico. Lugarnenhum (Knowhere) é a lua." },
+      { t: "Terra-15513", x: "O número que essa realidade ganhou depois." }
+    ];
+
+    S.domains = [
+      ["Doomstadt", "A capital, de Deus Destino", "Série principal"], ["Doomgard", "Lar da Tropa Thor", "Thors"], ["Gamamundo (Greenland)", "Antes governado pelo Rei Vermelho", "Planeta Hulk"],
+      ["Distopia", "Do Maestro", "Future Imperfect"], ["Domínio de Apocalipse", "Apocalipse", "Era de Apocalipse"], ["Egípcia", "Khonshu e Bast", "Secret Wars Journal"],
+      ["Tecnópolis", "Um vírus obriga todos a usar armadura", "Armor Wars"], ["Vale de Destino", "Faroeste do governador Roxxon", "1872"], ["Ilha-Aranha", "Peter Parker", "Spider-Island"],
+      ["A Regência", "O casamento de Peter e MJ", "Renovando os votos"], ["Inglaterra do Rei James", "Era elizabetana", "1602: Angela"], ["Mundo Estranho", "Morgana le Fay", "Weirdworld"],
+      ["K'un-L'un", "Imperador Shang-Chi", "Mestre do Kung Fu"], ["Utopolis", "Hyperion", "Esquadrão Sinistro"], ["Alta Avalon", "Os Braddock", "Série principal"],
+      ["Aracnia", "Todos os aranhas", "Spider-Verse"], ["Marville", "Versões mirins", "Little Marvel: AvX"], ["Ilha de Agamotto", "O esconderijo secreto de Estranho", "Série principal"],
+      ["Reino de Manhattan / Nova Attilan", "Raio Negro", "Inumanos · Ultimate End"], ["Metrópole Monstro", "Sra. Deadpool", "Mrs. Deadpool"], ["Zona de Guerra", "Ferro contra Azul", "Guerra Civil"],
+      ["Cidade Yinsen", "Capitão Britânia", "Mighty Defenders"], ["Império Hidra", "A Hidra venceu", "Salve a Hidra"], ["2099", "Miguel Stone", "Secret Wars 2099"],
+      ["Campo de Hala", "Tropa Carol", "Capitã Marvel"], ["Monarquia de M", "Rei Magnus", "Dinastia M"], ["Territórios Sentinela", "Futuro dos mutantes caçados", "Tempos de um futuro esquecido"],
+      ["Terras Devastadas", "Logan velho", "O Velho Logan"], ["Mutopia", "Extinção", "E Is for Extinction"], ["Westchester", "X-Men dos anos 90", "X-Men '92"],
+      ["Killville", "M.O.D.O.K.", "M.O.D.O.K. Assassin"], ["Arcádia", "Mulher-Hulk", "A-Force"], ["Bar Sinistro", "Senhor Sinistro", "Série principal"],
+      ["Limbo", "Madelyne Pryor", "Inferno"], ["Nova Quack City", "Howard", "Howard the Human"], ["Extremo Oriente e Vale das Chamas", "Dinossauros e monstros", "Where Monsters Dwell"],
+      ["X-Topia", "Mutantes", "X-Tinction Agenda"], ["Old Town", "Domínio noir", "Secret Wars Journal"], ["Atrás do Escudo", "Terras Mortas (zumbis), Perfeição (Ultron) e Nova Xandar", "Zumbis Marvel · Ultron"],
+      ["Salvação", "Refúgio entre Ultron e zumbis", "Era de Ultron vs. Zumbis"], ["Lugarnenhum", "A lua do Mundo Bélico", "Guardians of Knowhere"]
+    ];
+
+    S.cast84 = {
+      herois: "Capitão América, Capitã Marvel (Monica Rambeau), Gavião Arqueiro, Homem de Ferro (Rhodey), Mulher-Hulk, Thor, Vespa, Hulk, Tocha Humana, Senhor Fantástico, Coisa, Homem-Aranha, Colossus, Ciclope, Noturno, Professor X, Vampira, Tempestade, Wolverine e Lockheed. Magneto começa do lado dos heróis.",
+      viloes: "Homem Absorvente, Doutor Destino, Doutor Octopus, Encantor, Kang, Garra Sônica (Klaw), Lagarto, Homem Molecular, Titânia, Ultron, Vulcana e a Gangue da Demolição. Galactus fica neutro.",
+      outros: "O Beyonder, que cria o Mundo Bélico; Zsaji, a curandeira que morre salvando os heróis; Julia Carpenter, a nova Mulher-Aranha. O uniforme preto do Homem-Aranha estreia aqui (#8) e depois vira o Venom."
+    };
+    S.cast15 = [
+      ["Doutor Destino", "Deus Imperador com o poder dos Beyonders."], ["Homem Molecular (Owen Reece)", "A fonte do poder de Destino; no fim, passa o poder para Reed."],
+      ["Os Beyonders", "Criadores de realidades que viraram destruidores."], ["Doutor Estranho", "O Xerife do Mundo Bélico, morto por Destino."],
+      ["Reed Richards e o Criador", "Os dois Reeds (616 e Ultimate). O Criador trai Reed e é morto pelo Homem Molecular."], ["Pantera Negra e Namor", "Usam a Manopla do Infinito e lideram o exército dos mortos."],
+      ["A Cabala", "Thanos, Proxima Meia-Noite, Corvus Glaive e Cisne Negro, com o Criador."], ["Thanos", "Liberta o Escudo; Destino arranca o esqueleto dele."],
+      ["Miles Morales", "Clandestino que termina morando na Terra principal."], ["Maximus", "O misterioso “Profeta”."],
+      ["Jane Foster (Thor)", "Vira a Tropa Thor contra Destino."], ["Valéria e Franklin", "Ela lidera a Fundação; ele controla Galactus."],
+      ["Sue Storm", "Vive como a “esposa” de Destino."], ["Ciclope", "Hospedeiro da Fênix."], ["Senhor das Estrelas", "Planta Groot, a nova Árvore do Mundo."], ["Senhor Sinistro", "Barão do Bar Sinistro."]
+    ];
+    S.tieins = [
+      { t: "Mundo Bélico (Battleworld)", x: "Era de Ultron vs. Zumbis Marvel, Ghost Racers, Inumanos: O Despertar de Attilan, Zumbis Marvel, Mestre do Kung Fu, Caveira Vermelha, Runaways, Secret Wars Journal (#1–5), Secret Wars: Battleworld (#1–4), Secret Love, O Cerco, Senhor das Estrelas & Kitty Pryde, Thors, Ultimate End" },
+      { t: "Zonas de Guerra (Warzones!)", x: "1602: Angela, 1872, A-Force, Era de Apocalipse, Homem-Aranha: Renovando os Votos, Armor Wars, Capitão Britânia, Capitã Marvel e a Tropa Carol, Guerra Civil, Deadpool's Secret Secret Wars, E Is for Extinction, Future Imperfect, Little Marvel: AvX, Guardiões de Lugarnenhum, Salve a Hidra, Hank Johnson, Dinastia M, Howard the Human, Inferno, Manopla do Infinito, A Saga de Korvac, M.O.D.O.K. Assassin, Sra. Deadpool, O Velho Logan, Planeta Hulk, Secret Wars 2099, Agents of Atlas, Ilha-Aranha, Aranhaverso, Esquadrão Sinistro, Mundo Estranho, Where Monsters Dwell, X-Men '92, X-Tinction Agenda, Tempos de um Futuro Esquecido" },
+      { t: "Últimos Dias (Last Days)", x: "Homem-Formiga, Viúva Negra, Capitão América e os Poderosos Vingadores, Loki, Magneto, Ms. Marvel, Justiceiro, Seda, Surfista Prateado e Mulher-Aranha" },
+      { t: "Extras", x: "Guia Oficial do Multiverso Marvel e Secret Wars Too (paródia)" },
+      { t: "No Brasil (Panini, 2016)", x: "Guerras Secretas: X-Men (Dinastia M, Tempos de um futuro esquecido), Os Vingadores (Tecnópolis, Salve a Hidra), Homem-Aranha (Renovando os votos), Guardiões da Galáxia, Inumanos, Esquadrão Sinistro, A Era de Ultron vs. Zumbis Marvel, O Cerco & Caveira Vermelha, Planeta Hulk, Capitã Marvel, Mestre do Kung Fu e O Velho Logan" }
+    ];
+    S.glossary = [
+      ["Incursão", "Quando duas Terras se tocam; se nada for feito, as duas morrem."], ["Mundo Bélico", "Battleworld: o planeta feito de pedaços de realidades."],
+      ["Beyonder", "Ser de fora do multiverso. Em 1984 é um; em 2015 são uma raça inteira."], ["Homem Molecular", "Owen Reece, o vilão capaz de mexer em qualquer molécula: a chave de tudo."],
+      ["Illuminati", "O grupo secreto de gênios (Reed, Tony, Estranho, Pantera…) que tenta deter as incursões."], ["Cabala", "Os vilões que fazem o trabalho sujo de destruir mundos."],
+      ["Escudo", "A muralha (e o Coisa gigante) que separa os domínios do perigo."], ["Tropa Thor", "A polícia do Mundo Bélico."],
+      ["Botes salva-vidas", "As naves que salvam sobreviventes da 616 e da Ultimate."], ["Deus Destino", "O título de Destino como deus do Mundo Bélico."],
+      ["Terra-616", "O universo principal da Marvel (e o do MCU)."], ["Terra-1610", "O universo Ultimate dos quadrinhos."]
+    ];
+    S.prod = [
+      ["jul/2022", "Na SDCC, a Marvel anuncia “Dinastia Kang” e “Guerras Secretas”."], ["out/2022", "Michael Waldron é contratado como roteirista."],
+      ["jun/2023", "Os filmes são adiados, em parte pela greve dos roteiristas."], ["dez/2023", "Jonathan Majors (Kang) é demitido; os roteiros são refeitos sem ele."],
+      ["jul/2024", "SDCC: os Irmãos Russo voltam, o filme vira “Doomsday” e Robert Downey Jr. é revelado como Destino."], ["mai/2025", "Guerras Secretas é adiado para 17/12/2027."],
+      ["dez/2026", "Doomsday estreia e termina com o Mundo Bélico de Deus Destino."], ["jan–abr/2027", "Filmagens previstas em Pinewood (Inglaterra) e Almería (Espanha)."]
+    ];
+    S.media = [
+      { t: "Brinquedos (Mattel, 1984–85)", x: "A HQ de 1984 nasceu junto da linha de bonecos. Cada boneco vinha com um “Escudo Secreto” lenticular. Na 1ª série: Capitão América, Doutor Destino, Doutor Octopus, Homem de Ferro, Kang, Magneto, Homem-Aranha e Wolverine. Também havia a fortaleza Torre de Destino." },
+      { t: "Games", x: "O Mundo Bélico aparece em Marvel Contest of Champions e Marvel Realm of Champions. Em Marvel Future Revolution há uma versão chamada “Terra Primária”." },
+      { t: "Outras HQs", x: "Guerras Secretas II (1985), “Guerras Secretas III” (Quarteto Fantástico #318–319, 1988), Beyond! (2006), What If? Secret Wars (2009), Spider-Man & the Secret Wars (2010) e Secret Wars: Battleworld (2023, no Brasil “Guerras Secretas: Mundo Bélico”, Lendas Marvel)." },
+      { t: "Curiosidades", x: "O nome “Secret Wars” saiu de pesquisas da Mattel com crianças. Uma página original do uniforme preto do Homem-Aranha foi vendida por mais de US$ 3 milhões em leilão (2022). Existe um romance de Alex Irvine (2016)." }
+    ];
+  })(D.sw);
+
   /* FAQ refeito para depois da estreia */
   D.faq = [
     { q: "Doomsday ainda está nos cinemas?", a: "Sim. Estreou no Brasil em 16/12/2026 (nos EUA, em 18/12). Tem 2h30." },
