@@ -208,6 +208,34 @@ Total do carregamento inicial: o site atual tem 1,45 MB. Com a cena de incursão
 - Não consegui baixar a foto "Blue Marble" da NASA, que é de domínio público. O servidor da NASA fechou a conexão e a Wikimedia limitou os pedidos. A Terra passou a ser gerada por código, o que pesa menos no site.
 - Os quadros novos (`docs/direcoes-v2.png`) ainda são rascunho. A Terra realista já funciona. O globo de retalhos ainda está com a orientação e a luz cruas.
 
+
+## 10. A incursão, quadro a quadro, a partir do vídeo escolhido (@clarkkalelstudios, 64 s, sem som)
+Vamos recriar **cada etapa do vídeo em 3D por nós**, na mesma ordem e com o mesmo enquadramento e as mesmas cores, controlada pela rolagem. O arquivo do vídeo não vai no site (motivo na seção 11).
+
+| Tempo no vídeo | O que acontece | Nossa cena (rolagem) | Como fazemos |
+|---|---|---|---|
+| 0–2 s | A Terra realista à esquerda, faixa da Via Láctea, estrelas | 1.1 · 0–6% | Terra por código, atmosfera azul, céu de estrelas e nebulosa |
+| 4–10 s | Um **anel de fogo e energia rosa** abre no espaço e a outra Terra aparece dentro dele | 1.2 · 6–18% | Anel em shader (bordas de fogo, miolo rosa e roxo girando). A Terra B surge de dentro |
+| 12–14 s | Vista do chão: lago e montanhas ao entardecer, a Terra B gigante no céu, pássaros | 1.3 · 18–26% | Câmera desce para a superfície; paisagem em silhueta (montanhas e água) com a Terra B no céu |
+| 16 s | Cidade em ruínas, poeira, a Terra B por trás dos prédios | 1.4 · 26–31% | Silhuetas de prédios quebrados e poeira, sem imagem real |
+| 18–22 s | Deserto ao pôr do sol: silos abrem e **mísseis decolam** | 1.5 · 31–38% | Trilhas de fumaça e fogo em partículas. A Terra B no alto |
+| 24–26 s | De volta ao espaço: **trilhas de mísseis** fazem curva até a Terra B; um clarão no lado dela | 1.6 · 38–44% | Linhas curvas com rastro e um clarão pequeno |
+| 28–30 s | Mar congelado com aurora, plataformas, mísseis saindo | 1.7 · 44–48% | Variação noturna da cena 1.5 (aurora verde: a cor do Destino) |
+| 32–34 s | As Terras mais perto, **arcos de energia** entre elas, bordas começam a brilhar | 1.8 · 48–56% | Arcos elétricos animados; luz de borda no lado de contato |
+| 36–38 s | Cidade com **céu rosa**, prédios se desfazendo e subindo | 1.9 · 56–62% | Prédios em silhueta se quebram em pedaços que sobem (gravidade da Terra B) |
+| 40 s | As Terras quase encostando, faíscas | 1.10 · 62–68% | Contagem: distância em km caindo |
+| 42–44 s | Cidade em chamas, **céu vermelho**, prédios tombando, meteoros | 1.11 · 68–74% | Fogo e brasas em partículas, céu vermelho |
+| 46–50 s | **Contato**: as crostas racham e brilham em laranja, ondas de luz | 1.12 · 74–82% | Rachaduras com brilho, luz vazando, tremor curto |
+| 52 s | Close na faixa de magma e destroços entre as duas | 1.13 · 82–86% | Câmera perto da faixa de fogo. **1 s de silêncio** |
+| 54 s | Explosão: fogo e pedras na tela inteira | 1.14 · 86–92% | Clarão de 0,12 s e milhares de fragmentos |
+| 56–58 s | As duas viram **magma**, anel de fogo ao redor | 1.15 · 92–100% | A bola de magma encolhe e vira o **núcleo de luz da montagem**: o último quadro da incursão é o primeiro da montagem |
+
+Créditos: a sequência é inspirada no vídeo de @clarkkalelstudios (TikTok). Vamos citar o crédito na página de fontes.
+
+## 11. Mapa oficial e vídeo: o que entra no site e o que não entra
+- **Mapa oficial (Marvel, 2014):** é da **HQ** de 2015, não do filme. O mapa do Battleworld do cinema ainda não foi divulgado nas fontes que conferi. O nosso mapa segue o oficial (lugar de cada número, mares, Escudo no sul, #38–#40 abaixo dele). O desenho, as cores e o relevo são nossos (`tools/textura_mundo.py`). Não colamos a imagem da Marvel no site.
+- **O vídeo:** recriamos tudo dele em 3D. Não subimos o arquivo, porque ele é de outra pessoa (@clarkkalelstudios) e tem a marca do TikTok. Se você quiser que o original apareça, o caminho certo é o **embed oficial do TikTok** com o crédito, e só se o autor permitir a incorporação. Isso fica opcional na página de fontes.
+
 ## 8. Riscos
 - 41 peças com névoa e glow podem pesar no celular fraco: por isso os 3 níveis de qualidade e a "Lista".
 - As posições no globo são inventadas por nós e aparecem marcadas assim. Se a Marvel ou a Panini tiverem um mapa oficial, não vamos copiá-lo, então a nossa disposição sempre vai diferir.

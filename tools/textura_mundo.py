@@ -43,16 +43,26 @@ def noise(P, f, seed):  # fbm: 4 oitavas, de -1 a 1
     return (v / t - .5) * 2
 
 warp = P + 0.08 * np.stack([noise(P, 3, s) for s in (1, 2, 3)], -1)      # bordas tortas, não retas
+# mares onde o mapa oficial (2014) tem mar: pontos de "domínio 0" (pixels da mesma cópia 1284x722)
+import importlib.util as _u
+_sp = _u.spec_from_file_location("dom", "tools/dominios.py"); MAPA_LATLON = None
+def _ll(px, py):
+    yn = max(-.98, min(.98, (348 - py) / 320)); xn = (px - 660) / 555
+    return math.degrees(math.asin(yn)), max(-179, min(179, xn / math.sqrt(1 - yn * yn) * 180))
+MARES = [(330, 150), (470, 140), (820, 160), (960, 160), (560, 170), (730, 260), (745, 340), (770, 400), (230, 420),
+         (330, 450), (400, 500), (180, 470), (470, 520), (560, 545), (880, 545), (790, 560), (760, 630), (1100, 180)]
+for q in MARES:
+    pts.append(_ll(*q)); ids.append(0); cols.append("#000000")
 C = xyz(np.array([p[0] for p in pts]), np.array([p[1] for p in pts]))
 dots = warp @ C.T                                                          # maior = mais perto
 order = np.argsort(-dots, axis=-1)
 best, second = np.take_along_axis(dots, order[..., :1], -1)[..., 0], np.take_along_axis(dots, order[..., 1:2], -1)[..., 0]
 own = np.array(ids)[order[..., 0]]
 seam = np.clip(1 - (best - second) / 0.012, 0, 1)                           # 1 na divisa entre dois domínios
-seam[np.array(ids)[order[..., 1]] == own] = 0                                 # mesmo domínio dos dois lados (borda do mapa)
+seam[(np.array(ids)[order[..., 1]] == own) | (np.array(ids)[order[..., 1]] == 0)] = 0                                 # mesmo domínio dos dois lados (borda do mapa)
 # mar: longe do centro do domínio + ruído; o Escudo (41) é muralha, nunca mar
 dist = np.degrees(np.arccos(np.clip(best, -1, 1)))
-sea = dist + noise(P, 4, 9) * 14 > 20
+sea = (own == 0) | (dist + noise(P, 4, 9) * 10 > 24)
 # o Escudo: faixa fina e torta no sul, de oeste a leste (como no mapa oficial), com o 41 no mapa de ids
 wall = (np.abs(lat - (-47 + 2.5 * noise(P, 2, 77))) < 0.9) & (np.abs(lon) < 160)
 own = np.where(wall, 41, own); sea = sea & ~wall; seam = np.where(wall, 0, seam)
@@ -61,6 +71,7 @@ hexrgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
 import colorsys
 pal = {}
 for i, c in zip(ids, cols):
+    if i == 0: continue
     base = np.array(colorsys.hsv_to_rgb((i * 0.618034) % 1, .55, .85)) * 255
     pal[i] = base if c in ("#8aa39a",) else base * .45 + hexrgb(c) * .55
 img = np.zeros((H, W, 3))
