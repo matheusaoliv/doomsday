@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { criarChao } from './chao.js';
+import { criarMontagem } from './montagem.js';
 
 const $ = (id) => document.getElementById(id);
 const section = $('incursao');
@@ -258,9 +259,10 @@ gSun.position.set(4, -2, 6);
 ground.add(gSun);
 
 // ---------------------------------------------------------------- estado
-const state = { p: 0 };
-let earthA, earthB, earthSky, chao3d, tImp = null, ready = false, axis = new THREE.Vector3(1, 0, 0), baseZ = 8.5, lastBeat = -1;
+const state = { p: 0, m: 0 };
+let earthA, earthB, earthSky, chao3d, mont, tImp = null, ready = false, axis = new THREE.Vector3(1, 0, 0), baseZ = 8.5, lastBeat = -1;
 const caps = [...document.querySelectorAll('#incCaps li')];
+let monCaps = [], lastStep = -1;
 const hud = $('incHud'), km = $('incKm'), bar = $('incBar'), count = $('incCount'), intro = $('incIntro');
 const fmt = new Intl.NumberFormat('pt-BR');
 
@@ -307,6 +309,21 @@ function frame() {
   if (!ready) { requestAnimationFrame(frame); return; }
   renderer.clear();
 
+  // ----- montagem: continua do último quadro da incursão (núcleo de magma), no mesmo canvas
+  section.classList.toggle('is-done', state.m > 0);
+  if (state.m > 0 && mont) {
+    for (const o of [earthA, earthB, portal, contactGlow, ...trails, ...arcs, ...flashes]) o.visible = false;
+    frags.visible = state.m < .06; frags.scale.setScalar(Math.max(.001, 1 - state.m / .06));   // destroços caem no núcleo
+    hud.classList.remove('is-on'); count.classList.remove('is-on');
+    const s = mont.render(state.m, t, baseZ);
+    if (s !== lastStep) { monCaps.forEach((li) => li.classList.toggle('is-on', +li.dataset.s === s)); lastStep = s; }
+    bgU.uTime.value = t; bgU.uDark.value = 0;
+    renderer.render(bgScene, cam);
+    renderer.render(space, cam);
+    requestAnimationFrame(frame); return;
+  }
+  mont?.esconder(); frags.scale.setScalar(1); lastStep = -1;
+
   if (kind === 'ground' && CHAO_3D[gType] && chao3d.render(CHAO_3D[gType], t, k, reduce)) {
     hud.classList.remove('is-on');
     requestAnimationFrame(frame); return;
@@ -330,7 +347,7 @@ function frame() {
   // Rolar para trás antes do contato zera; depois do impacto, a cena 15 volta a seguir a rolagem.
   if (i < 12) tImp = null; else if (tImp === null) tImp = i >= 14 ? t - 99 : t;
   const ti = tImp === null ? 0 : t - tImp, imp = THREE.MathUtils.clamp((ti - 4) / 1.4, 0, 1);
-  const n = i >= 12 && ti < 3 ? 3 - Math.floor(ti) : 0;
+  const n = (i === 12 || i === 13) && ti < 3 ? 3 - Math.floor(ti) : 0;
   count.textContent = n || ''; count.classList.toggle('is-on', n > 0);
   const sep = sepAt(p);
   const half = sep / 2;
@@ -463,6 +480,55 @@ gsap.to(state, {
   p: 1, ease: 'none',
   scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: reduce ? true : .8 },
 });
+
+const monSec = $('montagem');
+gsap.to(state, {
+  m: 1, ease: 'none',
+  // começa quando a incursão termina (fim dela = topo da montagem na base da tela)
+  scrollTrigger: { trigger: monSec, start: 'top bottom', end: 'bottom bottom', scrub: reduce ? true : .6,
+    onUpdate: (st) => { tempo.value = Math.round(st.progress * 1000); } },
+});
+
+// linha do tempo: os botões movem a rolagem (a rolagem continua sendo a única fonte do tempo)
+const tempo = $('monTempo'), tocar = $('monTocar');
+const faixa = () => { const top = monSec.offsetTop - innerHeight; return [top, top + monSec.offsetHeight]; };
+let tocando = 0;
+const parar = () => { cancelAnimationFrame(tocando); tocando = 0; tocar.setAttribute('aria-pressed', 'false'); tocar.textContent = 'Tocar'; };
+tocar.addEventListener('click', () => {
+  if (tocando) return parar();
+  const [a, b] = faixa();
+  if (scrollY >= b - 2 || scrollY < a) scrollTo(0, a);
+  tocar.setAttribute('aria-pressed', 'true'); tocar.textContent = 'Pausar';
+  const t0 = performance.now(), y0 = scrollY;
+  const passo = (agora) => {
+    const [ini, fim] = faixa(), y = Math.min(fim, y0 + (fim - ini) * (agora - t0) / 24000);   // a montagem inteira em 24 s
+    scrollTo(0, y);
+    if (y >= fim) return parar();
+    tocando = requestAnimationFrame(passo);
+  };
+  tocando = requestAnimationFrame(passo);
+});
+$('monVoltar').addEventListener('click', () => { parar(); scrollTo(0, faixa()[0] + 1); });
+$('monPular').addEventListener('click', () => { parar(); scrollTo(0, faixa()[1]); });
+tempo.addEventListener('input', () => { parar(); const [a, b] = faixa(); scrollTo(0, a + (b - a) * tempo.value / 1000); });
+addEventListener('wheel', () => tocando && parar(), { passive: true });
+addEventListener('touchstart', () => tocando && parar(), { passive: true });
+
+// legendas da montagem: nome, governante, origem e confiança vêm do arquivo de dados (nada inventado aqui)
+criarMontagem({ space, cam, magma, fireRing, magmaU, low, reduce }).then((m) => {
+  const ol = $('monCaps');
+  m.pecas.forEach((p, i) => {
+    const d = p.dado, li = document.createElement('li');
+    li.dataset.s = i + 1;
+    li.innerHTML = `<h3>${d.nome_pt}</h3><p>${d.resumo}</p><small>Governante: ${d.governante} · Origem: ${d.origem_hq} · Confiança: ${d.confianca} · nº ${d.numero_no_mapa} no mapa da HQ</small>`;
+    ol.append(li);
+  });
+  const fim = document.createElement('li');
+  fim.dataset.s = 4; fim.textContent = 'Três domínios no lugar. Os outros 38 entram na próxima etapa.';
+  ol.append(fim);
+  monCaps = [...ol.children];
+  mont = m;
+}).catch((e) => console.error('montagem', e));
 
 // ---------------------------------------------------------------- Terra da NASA
 new GLTFLoader().load(`assets/models/terra-${low ? 1024 : 2048}.glb`, (gltf) => {

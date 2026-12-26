@@ -15,7 +15,7 @@ a { color: inherit; }
 /* a rolagem controla tudo: 1400vh de altura, palco preso na tela */
 .inc { position: relative; height: 1400vh; }
 .inc__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-#incCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .9s; }
+#incCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .9s; }
 .is-ready #incCanvas { opacity: 1; }
 .inc__count { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font: 600 clamp(96px, 22vw, 260px)/1 Cinzel, serif;
   color: #ffb26b; text-shadow: 0 0 40px rgba(255, 68, 51, .55); opacity: 0; transition: opacity .2s; }
@@ -51,7 +51,7 @@ a { color: inherit; }
 .inc--static .inc__intro { position: static; }
 .inc--static .inc__caps { position: static; padding: 0; }
 .inc--static .inc__caps li { position: static; opacity: 1; transform: none; margin: 0 auto 12px; }
-.inc--static #incCanvas, .inc--static .inc__hud, .inc--static .inc__bar, .inc--static .inc__skip { display: none; }
+main:has(.inc--static) #incCanvas, .inc--static .inc__hud, .inc--static .inc__bar, .inc--static .inc__skip { display: none; }
 
 .fim { min-height: 80vh; display: grid; place-content: center; gap: 8px; padding: 96px 24px; text-align: center;
   background: radial-gradient(circle at 50% 40%, rgba(255, 140, 50, .18), transparent 55%); }
@@ -71,3 +71,25 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .inc__caps li, .inc__caps li.is-on { transition: opacity .2s linear; transform: none; }
 }
+
+/* montagem: palco preso na tela por 600vh; o canvas fixo fica atrás */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.inc, .mon { position: relative; z-index: 1; }
+.mon { height: 600vh; }
+.mon__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.mon__caps li { max-width: min(460px, calc(100% - 48px)); }
+.mon__caps h3 { margin: 0 0 4px; font: 700 clamp(20px, 3vw, 28px)/1.15 var(--ff-display); color: var(--gold); }
+.mon__caps p { margin: 4px 0 0; font-size: 15px; }
+.mon__caps small { display: block; margin-top: 8px; font: 400 11px/1.4 var(--ff-mono); letter-spacing: .06em; color: var(--muted); }
+.mon__ctl { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 8px; align-items: center; padding: 8px; border-radius: 12px; background: var(--panel); backdrop-filter: blur(14px); }
+.mon__ctl button { min-height: 44px; padding: 0 14px; border: 1px solid rgba(255,255,255,.18); border-radius: 8px; background: transparent; color: var(--ink); font: 600 12px/1 var(--ff-mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.mon__ctl button[aria-pressed="true"] { border-color: var(--doom); color: var(--doom); }
+.mon__ctl input { width: 140px; accent-color: var(--doom); }
+.mon__ctl button:focus-visible, .mon__ctl input:focus-visible { outline: 2px solid var(--doom); outline-offset: 2px; }
+.fim, .bw-foot { position: relative; z-index: 2; background: var(--bg); }
+@media (max-width: 640px) {
+  .mon__ctl { left: 8px; right: 8px; bottom: 8px; justify-content: space-between; }
+  .mon__ctl input { width: 0; flex: 1; }
+  .mon__caps { bottom: 76px; }
+}
+.inc.is-done .inc__caps, .inc.is-done .inc__bar, .inc.is-done .inc__skip, .inc.is-done .inc__hud { opacity: 0; transition: opacity .3s; }

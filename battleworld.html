@@ -22,9 +22,10 @@
   </header>
 
   <main>
+    <!-- um canvas só, fixo na tela, para a incursão e a montagem: o último quadro de uma é o primeiro da outra -->
+    <canvas id="incCanvas" aria-hidden="true"></canvas>
     <section class="inc" id="incursao" aria-labelledby="incTitle">
       <div class="inc__stage">
-        <canvas id="incCanvas" aria-hidden="true"></canvas>
         <div class="inc__count" id="incCount" aria-live="assertive"></div>
         <div class="inc__intro" id="incIntro">
           <p class="inc__kicker">Guerras Secretas · 2015</p>
@@ -49,13 +50,28 @@
         </ol>
         <p class="inc__hud" id="incHud" aria-hidden="true"><span>Distância entre as Terras</span><b id="incKm">384.400 km</b></p>
         <div class="inc__bar" aria-hidden="true"><i id="incBar"></i></div>
-        <a class="inc__skip" href="#fim">Pular a incursão</a>
+        <a class="inc__skip" href="#montagem">Pular a incursão</a>
+      </div>
+    </section>
+
+    <section class="mon" id="montagem" aria-labelledby="monTitle">
+      <div class="mon__stage">
+        <h2 class="sr-only" id="monTitle">A montagem do Battleworld</h2>
+        <ol class="inc__caps mon__caps" id="monCaps">
+          <li data-s="0">O magma esfria e vira o núcleo. Em volta dele, pedaços de cada universo vão se encaixar.</li>
+        </ol>
+        <div class="mon__ctl" role="group" aria-label="Linha do tempo da montagem">
+          <button type="button" id="monVoltar">Voltar</button>
+          <button type="button" id="monTocar" aria-pressed="false">Tocar</button>
+          <button type="button" id="monPular">Pular</button>
+          <input type="range" id="monTempo" min="0" max="1000" value="0" aria-label="Posição na montagem">
+        </div>
       </div>
     </section>
 
     <section class="fim" id="fim" aria-labelledby="fimTitle">
       <h2 id="fimTitle">O que sobrou vira o núcleo do Battleworld</h2>
-      <p>Próximo capítulo: os pedaços de cada universo se encaixam em volta desse núcleo e formam os 41 domínios. A montagem e o mapa estão em produção.</p>
+      <p>Três dos 41 domínios já encaixam no núcleo. Os outros 38 e o mapa estão em produção.</p>
       <p><a class="bw-btn" href="index.html#guerras">Voltar ao guia de Guerras Secretas</a></p>
     </section>
   </main>
