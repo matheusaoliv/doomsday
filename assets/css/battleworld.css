@@ -75,7 +75,7 @@ main:has(.inc--static) #incCanvas, .inc--static .inc__hud, .inc--static .inc__ba
 /* montagem: palco preso na tela por 600vh; o canvas fixo fica atrás */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .inc, .mon { position: relative; z-index: 1; }
-.mon { height: 600vh; }
+.mon { height: 1000vh; }
 .mon__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .mon__caps li { max-width: min(460px, calc(100% - 48px)); }
 .mon__caps h3 { margin: 0 0 4px; font: 700 clamp(20px, 3vw, 28px)/1.15 var(--ff-display); color: var(--gold); }

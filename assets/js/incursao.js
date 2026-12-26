@@ -501,7 +501,7 @@ tocar.addEventListener('click', () => {
   tocar.setAttribute('aria-pressed', 'true'); tocar.textContent = 'Pausar';
   const t0 = performance.now(), y0 = scrollY;
   const passo = (agora) => {
-    const [ini, fim] = faixa(), y = Math.min(fim, y0 + (fim - ini) * (agora - t0) / 24000);   // a montagem inteira em 24 s
+    const [ini, fim] = faixa(), y = Math.min(fim, y0 + (fim - ini) * (agora - t0) / 40000);   // a montagem inteira em 40 s
     scrollTo(0, y);
     if (y >= fim) return parar();
     tocando = requestAnimationFrame(passo);
@@ -517,15 +517,7 @@ addEventListener('touchstart', () => tocando && parar(), { passive: true });
 // legendas da montagem: nome, governante, origem e confiança vêm do arquivo de dados (nada inventado aqui)
 criarMontagem({ space, cam, magma, fireRing, magmaU, low, reduce }).then((m) => {
   const ol = $('monCaps');
-  m.pecas.forEach((p, i) => {
-    const d = p.dado, li = document.createElement('li');
-    li.dataset.s = i + 1;
-    li.innerHTML = `<h3>${d.nome_pt}</h3><p>${d.resumo}</p><small>Governante: ${d.governante} · Origem: ${d.origem_hq} · Confiança: ${d.confianca} · nº ${d.numero_no_mapa} no mapa da HQ</small>`;
-    ol.append(li);
-  });
-  const fim = document.createElement('li');
-  fim.dataset.s = 4; fim.textContent = 'Três domínios no lugar. Os outros 38 entram na próxima etapa.';
-  ol.append(fim);
+  for (const { s: n, html } of m.legendas) { const li = document.createElement('li'); li.dataset.s = n; li.innerHTML = html; ol.append(li); }
   monCaps = [...ol.children];
   mont = m;
 }).catch((e) => console.error('montagem', e));
