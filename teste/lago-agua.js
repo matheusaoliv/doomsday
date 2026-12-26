@@ -5,9 +5,10 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { criarChao } from '../assets/js/chao.js';
 import '../assets/js/harbour-water.js';
+import { margem } from '../assets/js/margem.js';
 
-const q = new URLSearchParams(location.search), nova = q.get('agua') === 'nova', longe = q.get('vista') === 'longe';
-document.getElementById('info').textContent = `água ${nova ? 'nova (harbour-water)' : 'atual'} · vista ${longe ? 'de longe' : 'de perto'}`;
+const q = new URLSearchParams(location.search), nova = q.get('agua') === 'nova', longe = q.get('vista') === 'longe', margemNova = q.get('margem') === 'nova';
+document.getElementById('info').textContent = `margem ${margemNova ? 'nova' : 'atual'} · vista ${longe ? 'de longe' : 'de perto'}`;
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.setSize(innerWidth, innerHeight, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -36,6 +37,7 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('assets/models/terra-102
         water.setLights([{ position: L, color: 0xffa24a, power: 22, radius: .6 }]);
         scene.add(water.mesh);
       }
+      if (margemNova) margem(scene, 9);   // 9 = AGUA em chao.js
       window.pronto = true;
     }
     water?.setTime(t);

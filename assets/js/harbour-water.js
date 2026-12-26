@@ -174,8 +174,8 @@ globalThis.HarbourWater = (() => {
     const reflect=mesh.onBeforeRender;
     mesh.onBeforeRender=function(renderer,scene,camera) {
       reflect.call(mesh,renderer,scene,camera);
-      const rc=mesh.getReflectionCamera?mesh.getReflectionCamera(camera):mesh.camera; // lago: r188
-      u.reflectedVP.value.multiplyMatrices(rc.projectionMatrix,rc.matrixWorldInverse);
+      const mirrorCam = mesh.camera ?? mesh.getReflectionCamera(camera); // lago: r188 guarda uma câmera de reflexo por câmera
+      u.reflectedVP.value.multiplyMatrices(mirrorCam.projectionMatrix, mirrorCam.matrixWorldInverse);
       u.inverseVP.value.copy(u.reflectedVP.value).invert();
     };
     function heightAt(x,z) {
