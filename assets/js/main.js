@@ -294,7 +294,8 @@
       e.preventDefault();
       if (!menu.hidden) setMenu(false);
       if (id === "#inicio") { lenis ? lenis.scrollTo(0) : window.scrollTo(0, 0); return; }
-      if (lenis) lenis.scrollTo(t, { offset: -10, duration: 1.4 });
+      if (lenis && hasGsap) cut(t, function () { lenis.scrollTo(t, { offset: -10, immediate: true, force: true }); ScrollTrigger.update(); });
+      else if (lenis) lenis.scrollTo(t, { offset: -10, duration: 1.4 });
       else t.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
       history.replaceState(null, "", id);
     });
@@ -675,6 +676,7 @@
     marquee();
     extras();
     cineMotion();
+    cineFX();
     ScrollTrigger.sort();
   }
 
@@ -780,7 +782,10 @@
       SplitText.create(el, {
         type: "lines,words", mask: "lines", autoSplit: true, linesClass: "split-line",
         onSplit: function (self) {
-          return gsap.from(self.words, { yPercent: 115, rotate: 4, stagger: 0.05, duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 86%", once: true } });
+          // entrada de trailer: sobe da máscara, desfoca e converge a aberração cromática
+          return gsap.fromTo(self.words, { yPercent: 115, rotate: 4, filter: "blur(10px)", textShadow: "-12px 0 rgba(255,68,51,.85), 12px 0 rgba(79,195,255,.85)" },
+            { yPercent: 0, rotate: 0, filter: "blur(0px)", textShadow: "0px 0 rgba(255,68,51,0), 0px 0 rgba(79,195,255,0)", stagger: 0.05, duration: 1.3, ease: "expo.out", clearProps: "filter,textShadow",
+              scrollTrigger: { trigger: el, start: "top 86%", once: true } });
         }
       });
     });
@@ -1142,6 +1147,90 @@
     gsap.utils.toArray(".swc__card, .pc").forEach(function (c) {
       gsap.from(c, { autoAlpha: 0, y: 40, duration: 1, scrollTrigger: { trigger: c, start: "top 95%", once: true } });
     });
+  }
+
+
+  /* ===================================================================
+     DIREÇÃO DE CENA: visor de câmera, cortes entre cenas, títulos de trailer
+     =================================================================== */
+  function tc(px) { // rolagem vira timecode de cinema (24 quadros/s)
+    var f = Math.max(0, Math.round(px / 6)), ff = f % 24, s = Math.floor(f / 24);
+    return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60) + ":" + pad(ff);
+  }
+  function scramble(node, dur, delay) { // texto “decodificando”, como letreiro de trailer
+    var final = node.textContent, chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&", o = { p: 0 };
+    return gsap.to(o, { p: 1, duration: dur, delay: delay || 0, ease: "none", onUpdate: function () {
+      var n = Math.floor(o.p * final.length), out = final.slice(0, n);
+      for (var i = n; i < final.length; i++) out += final[i] === " " ? " " : chars[(Math.random() * chars.length) | 0];
+      node.textContent = out;
+    }, onComplete: function () { node.textContent = final; } });
+  }
+  function countUp(el) { // números das estatísticas sobem do zero
+    var txt = el.textContent, m = txt.match(/\d+(?:[.,]\d+)?/); if (!m) return;
+    var raw = m[0], dec = (raw.split(/[.,]/)[1] || "").length, sep = raw.indexOf(",") > -1 ? "," : ".", end = parseFloat(raw.replace(",", ".")), o = { v: 0 };
+    gsap.to(o, { v: end, duration: 1.8, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 92%", once: true }, onUpdate: function () {
+      el.textContent = txt.replace(raw, o.v.toFixed(dec).replace(".", sep));
+    } });
+  }
+  function sceneName(sec) { var h = sec.querySelector("h2"); return h ? h.textContent.replace(/\s+/g, " ").trim() : sec.getAttribute("aria-label") || ""; }
+
+  function cineFX() {
+    $$(".primer li, .beats li, .swc__card, .toon, .pc, .filme__stats > div, .ally, .creator, .stop").forEach(function (el) { el.classList.add("spot"); });
+    // 1. visor: cena atual + timecode
+    var hudScene = $("#hudScene"), hudIdx = $("#hudIdx"), hudTc = $("#hudTc");
+    var scenes = $$("main > section[id]");
+    scenes.forEach(function (sec, i) {
+      ScrollTrigger.create({ trigger: sec, start: "top 55%", end: "bottom 55%", onToggle: function (self) {
+        if (!self.isActive) return;
+        hudScene.textContent = sceneName(sec) || "Abertura"; hudIdx.textContent = "CENA " + pad(i + 1) + "/" + pad(scenes.length);
+        gsap.fromTo(hudScene, { autoAlpha: 0, x: -8 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: "power2.out", overwrite: true });
+      } });
+    });
+    ScrollTrigger.create({ start: 0, end: "max", onUpdate: function (self) { hudTc.textContent = tc(self.scroll()); } });
+    gsap.from(".hud__c", { autoAlpha: 0, scale: 1.4, stagger: 0.08, duration: 1.2, delay: 1.2 });
+
+    // 2. letreiros (eyebrows) decodificam ao entrar
+    $$(".section-head .eyebrow").forEach(function (eb) {
+      var node = eb.lastChild; if (!node || node.nodeType !== 3 || !node.textContent.trim()) return;
+      ScrollTrigger.create({ trigger: eb, start: "top 88%", once: true, onEnter: function () { scramble(node, 0.9); } });
+    });
+
+    // 3. reflexo anamórfico atravessa cada título grande
+    $$(".section-head h2, .sw__h").forEach(function (h) {
+      var fl = document.createElement("i"); fl.className = "flare"; fl.setAttribute("aria-hidden", "true");
+      h.parentNode.insertBefore(fl, h.nextSibling);
+      gsap.timeline({ scrollTrigger: { trigger: h, start: "top 80%", once: true } })
+        .fromTo(fl, { scaleX: 0, autoAlpha: 0, xPercent: -30 }, { scaleX: 1, autoAlpha: 1, xPercent: 0, duration: 0.7, ease: "power3.out" }, 0.25)
+        .to(fl, { autoAlpha: 0, xPercent: 30, duration: 1.1, ease: "power2.in" }, 0.95);
+      // profundidade: o título sobe mais devagar que o conteúdo
+      gsap.to(h, { yPercent: -18, ease: "none", scrollTrigger: { trigger: h, start: "top 60%", end: "bottom -40%", scrub: true } });
+    });
+
+    // 4. estatísticas contam do zero
+    $$(".filme__stats dd").forEach(countUp);
+
+    // 5. luz de cena segue o ponteiro sobre os cartões
+    if (matchMedia("(hover: hover)").matches) {
+      document.addEventListener("pointermove", function (e) {
+        var c = e.target.closest && e.target.closest(".spot"); if (!c) return;
+        var r = c.getBoundingClientRect();
+        c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px");
+      }, { passive: true });
+    }
+  }
+
+  // corte seco entre cenas: as tarjas fecham, a câmera salta, as tarjas abrem com o nome da cena
+  function cut(t, done) {
+    var c = $("#cut"), name = t.id === "inicio" ? "Abertura" : sceneName(t.closest("section") || t) || "";
+    $("#cutName").textContent = name;
+    gsap.timeline({ defaults: { ease: "expo.inOut" } })
+      .set(c, { autoAlpha: 1 })
+      .fromTo("#cut .cut__bar", { scaleY: 0 }, { scaleY: 1, duration: 0.45 })
+      .fromTo("#cutName", { autoAlpha: 0, letterSpacing: ".6em" }, { autoAlpha: 1, letterSpacing: ".2em", duration: 0.35, ease: "power2.out" }, 0.25)
+      .add(done)
+      .to("#cutName", { autoAlpha: 0, duration: 0.25 }, "+=0.25")
+      .to("#cut .cut__bar", { scaleY: 0, duration: 0.6 }, "<")
+      .set(c, { autoAlpha: 0 });
   }
 
   /* ============================================================= INÍCIO */
