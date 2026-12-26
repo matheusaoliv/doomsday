@@ -120,10 +120,34 @@ def visual(d):
         if re.search(pat, k): return v, c
     return "planície de retalhos", "#2dff8a" if d[0] == "doomstadt" else "#8aa39a"
 
+
+# Posição RELATIVA lida no mapa oficial (Marvel, 2014; mesma numeração da fonte A). Pixels do centro do número
+# numa cópia de 1284x722 (elipse: centro 660,348, semi-eixos 555x320). Só usamos o lugar relativo: os contornos,
+# cores e o desenho do site são nossos. Domínios com 2 pontos aparecem nas duas bordas do mapa (dão a volta).
+MAPA = {1: [(655, 85)], 2: [(720, 120)], 3: [(140, 310), (1200, 310)], 4: [(255, 228)], 5: [(255, 348)], 6: [(280, 285)],
+        7: [(343, 213)], 8: [(325, 320)], 9: [(387, 272)], 10: [(465, 395)], 11: [(380, 325)], 12: [(487, 290)], 13: [(568, 420)],
+        14: [(569, 272)], 15: [(568, 340)], 16: [(512, 437)], 17: [(487, 483)], 18: [(598, 237)], 19: [(660, 302)], 20: [(617, 312)],
+        21: [(624, 370)], 22: [(700, 437)], 23: [(543, 478)], 24: [(573, 500)], 25: [(655, 505)], 26: [(760, 483)], 27: [(895, 390)],
+        28: [(830, 428)], 29: [(800, 280)], 30: [(930, 275)], 31: [(1040, 348)], 32: [(1045, 238)], 33: [(1105, 262)], 34: [(812, 248)],
+        35: [(915, 518)], 36: [(915, 437)], 37: [(285, 568), (1040, 518)], 38: [(345, 605), (1000, 605)], 39: [(460, 605)],
+        40: [(660, 590)], 41: [(500, 575), (820, 575)]}
+
+def mapa_latlon(px, py):
+    """Projeção do mapa (elipse tipo Mollweide) -> lat/lon aproximados."""
+    yn = max(-.98, min(.98, (348 - py) / 320)); xn = (px - 660) / 555
+    lat = math.degrees(math.asin(yn)); lon = max(-179, min(179, xn / math.sqrt(1 - yn * yn) * 180))
+    return round(lat, 1), round(lon, 1)
+
 out, mapa = [], [d for d in D if d[5] == "mapa"]
 GOLD = math.pi * (3 - math.sqrt(5))
+NUM = {}
+k = 0
+for d in D:
+    if d[5] in ('mapa', 'alem'): k += 1; NUM[d[0]] = k
+
 for i, d in enumerate(D):
     id_, nome, (pt, ptsrc), gov, serie, grupo = d
+    num = NUM.get(id_)
     if id_ == "doomstadt": lat, lon = 20.0, 0.0
     elif grupo == "alem": lat, lon = -72.0, {"deadlands": -60, "perfection": 60, "new-xandar": 180}[id_]
     elif id_ == "shield": lat, lon = -55.0, 0.0
@@ -144,14 +168,18 @@ for i, d in enumerate(D):
         "parte_de": PAI.get(id_), "governante": gov or "não informado", "origem_hq": serie or "não informado",
         "resumo": NOTA.get(id_, ("Domínio da série " + serie + ".") if serie else "Aparece no mapa; sem detalhes nas fontes."),
         "clima": CLIMA.get(id_) or "não informado", "vizinhos": VIZ.get(id_, []),
-        "posicao": {"lat": round(lat, 1), "lon": round(lon, 1), "tipo": "artística (não há mapa oficial com coordenadas)"} if lat is not None else None,
+        "numero_no_mapa": num,
+        "posicao": ({"lat": mapa_latlon(*MAPA[num][0])[0], "lon": mapa_latlon(*MAPA[num][0])[1], "extra": [list(mapa_latlon(*q)) for q in MAPA[num][1:]],
+                     "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"} if num in MAPA else
+                    {"lat": round(lat, 1), "lon": round(lon, 1), "tipo": "artística (perto do domínio-pai)"} if lat is not None else None),
         "visual": vis, "cor": cor, "fonte": [A] + ([B] if id_ in EM_B else []), "confianca": conf,
     })
 
 meta = {"titulo": "Domínios do Mundo Bélico (Battleworld) — Guerras Secretas, HQ de 2015",
         "contagem": {"total_no_arquivo": len(out), "numerados_no_mapa_da_hq": 41,
                      "nota": "A fonte A numera 41 entradas no mapa (#1 Greenland a #41 Escudo), mais sub-áreas (19A, 20A-D, 21A-D, 22A-C, 41A). '44' não foi confirmado em nenhuma fonte lida. Itens #42-#59 ficam fora do mapa; a paródia Secret Wars Too e domínios sem nome foram excluídos."},
-        "muralha": "O Escudo separa 3 domínios do resto. As fontes não dizem em que direção fica: o 'sul' é escolha artística do site.",
+        "muralha": "O Escudo separa 3 domínios do resto (fontes A e B). No mapa oficial de 2014 ele é uma faixa no sul, de leste a oeste, com Terras Mortas, Perfeição e Nova Xandar abaixo.",
+        "mapa_oficial": "Marvel, 2014: a numeração é a mesma da fonte A. Usado só para posição relativa; não reproduzimos o desenho.",
         "origem_dos_dados": {"1984": "outro Mundo Bélico (o primeiro), não entra aqui", "2015": "todos os domínios deste arquivo", "cinema": "nada aqui; spoilers dos filmes ficam atrás de botão no site"},
         "fontes": {"A": A, "B": B}}
 os.makedirs("data", exist_ok=True)

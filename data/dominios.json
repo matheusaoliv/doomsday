@@ -6,7 +6,8 @@
    "numerados_no_mapa_da_hq": 41,
    "nota": "A fonte A numera 41 entradas no mapa (#1 Greenland a #41 Escudo), mais sub-áreas (19A, 20A-D, 21A-D, 22A-C, 41A). '44' não foi confirmado em nenhuma fonte lida. Itens #42-#59 ficam fora do mapa; a paródia Secret Wars Too e domínios sem nome foram excluídos."
   },
-  "muralha": "O Escudo separa 3 domínios do resto. As fontes não dizem em que direção fica: o 'sul' é escolha artística do site.",
+  "muralha": "O Escudo separa 3 domínios do resto (fontes A e B). No mapa oficial de 2014 ele é uma faixa no sul, de leste a oeste, com Terras Mortas, Perfeição e Nova Xandar abaixo.",
+  "mapa_oficial": "Marvel, 2014: a numeração é a mesma da fonte A. Usado só para posição relativa; não reproduzimos o desenho.",
   "origem_dos_dados": {
    "1984": "outro Mundo Bélico (o primeiro), não entra aqui",
    "2015": "todos os domínios deste arquivo",
@@ -30,10 +31,12 @@
    "resumo": "Domínio da série Planet Hulk.",
    "clima": "deserto",
    "vizinhos": [],
+   "numero_no_mapa": 1,
    "posicao": {
-    "lat": 78.4,
-    "lon": -180.0,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 55.3,
+    "lon": -2.8,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "dunas ocre",
    "cor": "#c98a3c",
@@ -54,10 +57,12 @@
    "resumo": "Domínio da série Future Imperfect.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 2,
    "posicao": {
-    "lat": 75.1,
-    "lon": -42.5,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 45.4,
+    "lon": 27.7,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -78,10 +83,17 @@
    "resumo": "Domínio da série Age of Apocalypse.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 3,
    "posicao": {
-    "lat": 71.8,
-    "lon": 95.0,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 6.8,
+    "lon": -169.9,
+    "extra": [
+     [
+      6.8,
+      176.4
+     ]
+    ],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -102,10 +114,12 @@
    "resumo": "Domínio da série Forever Yesterday; série principal; Secret Wars Journal.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 4,
    "posicao": {
-    "lat": 68.5,
-    "lon": -127.5,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 22.0,
+    "lon": -141.7,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -127,10 +141,12 @@
    "resumo": "Domínio da série Armor Wars.",
    "clima": "cidade de alta tecnologia",
    "vizinhos": [],
+   "numero_no_mapa": 5,
    "posicao": {
-    "lat": 65.2,
-    "lon": 10.0,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 0.0,
+    "lon": -131.4,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "torres de vidro e neon",
    "cor": "#4fc3ff",
@@ -151,10 +167,12 @@
    "resumo": "Domínio da série 1872.",
    "clima": "faroeste",
    "vizinhos": [],
+   "numero_no_mapa": 6,
    "posicao": {
-    "lat": 61.9,
-    "lon": 147.5,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 11.4,
+    "lon": -125.7,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "cânions vermelhos",
    "cor": "#b4553a",
@@ -175,10 +193,12 @@
    "resumo": "Domínio da série Spider-Island.",
    "clima": "infestada de homens-aranha",
    "vizinhos": [],
+   "numero_no_mapa": 7,
    "posicao": {
-    "lat": 58.6,
-    "lon": -75.0,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 25.0,
+    "lon": -113.4,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -199,10 +219,12 @@
    "resumo": "Domínio da série Amazing Spider-Man: Renew Your Vows.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 8,
    "posicao": {
-    "lat": 55.3,
-    "lon": 62.6,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 5.0,
+    "lon": -109.1,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -223,10 +245,12 @@
    "resumo": "Domínio da série 1602: Witch Hunter Angela.",
    "clima": "Inglaterra elisabetana",
    "vizinhos": [],
+   "numero_no_mapa": 9,
    "posicao": {
-    "lat": 52.0,
-    "lon": -159.9,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 13.7,
+    "lon": -91.1,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -247,10 +271,12 @@
    "resumo": "Domínio da série Weirdworld.",
    "clima": "ilha flutuante, magia",
    "vizinhos": [],
+   "numero_no_mapa": 10,
    "posicao": {
-    "lat": 48.8,
-    "lon": -22.4,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -8.4,
+    "lon": -63.9,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "ilhas e mar",
    "cor": "#2f9fb0",
@@ -271,10 +297,12 @@
    "resumo": "Domínio da série Master of Kung Fu.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 11,
    "posicao": {
-    "lat": 45.5,
-    "lon": 115.1,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 4.1,
+    "lon": -91.0,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -295,10 +323,12 @@
    "resumo": "Domínio da série Squadron Sinister.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 12,
    "posicao": {
-    "lat": 42.2,
-    "lon": -107.4,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 10.4,
+    "lon": -57.1,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -320,10 +350,12 @@
    "resumo": "Aparece no mapa; sem detalhes nas fontes.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 13,
    "posicao": {
-    "lat": 38.9,
-    "lon": 30.1,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -13.0,
+    "lon": -30.6,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -344,10 +376,12 @@
    "resumo": "Lar da Tropa Thor, a polícia do Mundo Bélico.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 14,
    "posicao": {
-    "lat": 35.6,
-    "lon": 167.6,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 13.7,
+    "lon": -30.4,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -369,10 +403,12 @@
    "resumo": "Domínio da série série principal.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 15,
    "posicao": {
-    "lat": 32.3,
-    "lon": -54.9,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 1.4,
+    "lon": -29.8,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -394,10 +430,12 @@
    "resumo": "Domínio da série Spider-Verse.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 16,
    "posicao": {
-    "lat": 29.0,
-    "lon": 82.6,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -16.1,
+    "lon": -50.0,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -418,10 +456,12 @@
    "resumo": "Domínio da série Giant-Size Little Marvel: AvX.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 17,
    "posicao": {
-    "lat": 25.7,
-    "lon": -139.9,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -25.0,
+    "lon": -61.9,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -442,10 +482,12 @@
    "resumo": "Ilha secreta do Doutor Estranho.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 18,
    "posicao": {
-    "lat": 22.4,
-    "lon": -2.4,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 20.3,
+    "lon": -21.4,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "ilhas e mar",
    "cor": "#2f9fb0",
@@ -467,10 +509,12 @@
    "resumo": "Capital do Mundo Bélico; Castelo Destino fica aqui.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 19,
    "posicao": {
-    "lat": 20.0,
+    "lat": 8.3,
     "lon": 0.0,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#2dff8a",
@@ -492,10 +536,11 @@
    "resumo": "Domínio da série Future Imperfect.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": null,
    "posicao": {
-    "lat": 16.0,
+    "lat": 4.3,
     "lon": 6.0,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "tipo": "artística (perto do domínio-pai)"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -516,10 +561,12 @@
    "resumo": "Aparece no mapa; sem detalhes nas fontes.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 20,
    "posicao": {
-    "lat": 15.9,
-    "lon": -87.4,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 6.5,
+    "lon": -14.0,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -540,10 +587,11 @@
    "resumo": "Domínio da série Inhumans: Attilan Rising.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": null,
    "posicao": {
-    "lat": 11.9,
-    "lon": -81.4,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 2.5,
+    "lon": -8.0,
+    "tipo": "artística (perto do domínio-pai)"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -564,10 +612,11 @@
    "resumo": "Domínio da série Ultimate End.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": null,
    "posicao": {
-    "lat": 11.9,
-    "lon": -75.4,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 2.5,
+    "lon": -2.0,
+    "tipo": "artística (perto do domínio-pai)"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -588,10 +637,11 @@
    "resumo": "Domínio da série Ultimate End.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": null,
    "posicao": {
-    "lat": 11.9,
-    "lon": -69.4,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 2.5,
+    "lon": 4.0,
+    "tipo": "artística (perto do domínio-pai)"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -612,10 +662,11 @@
    "resumo": "Domínio da série Mrs. Deadpool and the Howling Commandos.",
    "clima": "subterrâneo",
    "vizinhos": [],
+   "numero_no_mapa": null,
    "posicao": {
-    "lat": 11.9,
-    "lon": -63.4,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 2.5,
+    "lon": 10.0,
+    "tipo": "artística (perto do domínio-pai)"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -636,10 +687,12 @@
    "resumo": "Aparece no mapa; sem detalhes nas fontes.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 21,
    "posicao": {
-    "lat": 12.6,
-    "lon": 50.2,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -3.9,
+    "lon": -11.7,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "torres de vidro e neon",
    "cor": "#4fc3ff",
@@ -660,10 +713,11 @@
    "resumo": "Domínio da série The Korvac Saga.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": null,
    "posicao": {
-    "lat": 8.6,
-    "lon": 56.2,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -7.9,
+    "lon": -5.7,
+    "tipo": "artística (perto do domínio-pai)"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -684,10 +738,11 @@
    "resumo": "Domínio da série The Korvac Saga.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": null,
    "posicao": {
-    "lat": 8.6,
-    "lon": 62.2,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -7.9,
+    "lon": 0.3,
+    "tipo": "artística (perto do domínio-pai)"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -710,10 +765,11 @@
    "vizinhos": [
     "warzone"
    ],
+   "numero_no_mapa": null,
    "posicao": {
-    "lat": 8.6,
-    "lon": 68.2,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -7.9,
+    "lon": 6.3,
+    "tipo": "artística (perto do domínio-pai)"
    },
    "visual": "torres de vidro e neon",
    "cor": "#4fc3ff",
@@ -736,10 +792,11 @@
    "vizinhos": [
     "yinsen-city"
    ],
+   "numero_no_mapa": null,
    "posicao": {
-    "lat": 8.6,
-    "lon": 74.2,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -7.9,
+    "lon": 12.3,
+    "tipo": "artística (perto do domínio-pai)"
    },
    "visual": "torres de vidro e neon",
    "cor": "#4fc3ff",
@@ -760,10 +817,12 @@
    "resumo": "Domínio da série Civil War.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 22,
    "posicao": {
-    "lat": 9.3,
-    "lon": -172.3,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -16.1,
+    "lon": 13.5,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -786,10 +845,11 @@
    "vizinhos": [
     "the-divide"
    ],
+   "numero_no_mapa": null,
    "posicao": {
-    "lat": 5.3,
-    "lon": -166.3,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -20.1,
+    "lon": 19.5,
+    "tipo": "artística (perto do domínio-pai)"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -813,10 +873,11 @@
     "the-iron",
     "the-blue"
    ],
+   "numero_no_mapa": null,
    "posicao": {
-    "lat": 5.3,
-    "lon": -160.3,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -20.1,
+    "lon": 25.5,
+    "tipo": "artística (perto do domínio-pai)"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -839,10 +900,11 @@
    "vizinhos": [
     "the-divide"
    ],
+   "numero_no_mapa": null,
    "posicao": {
-    "lat": 5.3,
-    "lon": -154.3,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -20.1,
+    "lon": 31.5,
+    "tipo": "artística (perto do domínio-pai)"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -863,10 +925,12 @@
    "resumo": "Domínio da série Howard the Human.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 23,
    "posicao": {
-    "lat": 6.0,
-    "lon": -34.8,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -24.0,
+    "lon": -41.5,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "torres de vidro e neon",
    "cor": "#4fc3ff",
@@ -887,10 +951,12 @@
    "resumo": "Domínio da série Where Monsters Dwell.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 24,
    "posicao": {
-    "lat": 2.7,
-    "lon": 102.7,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -28.4,
+    "lon": -32.1,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -911,10 +977,12 @@
    "resumo": "Domínio da série Where Monsters Dwell.",
    "clima": "selva pré-histórica",
    "vizinhos": [],
+   "numero_no_mapa": 25,
    "posicao": {
-    "lat": -0.6,
-    "lon": -119.8,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -29.4,
+    "lon": -1.9,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "cânions vermelhos",
    "cor": "#b4553a",
@@ -935,10 +1003,12 @@
    "resumo": "Domínio da série Hail Hydra.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 26,
    "posicao": {
-    "lat": -3.9,
-    "lon": 17.7,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -25.0,
+    "lon": 35.8,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -959,10 +1029,12 @@
    "resumo": "Domínio da série Secret Wars 2099.",
    "clima": "cidade futurista",
    "vizinhos": [],
+   "numero_no_mapa": 27,
    "posicao": {
-    "lat": -7.2,
-    "lon": 155.2,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -7.5,
+    "lon": 76.9,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "torres de vidro e neon",
    "cor": "#4fc3ff",
@@ -983,10 +1055,12 @@
    "resumo": "Domínio da série Captain Marvel and the Carol Corps.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 28,
    "posicao": {
-    "lat": -10.5,
-    "lon": -67.3,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -14.5,
+    "lon": 56.9,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -1007,10 +1081,12 @@
    "resumo": "Domínio da série House of M.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 29,
    "posicao": {
-    "lat": -13.8,
-    "lon": 70.2,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 12.3,
+    "lon": 46.5,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -1031,10 +1107,12 @@
    "resumo": "Domínio da série Years of Future Past.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 30,
    "posicao": {
-    "lat": -17.0,
-    "lon": -152.3,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 13.2,
+    "lon": 89.9,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -1055,10 +1133,12 @@
    "resumo": "Domínio da série Old Man Logan.",
    "clima": "deserto",
    "vizinhos": [],
+   "numero_no_mapa": 31,
    "posicao": {
-    "lat": -20.3,
-    "lon": -14.8,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 0.0,
+    "lon": 123.2,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "dunas ocre",
    "cor": "#c98a3c",
@@ -1079,10 +1159,12 @@
    "resumo": "Domínio da série E is For Extinction.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 32,
    "posicao": {
-    "lat": -23.6,
-    "lon": 122.7,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 20.1,
+    "lon": 133.0,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -1103,10 +1185,12 @@
    "resumo": "Domínio da série X-Men '92.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 33,
    "posicao": {
-    "lat": -26.9,
-    "lon": -99.8,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 15.6,
+    "lon": 149.8,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -1127,10 +1211,12 @@
    "resumo": "Domínio da série MODOK Assassin.",
    "clima": "devastada por guerra",
    "vizinhos": [],
+   "numero_no_mapa": 34,
    "posicao": {
-    "lat": -30.2,
-    "lon": 37.8,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": 18.2,
+    "lon": 51.9,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -1151,10 +1237,12 @@
    "resumo": "Domínio da série A-Force.",
    "clima": "nação insular",
    "vizinhos": [],
+   "numero_no_mapa": 35,
    "posicao": {
-    "lat": -33.5,
-    "lon": 175.3,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -32.1,
+    "lon": 97.6,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "ilhas e mar",
    "cor": "#2f9fb0",
@@ -1176,10 +1264,12 @@
    "resumo": "Domínio da série série principal; Secret Wars Journal.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": 36,
    "posicao": {
-    "lat": -36.8,
-    "lon": -47.2,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -16.1,
+    "lon": 86.1,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -1201,10 +1291,17 @@
    "resumo": "Domínio da série Inferno.",
    "clima": "infernal",
    "vizinhos": [],
+   "numero_no_mapa": 37,
    "posicao": {
-    "lat": -40.1,
-    "lon": 90.3,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -43.4,
+    "lon": -167.5,
+    "extra": [
+     [
+      -32.1,
+      145.5
+     ]
+    ],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "fendas de lava",
    "cor": "#ff4433",
@@ -1227,10 +1324,17 @@
    "vizinhos": [
     "shield"
    ],
+   "numero_no_mapa": 38,
    "posicao": {
-    "lat": -72.0,
-    "lon": -60,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -53.4,
+    "lon": -171.5,
+    "extra": [
+     [
+      -53.4,
+      179
+     ]
+    ],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "terra morta cinzenta",
    "cor": "#5b6b55",
@@ -1254,10 +1358,12 @@
    "vizinhos": [
     "shield"
    ],
+   "numero_no_mapa": 39,
    "posicao": {
-    "lat": -72.0,
-    "lon": 60,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -53.4,
+    "lon": -108.9,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -1281,10 +1387,12 @@
    "vizinhos": [
     "shield"
    ],
+   "numero_no_mapa": 40,
    "posicao": {
-    "lat": -72.0,
-    "lon": 180,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -49.1,
+    "lon": 0.0,
+    "extra": [],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -1310,10 +1418,17 @@
     "perfection",
     "new-xandar"
    ],
+   "numero_no_mapa": 41,
    "posicao": {
-    "lat": -55.0,
-    "lon": 0.0,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -45.2,
+    "lon": -73.6,
+    "extra": [
+     [
+      -45.2,
+      73.6
+     ]
+    ],
+    "tipo": "relativa ao mapa oficial (2014), aproximada; desenho do site é próprio"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -1337,10 +1452,11 @@
    "vizinhos": [
     "shield"
    ],
+   "numero_no_mapa": null,
    "posicao": {
-    "lat": -59.0,
-    "lon": 6.0,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -49.2,
+    "lon": -67.6,
+    "tipo": "artística (perto do domínio-pai)"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -1361,6 +1477,7 @@
    "resumo": "Domínio da série Siege.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": null,
    "posicao": null,
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -1381,6 +1498,7 @@
    "resumo": "Domínio da série X-Tinction Agenda.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": null,
    "posicao": null,
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -1403,6 +1521,7 @@
    "vizinhos": [
     "domain-of-apocalypse"
    ],
+   "numero_no_mapa": null,
    "posicao": null,
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -1423,6 +1542,7 @@
    "resumo": "Domínio da série Hank Johnson, Agent of Hydra.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": null,
    "posicao": null,
    "visual": "torres de vidro e neon",
    "cor": "#4fc3ff",
@@ -1443,6 +1563,7 @@
    "resumo": "Domínio da série Hank Johnson, Agent of Hydra.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": null,
    "posicao": null,
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -1463,6 +1584,7 @@
    "resumo": "Domínio da série Secret Wars: Agents of Atlas.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": null,
    "posicao": null,
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -1486,10 +1608,11 @@
     "deadlands",
     "perfection"
    ],
+   "numero_no_mapa": null,
    "posicao": {
-    "lat": -76.0,
-    "lon": 228,
-    "tipo": "artística (não há mapa oficial com coordenadas)"
+    "lat": -57.4,
+    "lon": 116.5,
+    "tipo": "artística (perto do domínio-pai)"
    },
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -1510,6 +1633,7 @@
    "resumo": "Orbita o Mundo Bélico como lua.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": null,
    "posicao": null,
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -1530,6 +1654,7 @@
    "resumo": "Domínio da série Secret Wars: Battleworld.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": null,
    "posicao": null,
    "visual": "planície de retalhos",
    "cor": "#8aa39a",
@@ -1550,6 +1675,7 @@
    "resumo": "Fica dentro do Mundo Bélico, no núcleo.",
    "clima": "não informado",
    "vizinhos": [],
+   "numero_no_mapa": null,
    "posicao": null,
    "visual": "planície de retalhos",
    "cor": "#8aa39a",

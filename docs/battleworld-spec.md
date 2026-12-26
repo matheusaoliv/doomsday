@@ -50,7 +50,7 @@
   - Quando a fonte não informa o governante, o arquivo diz "não informado".
 - **O que NÃO está nas fontes e por isso é escolha artística:**
   - a posição de cada domínio no globo, porque não existe mapa oficial com coordenadas;
-  - a muralha **ao sul**, porque as fontes só dizem que ela separa 3 domínios do resto, sem dar direção;
+  - ~~a muralha ao sul~~ (confirmada pelo mapa oficial de 2014: faixa no sul);
   - o terreno e a cor de cada peça.
 
   Tudo isso vem marcado como "artística" no arquivo.
@@ -174,6 +174,39 @@ Total do carregamento inicial: o site atual tem 1,45 MB. Com a cena de incursão
 - Em 1920×1080, com 16 vezes mais pixels, a estimativa é de 35 a 190 s por quadro. Um trailer de 15 s a 24 quadros por segundo tem 360 quadros, ou seja, **de 3,5 a 19 horas**, e no seu Ryzen 3 pode demorar mais.
 - **Proposta:** gravar o trailer direto da cena 3D do site, em tempo real, com o navegador. Leva minutos e fica igual ao site. O Blender serve para os modelos e para alguns quadros parados de alta qualidade.
 - **Nada de render longo sem o seu ok.**
+
+
+## 9. O que as suas referências mudaram (dez/2026)
+
+### O que cada referência mostra e o que aproveitamos (só ideia, ritmo e composição; nada copiado)
+| Referência | O que mostra | O que entra no nosso projeto |
+|---|---|---|
+| Vídeo 1 (vertical, 78 s, desenho 2D) | Duas Terras → "objeto detectado" → a outra Terra vira "uma lua gigantesca" sobre a cidade → gravidade puxa o mar → crosta deforma → terremotos → clarão → rocha derretida → um planeta novo | **A ordem das etapas da incursão** e o selo de HUD "OBJETO DETECTADO". Cada etapa vira uma cena da rolagem |
+| Vídeo 2 (horizontal, 64 s, realista) | Terra realista; um **anel de luz** (portal rosa e laranja) abre e a outra Terra sai dele; a outra Terra **enorme no céu** sobre lago, aurora e cidade; arcos de energia entre os dois; contato com faíscas; bola de fogo; os dois viram magma | **O visual principal da incursão:** planetas realistas, a outra Terra chegando por um portal, a vista de baixo (ela enorme no céu vermelho), arcos de energia e a fusão em magma |
+| Vídeo 3 (horizontal, 300 s, desenho) | O dia comum, a segunda Terra no céu, telejornal, voos cancelados, cientistas medindo a distância, a família olhando, o silêncio, a fusão, a poeira | **A distância caindo em contagem** ("DISTÂNCIA: 274.625 km") e **um momento de silêncio e tela preta** antes do impacto |
+| Vídeo 4 (vertical, 39 s, ilustrações de HQ) | Grade com os 41 reinos em cartões; mergulho num domínio; o mapa acende o domínio escolhido | **Uma ficha ilustrada por domínio** e **o domínio acende no mapa** quando é escolhido. Não usamos as artes de HQ do vídeo |
+| Infográfico "41 domínios" | Planeta de retalhos com **costuras brilhantes**, cada peça com uma paisagem própria; o Escudo como muralha alta; cartões numerados ligados ao globo por linhas | **A técnica de cartões ligados por linha ao ponto no globo** e as **costuras que brilham**. Não usamos logo, título nem ilustrações dele |
+| Mapa oficial (Marvel, 2014) | Planisfério com 41 números, mares entre os domínios e o Escudo como faixa no sul de leste a oeste | **Só o lugar relativo de cada número**, que é o mesmo número da Wikipédia. Desenhamos contornos, cores e terreno próprios (veja `assets/img/battleworld/mundo-cor.png`) |
+
+### Mudanças no plano
+1. **Incursão realista** (como no vídeo 2):
+   - Terras com continentes, nuvens e atmosfera, tudo feito por código, sem foto;
+   - a outra Terra chega por um **anel de luz**;
+   - a câmera fica no chão, com a outra Terra crescendo no céu vermelho;
+   - arcos de energia entre as duas;
+   - rachaduras que brilham em manchas;
+   - no fim, a fusão vira magma, e o magma vira o núcleo da montagem.
+2. **Cenas novas na tabela da incursão:**
+   - "OBJETO DETECTADO" com a distância caindo em contagem (km);
+   - o mar sendo puxado, mostrado como uma onda na linha do horizonte;
+   - 1 s de silêncio e tela quase preta antes do impacto.
+3. **O Battleworld tem mares.** Os domínios são continentes de retalhos com costuras verdes que brilham. O Escudo é uma muralha dourada no sul, de leste a oeste, com os 3 domínios perigosos abaixo dela.
+4. **Posições:** o `dominios.json` agora guarda a posição relativa de cada número no mapa oficial (aproximada, marcada assim). Antes era uma posição inventada.
+5. **No mapa:** ao escolher um domínio, ele acende e uma linha liga o globo a um cartão com a ficha.
+
+### O que não deu
+- Não consegui baixar a foto "Blue Marble" da NASA, que é de domínio público. O servidor da NASA fechou a conexão e a Wikimedia limitou os pedidos. A Terra passou a ser gerada por código, o que pesa menos no site.
+- Os quadros novos (`docs/direcoes-v2.png`) ainda são rascunho. A Terra realista já funciona. O globo de retalhos ainda está com a orientação e a luz cruas.
 
 ## 8. Riscos
 - 41 peças com névoa e glow podem pesar no celular fraco: por isso os 3 níveis de qualidade e a "Lista".

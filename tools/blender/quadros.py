@@ -39,14 +39,66 @@ def mat(name, base, emit=None, strength=0, crack=None, rough=.6):
         b.inputs["Emission Color"].default_value = (*emit, 1); b.inputs["Emission Strength"].default_value = strength
     return m
 
-def atmo_mat():
+def atmo_mat(strength=2.0):
     """Atmosfera: só a borda brilha (fresnel), o miolo é transparente."""
     m = bpy.data.materials.new("atmo"); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
     o = nt.nodes.new("ShaderNodeOutputMaterial"); mx = nt.nodes.new("ShaderNodeMixShader")
     tr = nt.nodes.new("ShaderNodeBsdfTransparent"); em = nt.nodes.new("ShaderNodeEmission"); lw = nt.nodes.new("ShaderNodeLayerWeight")
-    em.inputs[0].default_value = (1, .45, .25, 1); em.inputs[1].default_value = 2; lw.inputs[0].default_value = .08
+    em.inputs[0].default_value = (1, .45, .25, 1); em.inputs[1].default_value = strength; lw.inputs[0].default_value = .08
     nt.links.new(lw.outputs["Facing"], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2])
     nt.links.new(mx.outputs[0], o.inputs[0]); return m
+
+def earth_mat(name, seed, crack=0.0, r=1.0):
+    """Terra realista por código: continentes (ruído), oceano, gelo nos polos e rachaduras que brilham (crack 0-1)."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
+    co0 = nt.nodes.new("ShaderNodeTexCoord"); co = nt.nodes.new("ShaderNodeVectorMath"); co.operation = "SCALE"
+    co.inputs["Scale"].default_value = 1 / r; nt.links.new(co0.outputs["Object"], co.inputs[0])  # coordenadas na escala do planeta
+    n = nt.nodes.new("ShaderNodeTexNoise")
+    n.noise_dimensions = "4D"; n.inputs["W"].default_value = seed
+    n.inputs["Scale"].default_value = 1.6; n.inputs["Detail"].default_value = 12; n.inputs["Roughness"].default_value = .62
+    nt.links.new(co.outputs["Vector"], n.inputs["Vector"])
+    r = nt.nodes.new("ShaderNodeValToRGB"); e = r.color_ramp.elements
+    e[0].position, e[0].color = .5, (.01, .05, .16, 1); e[1].position, e[1].color = .7, (.36, .30, .17, 1)
+    a = e.new(.52); a.color = (.02, .14, .26, 1); g = e.new(.56); g.color = (.09, .2, .06, 1)
+    nt.links.new(n.outputs["Fac"], r.inputs["Fac"]); nt.links.new(r.outputs["Color"], b.inputs["Base Color"])
+    sea = nt.nodes.new("ShaderNodeMath"); sea.operation = "LESS_THAN"; sea.inputs[1].default_value = .53
+    nt.links.new(n.outputs["Fac"], sea.inputs[0])
+    rg = nt.nodes.new("ShaderNodeMapRange"); rg.inputs["To Min"].default_value = .85; rg.inputs["To Max"].default_value = .25
+    nt.links.new(sea.outputs[0], rg.inputs["Value"]); rg.inputs["From Max"].default_value = 1
+    nt.links.new(sea.outputs[0], rg.inputs["Value"]); nt.links.new(rg.outputs["Result"], b.inputs["Roughness"])
+    if crack:
+        v = nt.nodes.new("ShaderNodeTexVoronoi"); v.feature = "DISTANCE_TO_EDGE"; v.inputs["Scale"].default_value = 4
+        nt.links.new(co.outputs["Vector"], v.inputs["Vector"])
+        v.inputs["Scale"].default_value = 6; v.inputs["Randomness"].default_value = 1
+        mr = nt.nodes.new("ShaderNodeMapRange"); mr.inputs["From Max"].default_value = .006; mr.inputs["To Min"].default_value = 8 * crack; mr.inputs["To Max"].default_value = 0
+        nt.links.new(v.outputs["Distance"], mr.inputs["Value"])
+        pm = nt.nodes.new("ShaderNodeTexNoise"); pm.inputs["Scale"].default_value = 2.2; nt.links.new(co.outputs["Vector"], pm.inputs["Vector"])
+        pr = nt.nodes.new("ShaderNodeMapRange"); pr.inputs["From Min"].default_value = .5; pr.inputs["From Max"].default_value = .62   # rachaduras só em manchas
+        nt.links.new(pm.outputs["Fac"], pr.inputs["Value"])
+        mul = nt.nodes.new("ShaderNodeMath"); mul.operation = "MULTIPLY"
+        nt.links.new(mr.outputs["Result"], mul.inputs[0]); nt.links.new(pr.outputs["Result"], mul.inputs[1]); nt.links.new(mul.outputs[0], b.inputs["Emission Strength"])
+        b.inputs["Emission Color"].default_value = (1, .45, .12, 1)
+    return m
+
+def clouds_mat(r=1.0):
+    m = bpy.data.materials.new("nuvens"); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+    o = nt.nodes.new("ShaderNodeOutputMaterial"); mx = nt.nodes.new("ShaderNodeMixShader")
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent"); df = nt.nodes.new("ShaderNodeBsdfDiffuse"); n = nt.nodes.new("ShaderNodeTexNoise")
+    c0 = nt.nodes.new("ShaderNodeTexCoord"); sc_ = nt.nodes.new("ShaderNodeVectorMath"); sc_.operation = "SCALE"; sc_.inputs["Scale"].default_value = 1 / r
+    nt.links.new(c0.outputs["Object"], sc_.inputs[0]); nt.links.new(sc_.outputs["Vector"], n.inputs["Vector"])
+    n.inputs["Scale"].default_value = 3; n.inputs["Detail"].default_value = 8; r = nt.nodes.new("ShaderNodeMapRange")
+    r.inputs["From Min"].default_value = .52; r.inputs["From Max"].default_value = .68
+    nt.links.new(n.outputs["Fac"], r.inputs["Value"]); nt.links.new(r.outputs["Result"], mx.inputs[0])
+    nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(df.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0]); return m
+
+def blue_atmo():
+    m = atmo_mat(.8); m.node_tree.nodes["Emission"].inputs[0].default_value = (.35, .6, 1, 1); return m
+
+def real_earth(loc, r, seed, crack=0.0, atmo_red=False, chao=False):
+    sphere("terra%d" % seed, loc, r, earth_mat("terra%d" % seed, seed, crack, r), 6)
+    if chao: return   # a câmera está na superfície: sem casca de nuvem/ar na frente da lente
+    sphere("nuvens%d" % seed, loc, r * 1.006, clouds_mat(r), 5)
+    sphere("ar%d" % seed, loc, r * 1.02, atmo_mat(.9) if atmo_red else blue_atmo(), 5)
 
 def sphere(name, loc, r, m, sub=5):
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=sub, radius=r, location=loc)
@@ -87,7 +139,25 @@ def tiles(radius, fly, shield=False):
     return core
 
 t0 = time.time()
-if MOM == "incursao":
+if MOM == "real":          # incursão realista: céu vermelho, a outra Terra enorme sobre o horizonte da nossa
+    w.node_tree.nodes["Background"].inputs[0].default_value = (.16, .02, .015, 1)
+    real_earth((0, 0, -60), 59.6, 1.0, crack=.6, chao=True)
+    real_earth((6, 70, 14), 30, 7.3, crack=.9, atmo_red=True)
+    light("SUN", (0, 0, 10), 4.5, (1, .75, .6), (math.radians(64), 0, math.radians(-35)))
+    cam.location = (0, -6, .9); cam.data.lens = 28; look(cam, (4, 60, 15))
+elif MOM == "mundo":       # Battleworld com a textura própria (tools/textura_mundo.py)
+    img = bpy.data.images.load("/home/user/doomsday/assets/img/battleworld/mundo-cor.png")
+    m = bpy.data.materials.new("mundo"); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
+    t = nt.nodes.new("ShaderNodeTexImage"); t.image = img
+    nt.links.new(t.outputs["Color"], b.inputs["Base Color"]); nt.links.new(t.outputs["Color"], b.inputs["Emission Color"])
+    b.inputs["Emission Strength"].default_value = .25; b.inputs["Roughness"].default_value = .7
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=128, ring_count=64, radius=3); o = bpy.context.object
+    o.data.materials.append(m); bpy.ops.object.shade_smooth(); o.rotation_euler = (0, 0, math.radians(-90))
+    sphere("ar", (0, 0, 0), 3.05, atmo_mat(.5), 5)
+    for nt2 in [bpy.data.materials["atmo"].node_tree]: nt2.nodes["Emission"].inputs[0].default_value = (.2, 1, .55, 1)
+    light("SUN", (5, -5, 5), 4, (1, .95, .85), (math.radians(55), 0, math.radians(35)))
+    cam.location = (0, -10, 2.4); look(cam, (0, 0, 0))
+elif MOM == "incursao":
     sphere("terraA", (0, 0, -9.5), 9, mat("A", EA, crack=5), 6)           # chão: a nossa Terra, curvada
     sphere("terraB", (4, 40, 5.5), 11, mat("B", EB, crack=3), 6)           # a outra Terra no horizonte
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=.06)
