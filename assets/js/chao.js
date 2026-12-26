@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import './harbour-water.js';   // água com reflexo pela profundidade e ondas em camadas (skill 3d-harbour-water)
 
 const AGUA = 9;                       // altura da água do lago (tools/blender/lago/montar.py: AGUA)
 const EARTH_DIR = new THREE.Vector3(.38, .44, -1).normalize();   // de onde vem a outra Terra (alto, à direita)
@@ -25,32 +26,6 @@ const SKY_FS = `uniform vec3 uE, uFog, uTop; uniform float uTime, uGlow; varying
     #include <colorspace_fragment>
   }`;
 
-// água: o reflexo vem do Reflector; ondas = ruído que desloca a amostra; mistura de Fresnel (Schlick, n=1.333) com a cor do fundo
-const WATER = {
-  uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null },
-    uTime: { value: 0 }, uFog: { value: new THREE.Color() }, uFogR: { value: new THREE.Vector2() } },
-  vertexShader: `uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vW;
-    void main(){ vUv = textureMatrix * vec4(position,1.); vW = (modelMatrix * vec4(position,1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW,1.); }`,
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; uniform vec2 uFogR; uniform vec3 uFog; varying vec4 vUv; varying vec3 vW;
-    float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
-      float a = fract(sin(dot(i, vec2(127.1,311.7)))*43758.5), b = fract(sin(dot(i+vec2(1,0), vec2(127.1,311.7)))*43758.5),
-            c = fract(sin(dot(i+vec2(0,1), vec2(127.1,311.7)))*43758.5), d = fract(sin(dot(i+vec2(1,1), vec2(127.1,311.7)))*43758.5);
-      return mix(mix(a,b,f.x), mix(c,d,f.x), f.y); }
-    void main(){
-      vec3 v = cameraPosition - vW; float dist = length(v); v /= dist;
-      vec2 p = vW.xz * vec2(.05, .28); float t = uTime * .35;   // ondas alongadas na horizontal (riscos de vento)
-      vec2 w = vec2(n(p + t) - n(p - t + 7.), n(p * 1.7 - t + 3.) - n(p * 1.7 + t + 11.));
-      w *= smoothstep(4., 40., dist) * (1. - smoothstep(60., 700., dist));   // perto e longe, água mais lisa                      // longe, as ondas somem (menores que um pixel)
-      vec4 uv = vUv; uv.xy += w * .45 * uv.w / max(dist * .05, 1.);
-      vec3 refl = texture2DProj(tDiffuse, uv).rgb;
-      float cosi = clamp(v.y, 0., 1.), F = .02 + .98 * pow(1. - cosi, 5.);
-      vec3 col = mix(vec3(.006,.012,.016), refl, clamp(F * 1.1 + .25, 0., 1.));
-      col = mix(col, uFog, clamp((dist - uFogR.x) / (uFogR.y - uFogR.x), 0., 1.));
-      gl_FragColor = vec4(col, 1.);
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
-    }`,
-};
 
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -146,14 +121,11 @@ const centro = (o) => new THREE.Box3().setFromObject(o).getCenter(v3());
 // ---------------------------------------------------------------- lago
 function lago(low, pronto) {
   const c = base({ fog: 0x5a2c2c, near: 80, far: 2900, hemi: [0x3a4a6a, 0x0a0606, .9], dir: [dirN(.38, .44, -1), dirN(.18, .44, -1)], lookShift: 93 });
-  const mirror = new Reflector(new THREE.PlaneGeometry(2600, 2600), {
-    textureWidth: low ? 512 : 1024, textureHeight: low ? 512 : 1024, clipBias: .003, multisample: 0, shader: WATER,
-  });
-  mirror.rotation.x = -Math.PI / 2;
-  mirror.position.y = AGUA;
-  mirror.material.uniforms.uFog.value.copy(c.scene.fog.color);
-  mirror.material.uniforms.uFogR.value.set(c.scene.fog.near, c.scene.fog.far);
-  c.scene.add(mirror);
+  const agua = globalThis.HarbourWater.create(THREE, Reflector, { size: 2600, segments: low ? 256 : 512, level: AGUA,
+    mirrorWidth: low ? 512 : 1024, mirrorHeight: low ? 288 : 576, body: 0x050b0e, sky: c.scene.fog.color.getHex() });
+  agua.mesh.material.uniforms.fogRange.value.set(c.scene.fog.near, c.scene.fog.far);
+  agua.setWeather(.6, 0);                       // vento médio, sem chuva: o lago é parado
+  c.scene.add(agua.mesh);
   loader.load('assets/models/lago.glb', (gltf) => {
     c.scene.add(gltf.scene); fosco(gltf.scene);
     const janela = achar(gltf.scene, 'Janela'), cabana = centro(achar(gltf.scene, 'Cabana'));
@@ -164,7 +136,8 @@ function lago(low, pronto) {
     const lamp = new THREE.PointLight(0xffa24a, 260, 60);
     janela.getWorldPosition(lamp.position); lamp.position.x += 2;
     c.scene.add(lamp);
-    c.update = (t) => { mirror.material.uniforms.uTime.value = t; };
+    agua.setLights([{ position: lamp.position, color: 0xffa24a, power: 22, radius: .6 }]);   // brilho da janela na água
+    c.update = (t) => agua.setTime(t);
     pronto(c);
   });
 }

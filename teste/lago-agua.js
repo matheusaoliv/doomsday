@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { criarChao } from '../assets/js/chao.js';
-import './harbour-water.js';
+import '../assets/js/harbour-water.js';
 
 const q = new URLSearchParams(location.search), nova = q.get('agua') === 'nova', longe = q.get('vista') === 'longe';
 document.getElementById('info').textContent = `água ${nova ? 'nova (harbour-water)' : 'atual'} · vista ${longe ? 'de longe' : 'de perto'}`;
@@ -27,7 +27,7 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('assets/models/terra-102
       const L = lamp.position;
       if (longe) { cam.position.set(L.x + 160, L.y + 70, L.z + 380); cam.lookAt(L.x - 60, L.y - 20, L.z - 500); }
       else { cam.position.set(L.x + 16, 9 + 1.6, L.z + 34); cam.lookAt(L.x - 2, 9 + 1, L.z - 30); }
-      if (nova) {
+      if (nova) {   // a água do site já é a nova (chao.js); esta cópia fica só para comparar ajustes
         antiga.visible = false;
         water = globalThis.HarbourWater.create(THREE, Reflector, { size: 2600, segments: 512, level: 9, mirrorWidth: 1024, mirrorHeight: 576,
           body: 0x050b0e, sky: scene.fog.color.getHex() });

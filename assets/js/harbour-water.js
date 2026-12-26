@@ -1,4 +1,4 @@
-// Copiado da skill 3d-harbour-water (MengTo/Skills, licença MIT, (c) 2026 Meng To). Só para teste: não é usado pelo site.
+// Água do lago: da skill 3d-harbour-water (MengTo/Skills, licença MIT, (c) 2026 Meng To).
 // Mudanças para o Three.js 0.188 e o lago estão marcadas com 'lago:'.
 // Side-effect import or classic script. Supply the host's Three.js and Reflector.
 globalThis.HarbourWater = (() => {
@@ -80,8 +80,8 @@ globalThis.HarbourWater = (() => {
       vec3 b=texture2D(spectrum,turn*p/4.7+uTime*vec2(.038,.017)+.39).rgb-.5;
       vec3 c=texture2D(spectrum,p/1.75+uTime*vec2(-.037,.068)+.12).rgb-.5;
       vec2 fine=texture2D(spectrum,turn*p/vec2(.87,2.4)-uTime*vec2(.073,.011)).rg-.5;
-      float nearWeight=1.-smoothstep(.035,.19,fp);
-      vec2 slope=swell(p).yz+(.36+.33*wind)*(a.xy*.47+transpose(turn)*b.xy*.30+c.xy*.22+
+      float nearWeight=1.-smoothstep(.035,.19,fp), farWeight=1.-smoothstep(.25,1.6,fp); // lago: some a trama de longe
+      vec2 slope=swell(p).yz*farWeight+(.36+.33*wind)*farWeight*(a.xy*.47+transpose(turn)*b.xy*.30+c.xy*.22+
         transpose(turn)*fine*.16*nearWeight);
       if(rain>0. && fp<.20) slope+=rain*.073*drops(p*1.42)*(1.-smoothstep(.045,.20,fp));
       vec3 wake=wakeShape(p);
@@ -103,8 +103,8 @@ globalThis.HarbourWater = (() => {
         .22*(texture2D(tDiffuse,coord+texel).rgb+texture2D(tDiffuse,coord-texel).rgb);
       vec2 along=normalize(V.xz+vec2(.00001)), across=vec2(-along.y,along.x);
       float rolled=dot(slope,along), broken=smoothstep(-.16,.18,b.z*.79+c.z*.49);
-      float silver=smoothstep(.018,.19,rolled+.22*c.z)*(.15+.85*broken);
-      vec3 result=mix(body*(.89+.32*a.z),mix(sky,reflection,valid),.13+.84*fresnel);
+      float silver=smoothstep(.018,.19,rolled+.22*c.z)*(.15+.85*broken)*farWeight;
+      vec3 result=mix(body*(.89+.32*a.z*farWeight),mix(sky,reflection,valid),.13+.84*fresnel);
       result+=sky*silver*(.24+.65*nearWeight)*exp(-abs(ray.y-.22)*3.);
       vec2 width=vec2(.022+.009*rain,.145+.048*wind);
       vec2 filterWidth=min(.038*fwidth(slope)*8.,vec2(.032));
