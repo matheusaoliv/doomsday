@@ -1,6 +1,7 @@
 // A Incursão: 15 cenas controladas pela rolagem (roteiro em docs/battleworld-spec.md, seção 10).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { criarLago } from './lago.js';
 
 const $ = (id) => document.getElementById(id);
 const section = $('incursao');
@@ -255,7 +256,7 @@ ground.add(gSun);
 
 // ---------------------------------------------------------------- estado
 const state = { p: 0 };
-let earthA, earthB, earthSky, ready = false, axis = new THREE.Vector3(1, 0, 0), baseZ = 8.5, lastBeat = -1;
+let earthA, earthB, earthSky, lago, lagoPronto = false, ready = false, axis = new THREE.Vector3(1, 0, 0), baseZ = 8.5, lastBeat = -1;
 const caps = [...document.querySelectorAll('#incCaps li')];
 const hud = $('incHud'), km = $('incKm'), bar = $('incBar'), flash = $('incFlash'), intro = $('incIntro');
 const fmt = new Intl.NumberFormat('pt-BR');
@@ -268,6 +269,7 @@ function resize() {
   // em pé (celular), as Terras ficam uma em cima da outra
   axis.set(a < 1 ? 0 : 1, a < 1 ? -1 : 0, 0);
   baseZ = a < 1 ? 12 : Math.max(8.5, 12 - a * 2.2);
+  lago?.resize(a);
 }
 addEventListener('resize', resize);
 resize();
@@ -302,6 +304,12 @@ function frame() {
   if (!ready) { requestAnimationFrame(frame); return; }
   renderer.clear();
 
+  if (kind === 'ground' && gType === 0 && lagoPronto) {
+    lago.render(t, k, reduce);
+    hud.classList.remove('is-on');
+    flash.style.opacity = 0;
+    requestAnimationFrame(frame); return;
+  }
   if (kind === 'ground') {
     gU.uTime.value = t; gU.uType.value = gType; gU.uK.value = k;
     // a outra Terra cresce no céu a cada cena no chão
@@ -464,6 +472,8 @@ new GLTFLoader().load(`assets/models/terra-${low ? 1024 : 2048}.glb`, (gltf) => 
   earthSky.renderOrder = 1;
   space.add(earthA, earthB);
   ground.add(earthSky);
+  lago = criarLago(renderer, makeEarth(wrap(), 0xff7a5a), low, () => { lagoPronto = true; });
+  lago.resize(innerWidth / innerHeight);
   ready = true;
   document.body.classList.add('is-ready');
 }, undefined, () => {

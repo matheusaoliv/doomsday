@@ -38,4 +38,4 @@ Copiadas em 26/12/2026. Arquivos acima de 1 MB (imagens e vídeos de exemplo) fi
 - **threejs-textures**: https://github.com/cloudai-x/threejs-skills. Licença em `threejs-textures/LICENSE`.
 - **threejs-webxr**: https://github.com/cloudai-x/threejs-skills. Licença em `threejs-webxr/LICENSE`.
 
-Não copiada ainda: blender-by-parts (cth9191/blender-to-web), esperando decisão sobre a parte de GPU alugada.
+- **blender-by-parts**: https://github.com/cth9191/blender-to-web @23c7eeb. Licença em `blender-by-parts/LICENSE`. **Sem a parte de GPU alugada** (`template/farm/` e `references/farm.md` não foram copiados, por decisão do dono do projeto): nada nesta cópia aluga máquina ou envia arquivos para fora.
