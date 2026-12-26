@@ -5,6 +5,10 @@ import { criarChao } from './chao.js';
 import { criarMontagem } from './montagem.js';
 import { iniciarMapa } from './mapa.js';
 import * as som from './som.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 const $ = (id) => document.getElementById(id);
 const section = $('incursao');
@@ -69,8 +73,11 @@ void main(){ vec2 p=(vUv-.5)*vec2(uAspect,1.); float band=exp(-pow((p.y+p.x*.35)
   gl_FragColor=vec4(c*(1.-uDark),1.); }`;
 
 // atmosfera: brilho na borda (fresnel)
-const ATMO_FS = `precision highp float; uniform vec3 uColor; uniform float uI; varying vec3 vN; varying vec3 vV;
-void main(){ float r=pow(1.-max(dot(vN,vV),0.),2.6); gl_FragColor=vec4(uColor*r*uI,r); }`;
+// segue o sol: azul no lado do dia, faixa laranja no terminador, quase nada no lado da noite
+const ATMO_FS = `precision highp float; uniform vec3 uColor; uniform vec3 uSun; uniform float uI; varying vec3 vN; varying vec3 vV; varying vec3 vW;
+void main(){ float r=pow(1.-max(dot(vN,vV),0.),2.6); float sd=dot(vW,uSun);
+  vec3 c=mix(vec3(1.,.48,.22),uColor,smoothstep(-.15,.6,sd)); float k=.12+.88*smoothstep(-.45,.35,sd);
+  gl_FragColor=vec4(c*r*uI*k,r*k); }`;
 
 // rachaduras que brilham do lado do contato
 const HEAT_FS = `precision highp float; uniform vec3 uDir; uniform float uHeat,uTime; varying vec3 vW; varying vec3 vP;
@@ -190,10 +197,11 @@ const sun = new THREE.DirectionalLight(0xfff4e8, 3.2);
 sun.position.set(-6, 3, 6);
 space.add(sun);
 
+const SOL = new THREE.Vector3(-6, 3, 6).normalize();   // mesma direção da luz do sol
 function makeEarth(model, atmoColor) {
   const g = new THREE.Group();
   g.add(model);
-  const atmoU = { uColor: { value: new THREE.Color(atmoColor) }, uI: { value: 1.2 } };
+  const atmoU = { uColor: { value: new THREE.Color(atmoColor) }, uSun: { value: SOL }, uI: { value: 1.35 } };
   g.add(new THREE.Mesh(new THREE.SphereGeometry(1.035, 64, 32), shaderMat(ATMO_FS, atmoU, { vs: SPHERE_VS, ...additive })));
   const heatU = { uDir: { value: new THREE.Vector3(1, 0, 0) }, uHeat: { value: 0 }, uTime: { value: 0 } };
   const heat = new THREE.Mesh(new THREE.SphereGeometry(1.008, 96, 48), shaderMat(HEAT_FS, heatU, { vs: SPHERE_VS, ...additive }));
@@ -243,6 +251,7 @@ const frags = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.045, 0),
 const fragData = Array.from({ length: FRAG_N }, () => ({
   dir: (() => { const v = new THREE.Vector3().randomDirection(); v.z = Math.min(v.z, .15); return v.normalize(); })(), speed: .6 + Math.random() * 3.4, size: .3 + Math.random() * .9,
   spin: new THREE.Vector3(Math.random(), Math.random(), Math.random()).multiplyScalar(6),
+  delay: Math.random() ** 2 * .45,   // saem aos poucos: coisa enorme parece lenta
 }));
 frags.frustumCulled = false; space.add(frags);
 const dummy = new THREE.Object3D();
@@ -252,6 +261,19 @@ const magma = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48), shaderMat(MAGM
 const fireRing = new THREE.Mesh(new THREE.TorusGeometry(1, .015, 8, 160), new THREE.MeshBasicMaterial({ color: 0xff8a2a, ...additive }));
 fireRing.rotation.set(1.25, .2, 0);
 space.add(magma, fireRing);
+
+// onda de choque: dois anéis que se abrem no plano do contato (o segundo mais fraco e mais lento)
+const SHOCK_FS = `uniform float uR; uniform float uA; varying vec2 vUv;
+float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){ vec2 p = vUv * 2. - 1.; float r = length(p), a = atan(p.y, p.x);
+  float n = .7 + .3 * sin(a * 23. + uR * 7.) * sin(a * 9. - uR * 3.);
+  float w = smoothstep(uR - .05, uR, r) * smoothstep(uR + .012, uR, r);
+  gl_FragColor = vec4(vec3(1., .62, .3) * w * n * uA, 1.); }`;
+const shockN = new THREE.Vector3(), SHOCK_TILT = new THREE.Vector3(0, .45, 1);
+const shocks = [0, 1].map(() => {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), shaderMat(SHOCK_FS, { uR: { value: 0 }, uA: { value: 0 } }, { vs: PLANE_VS, ...additive, side: THREE.DoubleSide }));
+  m.visible = false; space.add(m); return m;
+});
 
 // chão
 const ground = new THREE.Scene();
@@ -274,9 +296,42 @@ let monCaps = [], lastStep = -1, mapa = null;
 const hud = $('incHud'), km = $('incKm'), bar = $('incBar'), count = $('incCount'), intro = $('incIntro');
 const fmt = new Intl.NumberFormat('pt-BR');
 
+// pós-processamento de cinema (níveis 1 e 2): brilho só no que é quente (> 1) + acabamento num passe só
+// (aberração nas bordas, granulação, vinheta, sombras frias e luzes quentes). Nível 0 desenha direto.
+let composer = null, finish = null, bloom = null;
+function montarPos() {
+  // alvo já em sRGB: os materiais padrão saem como na tela e os shaders do site (que já escrevem cor de tela) não são convertidos de novo
+  composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, colorSpace: THREE.SRGBColorSpace }));
+  composer.addPass(new RenderPass(bgScene, cam));
+  const sp = new RenderPass(space, cam); sp.clear = false; composer.addPass(sp);
+  bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), nivel === 2 ? .45 : .35, .5, .9);
+  composer.addPass(bloom);
+  finish = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uCA: { value: .0015 }, uGrain: { value: .035 } }, vertexShader: PLANE_VS,
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float uT, uCA, uGrain; varying vec2 vUv;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main(){ vec2 d = vUv - .5; float r = dot(d, d);
+      vec3 c = vec3(texture2D(tDiffuse, vUv - d * uCA * r * 8.).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv + d * uCA * r * 8.).b);
+      float l = dot(c, vec3(.299, .587, .114));
+      c = mix(c * vec3(.93, 1., 1.06), c * vec3(1.05, 1., .94), smoothstep(.15, .75, l));
+      c = c * 1.12 + .012;   // compensa a exposição (sem o ACES da tela)
+      c *= mix(.72, 1., smoothstep(.62, .12, r * 2.));
+      c += (h(vUv * 1000. + fract(uT)) - .5) * uGrain;
+      gl_FragColor = vec4(c, 1.); }` });
+  composer.addPass(finish);
+}
+const usaPos = nivel > 0 && new URLSearchParams(location.search).get('pos') !== '0';
+if (usaPos) montarPos();
+function desenhar(t, abalo = 0) {
+  if (!composer) { renderer.render(bgScene, cam); renderer.render(space, cam); return; }
+  finish.uniforms.uT.value = reduce ? 0 : t;
+  finish.uniforms.uCA.value = .0015 + abalo * .006;
+  composer.render();
+}
+
 function resize() {
   const w = innerWidth, h = innerHeight, a = w / h;
   renderer.setSize(w, h, false);
+  if (composer) { composer.setPixelRatio(Math.min(devicePixelRatio, razao)); composer.setSize(w, h); bloom.resolution.set(w / 2, h / 2); }
   cam.aspect = gCam.aspect = a; cam.updateProjectionMatrix(); gCam.updateProjectionMatrix();
   bgU.uAspect.value = gU.uAspect.value = a;
   // em pé (celular), as Terras ficam uma em cima da outra
@@ -338,8 +393,7 @@ function frame() {
     frags.visible = false; hud.classList.remove('is-on'); count.classList.remove('is-on');
     mapa.frame(t); som.atualizar(.12);
     bgU.uTime.value = t; bgU.uDark.value = 0;
-    renderer.render(bgScene, cam);
-    renderer.render(space, cam);
+    desenhar(t);
     requestAnimationFrame(frame); return;
   }
 
@@ -353,8 +407,7 @@ function frame() {
     som.atualizar(.3); if (mont.novos()) som.baque();
     if (s !== lastStep) { monCaps.forEach((li) => li.classList.toggle('is-on', +li.dataset.s === s)); lastStep = s; }
     bgU.uTime.value = t; bgU.uDark.value = 0;
-    renderer.render(bgScene, cam);
-    renderer.render(space, cam);
+    desenhar(t);
     requestAnimationFrame(frame); return;
   }
   mont?.esconder(); frags.scale.setScalar(1); lastStep = -1;
@@ -476,17 +529,30 @@ function frame() {
   contactGlow.scale.setScalar(cg * 2.2 * (.9 + .1 * Math.sin(t * 20)));
 
   // explosão (cena 14) e destroços
-  const fragT = i < 12 ? 0 : i < 14 ? imp : 1 + k;   // todos os fragmentos de uma vez, no impacto
+  const fragT = i < 12 ? 0 : i < 14 ? imp : 1 + k;
   frags.visible = fragT > 0;
   if (frags.visible) {
     fragData.forEach((d, j) => {
-      dummy.position.copy(d.dir).multiplyScalar(d.speed * fragT * 1.6);
-      dummy.rotation.set(d.spin.x * fragT, d.spin.y * fragT, d.spin.z * fragT);
-      dummy.scale.setScalar(d.size * Math.max(0, 1 - Math.max(0, fragT - 1.2)));
+      const tt = Math.max(0, fragT - d.delay);
+      // arrasto (sobe rápido e freia) + gravidade puxando de volta ao centro: arco em vez de linha reta
+      const dist = d.speed * 1.6 * (1 - Math.exp(-2.2 * tt)) / 1.4 - .18 * tt * tt;
+      dummy.position.copy(d.dir).multiplyScalar(Math.max(0, dist));
+      dummy.rotation.set(d.spin.x * tt, d.spin.y * tt, d.spin.z * tt);
+      dummy.scale.setScalar(tt > 0 ? d.size * Math.max(0, 1 - Math.max(0, fragT - 1.2)) : 0);
       dummy.updateMatrix(); frags.setMatrixAt(j, dummy.matrix);
     });
     frags.instanceMatrix.needsUpdate = true;
   }
+
+  const sh = (i === 12 || i === 13) && ti > 4 ? (ti - 4) / 1.6 : 0;   // em segundos, não preso ao scroll: o anel sempre some
+  shocks.forEach((m, j) => {
+    const tt = Math.max(0, sh - j * .25) * (j ? .7 : 1);
+    m.visible = !reduce && tt > 0 && tt < 1.4;
+    if (!m.visible) return;
+    m.position.set(0, 0, 0); m.lookAt(shockN.copy(axis).multiplyScalar(.55).add(SHOCK_TILT)); m.scale.setScalar(4.5);   // inclinado para não ficar de perfil (uma linha) para a câmera
+    m.material.uniforms.uR.value = 1 - Math.exp(-2.6 * tt);
+    m.material.uniforms.uA.value = (1 - tt / 1.4) ** 2 * (j ? .45 : .9);
+  });
 
   // câmera: chega perto da faixa de magma no silêncio (cena 13), treme no contato
   let z = baseZ, dark = 0;
@@ -498,8 +564,9 @@ function frame() {
   if (i === 14) z = baseZ + 1.5;
   bgU.uDark.value = dark;
   cam.position.set(0, (i === 12 || i === 13) && imp === 0 ? .4 * ease(Math.min(1, ti / 3)) : 0, z);
-  const shake = reduce ? 0 : (i === 11 ? .04 * k : ti >= 4 && ti < 4.4 && i < 14 ? .14 * (1 - (ti - 4) / .4) : 0);   // tremor de 0,4 s
-  cam.position.x += (Math.random() - .5) * shake; cam.position.y += (Math.random() - .5) * shake;
+  // tremor: chega 0,2 s depois do clarão (como o som) e morre aos poucos, em vez de sacudida aleatória
+  const ts = ti - 4.2, shake = reduce ? 0 : i === 11 ? .04 * k : ts > 0 && ts < 1.6 && i < 14 ? .16 * Math.exp(-ts * 2.6) : 0;
+  cam.position.x += Math.sin(t * 41) * shake; cam.position.y += Math.cos(t * 33) * shake * .8;
   cam.lookAt(0, 0, 0);
 
   // HUD da distância
@@ -507,8 +574,7 @@ function frame() {
   hud.classList.toggle('is-on', showHud);
   if (showHud) km.textContent = fmt.format(Math.round(Math.max(0, (sep - 2) / 2.4) * 384400)) + ' km';
 
-  renderer.render(bgScene, cam);
-  renderer.render(space, cam);
+  desenhar(t, shake * 5);   // a aberração cresce com o tremor
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -575,7 +641,10 @@ new GLTFLoader().load(`assets/models/terra-${low ? 1024 : 2048}.glb`, (gltf) => 
   const wrap = () => { const w = new THREE.Group(); w.add(src.clone()); return w; };
   src.traverse((o) => { if (o.isMesh) { o.material.roughness = .85; o.material.metalness = 0; } });
   earthA = makeEarth(wrap(), 0x5aa8ff);
-  earthB = makeEarth(wrap(), 0x7fb6ff);
+  earthB = makeEarth(wrap(), 0x8fa8ff);
+  // a outra Terra: continentes espelhados (escala -1 no modelo, a luz continua certa) e um tom mais quente/seco
+  earthB.userData.model.children[0].scale.x *= -1;
+  earthB.userData.model.traverse((o) => { if (o.isMesh && !o.material.isShaderMaterial) { o.material = o.material.clone(); o.material.color.setRGB(1.06, .92, .84); } });
   earthSky = makeEarth(wrap(), 0x9cc8ff);
   earthSky.renderOrder = 1;
   space.add(earthA, earthB);
