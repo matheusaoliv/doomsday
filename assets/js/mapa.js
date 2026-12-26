@@ -4,7 +4,27 @@ import * as THREE from 'three';
 
 // camada do filme: vazia de propósito. Entra aqui só o que tiver fonte oficial ou duas boas fontes, com o link de cada uma.
 // Formato: { id: 'doomstadt', nota: 'o que foi confirmado', fontes: ['https://...'] }
-const FILME = [];
+const FILME = [];   // nenhum dos 41 domínios aparece com nome no filme (conferido em 26/12/2026)
+
+// cenas do filme que tocam o Battleworld, em ordem, resumidas pelo site. Duas ou mais fontes lidas = confirmado.
+const F = { looper: 'https://www.looper.com/2348737/avengers-doomsday-ending-explained-doctor-doom-battleworld-tony-stark/',
+  dog: 'https://www.denofgeek.com/movies/avengers-doomsday-post-credits-scene-explained/',
+  syfy: 'https://www.syfy.com/syfy-wire/what-avengers-doomsdays-ending-means-ahead-of-avengers-secret-wars',
+  joblo: 'https://www.joblo.com/avengers-doomsday-spoiler-review/' };
+const CENAS = [
+  { t: 'Destino passa boa parte do filme fingindo ajudar os heróis, até se revelar o autor do plano contra o multiverso.', f: [F.looper, F.joblo] },
+  { t: 'A Terra dos X-Men (Terra-10005) desaparece; sobram a Terra-616 e a Terra-828.', f: [F.looper] },
+  { t: 'O coração de Yggdrasil é roubado; parte da ação acontece no castelo de Destino, em Latvéria.', f: [F.looper] },
+  { t: 'Thor enfrenta Destino, tira a máscara dele, vê um rosto parecido com o de Tony Stark e é morto.', f: [F.looper, F.joblo, F.dog] },
+  { t: 'Destino usa James Rogers, filho de Steve, para criar o Battleworld.', f: [F.looper, F.syfy] },
+  { t: 'Nasce o Battleworld, governado por Destino como Deus Imperador, de uma sala do trono. Quase ninguém lembra da vida de antes.', f: [F.looper, F.dog, F.syfy] },
+  { t: 'Steve Rogers, um dos poucos que ainda lembram, vai parar nas arenas de luta do Battleworld.', f: [F.looper, F.dog, F.syfy] },
+  { t: 'Pós-créditos (só nas sessões Infinity Vision): Hulks montados em dinossauros vermelhos, numa região que pode ser do Battleworld.', f: [F.dog, F.syfy, F.looper] },
+];
+const NAO_CONFIRMADO = [
+  'Qual região do Battleworld aparece no pós-créditos: Den of Geek e SYFY sugerem Gamamundo (Greenland, nº 1) ou a Terra Selvagem, só como hipótese.',
+  'O nome Doomstadt para a cidade de Destino no filme, e a plateia gritando "Nômade" para Steve: aparecem só em resumos de busca, sem fonte lida.',
+];
 
 // onde fica cada número no mapa oficial (recorte de 1600x882), em % da imagem. Vários lugares = domínio dividido.
 const PONTOS = { 1: [[798, 48]], 2: [[902, 100]], 3: [[88, 387], [1540, 401]], 4: [[226, 260]], 5: [[226, 438]], 6: [[260, 347]], 7: [[380, 215]], 8: [[334, 398]],
@@ -199,10 +219,15 @@ export function iniciarMapa({ mont, cam, reduce }) {
   });
   $('mapaSpoilerSim').addEventListener('click', () => { spoilerOk = true; aviso.hidden = true; mostrarFilme(); });
   function mostrarFilme() {
-    ficha.innerHTML = FILME.length
-      ? `<h3>Confirmado no filme</h3><ul>${FILME.map((f) => `<li><b>${esc(porId.get(f.id)?.dado.nome_pt || f.id)}</b>: ${esc(f.nota)} ${f.fontes.map((u, i) => `<a href="${esc(u)}" rel="noopener" target="_blank">fonte ${i + 1}</a>`).join(' ')}</li>`).join('')}</ul>`
-      : `<h3>Confirmado no filme</h3><p>Nenhum domínio deste mapa tem, até agora, confirmação com fonte oficial ou duas boas fontes lidas por este site. Por isso esta camada está vazia. O mapa acima é o da HQ de 2015, não o do filme.</p>`;
+    const link = (u, i) => `<a href="${esc(u)}" rel="noopener" target="_blank">fonte ${i + 1}</a>`;
+    ficha.innerHTML = `<h3>Confirmado no filme</h3>
+      <p>Nenhum dos 41 domínios do mapa aparece com nome no filme, então nenhum número acende nesta camada. O mapa continua sendo o da HQ de 2015.</p>
+      <p><b>Cenas que tocam o Battleworld</b> (resumo do site, em ordem):</p>
+      <ol class="mapa__cenas">${CENAS.map((c) => `<li>${esc(c.t)} <em>${c.f.length > 1 ? 'confirmado' : 'uma fonte só'}</em> ${c.f.map(link).join(' ')}</li>`).join('')}</ol>
+      <p><b>Não confirmado</b></p><ul>${NAO_CONFIRMADO.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+      <p class="mapa__ref">Conferido em 26/12/2026.</p>`;
   }
+
 
 
   addEventListener('bw:voar', (e) => voar(e.detail));   // botão "Ver no mapa" das fichas
