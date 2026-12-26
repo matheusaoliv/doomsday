@@ -20,7 +20,8 @@ const forcado = new URLSearchParams(location.search).get('nivel');
 const nivel = forcado !== null ? THREE.MathUtils.clamp(+forcado | 0, 0, 2) : estreito || cores <= 4 || mem <= 4 ? 0 : cores >= 8 && innerWidth >= 1200 ? 2 : 1;
 const low = nivel === 0;
 const RAZAO = [1.25, 1.5, 2];
-const E2 = new URLSearchParams(location.search).get('etapa2') === '1';   // etapa 2 em teste: sem o parâmetro, o site fica como está
+const E3 = new URLSearchParams(location.search).get('etapa3') === '1';   // etapa 3 (montagem) em teste
+const E2 = new URLSearchParams(location.search).get('etapa2') !== '0';   // etapa 2 ligada; ?etapa2=0 mostra a versão anterior para comparar
 
 // ---------------------------------------------------------------- cenas
 // [início na rolagem (0-1), tipo, cenário do chão]
@@ -732,7 +733,9 @@ addEventListener('wheel', () => tocando && parar(), { passive: true });
 addEventListener('touchstart', () => tocando && parar(), { passive: true });
 
 // legendas da montagem: nome, governante, origem e confiança vêm do arquivo de dados (nada inventado aqui)
-criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel, reduce }).then((m) => {
+if (E3) renderer.localClippingEnabled = true;   // castelo: obra cortada pelo plano que sobe
+criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel, reduce, e3: E3 }).then((m) => {
+  if (E3) window.bwMont = m;   // só no teste: a conferência de 100% é chamada pelo script de prova
   const ol = $('monCaps');
   for (const { s: n, html } of m.legendas) { const li = document.createElement('li'); li.dataset.s = n; li.innerHTML = html; ol.append(li); }
   monCaps = [...ol.children];

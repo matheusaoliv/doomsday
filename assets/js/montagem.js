@@ -3,6 +3,7 @@
 // então vizinhos encaixam sem buraco e trocar as posições depois só muda o JSON.
 // Mesma regra de tools/textura_mundo.py: mar longe dos centros e o Escudo (nº 41) como muralha no sul.
 import * as THREE from 'three';
+import { criarCastelo } from './castelo.js';
 
 const R = 1;                          // raio do planeta montado (o núcleo fica um pouco abaixo)
 const PRIMEIROS = ['doomstadt', 'isle-of-agamotto', 'doomgard'];   // chegam um de cada vez, com ficha
@@ -155,7 +156,7 @@ function pontos(centro, n, raio, alt, cor, size, opacity, aditivo, vel = .05) {
 const NUVEM = new THREE.MeshStandardMaterial({ color: 0xe8ecef, roughness: 1, transparent: true, opacity: .8 });
 
 // clima de cada peça (preso nela, então voa junto). Nada pisca: tudo varia devagar.
-function clima(d, centro) {
+function clima(d, centro, semTorre = false) {
   const g = new THREE.Group(), up = centro.clone(), base = up.clone().multiplyScalar(R + .012);
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), up), ticks = [];
   const add = (o) => { g.add(o); if (o.userData.tick) ticks.push(o.userData.tick); };
@@ -166,7 +167,7 @@ function clima(d, centro) {
     const facho = new THREE.Mesh(new THREE.CylinderGeometry(.004, .03, .5, 12, 1, true),
       new THREE.MeshBasicMaterial({ color: 0x2dff8a, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false }));
     facho.position.copy(base).addScaledVector(up, .3); facho.quaternion.copy(q);
-    g.add(torre, facho);
+    g.add(facho); if (!semTorre) g.add(torre);   // etapa 3: o castelo toma o lugar da torre
     ticks.push((t) => { facho.material.opacity = .22 + .14 * Math.sin(t * 1.6); });
   } else if (d.id === 'doomgard') {
     // tempestade parada sobre o planalto: nuvens escuras e um brilho azul por baixo
@@ -210,7 +211,7 @@ const listar = (nomes) => nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e
 const ESFRIA = .07, SOZINHAS = [[.08, .18], [.19, .29], [.3, .4]], ONDAS = [[.43, .53], [.54, .64], [.65, .75], [.76, .86]], ESCUDO = [.87, .91], MAR = [.9, .95];
 const ONDA_NOME = ['No norte', 'Na faixa de cima do meio', 'Na faixa de baixo do meio', 'No sul'];
 
-export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel = low ? 0 : 2, reduce }) {
+export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel = low ? 0 : 2, reduce, e3 = false }) {
   const dados = (await (await fetch('data/dominios.json')).json()).dominios.filter((d) => d.numero_no_mapa);
   const seeds = [];
   dados.forEach((d) => { if (d.id !== 'shield') [[d.posicao.lat, d.posicao.lon], ...(d.posicao.extra || [])].forEach(([la, lo]) => seeds.push({ id: d.id, d: dirLL(la, lo) })); });
@@ -237,12 +238,27 @@ export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, 
     const meus = tris.filter((t) => t[3] === d.id);
     if (!meus.length) { console.warn('domínio sem área', d.id); continue; }
     const centro = d.id === 'shield' ? new THREE.Vector3(0, -.73, .68).normalize() : dirLL(d.posicao.lat, d.posicao.lon);
-    const g = new THREE.Group(); g.add(peca(meus, terreno(d)), clima(d, centro)); grupo.add(g);
+    const g = new THREE.Group(); g.add(peca(meus, terreno(d)), clima(d, centro, e3)); grupo.add(g);
+    // etapa 3: contorno que chega primeiro, já na posição final (3d-construction-sequence); fica fora do grupo que voa
+    let fio = null;
+    if (e3) {
+      fio = new THREE.LineSegments(new THREE.EdgesGeometry(g.children[0].geometry, 35), new THREE.LineBasicMaterial({ color: 0xffc07a, transparent: true, opacity: 0, depthWrite: false }));
+      fio.visible = false; grupo.add(fio);
+    }
+    let castelo = null;
+    if (e3 && d.id === 'doomstadt') {
+      castelo = criarCastelo();
+      const h = terreno(d)(centro).h;
+      castelo.grupo.position.copy(centro).multiplyScalar(R + h - .003);
+      castelo.grupo.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), centro);
+      castelo.grupo.scale.setScalar(.03);
+      g.add(castelo.grupo); castelo.construir(0);
+    }
     const n = pecas.length;
     // de onde a peça vem: longe, fora do planeta, girada
     const de = centro.clone().multiplyScalar(5).add(new THREE.Vector3(Math.sin(n * 2.3), .8, Math.cos(n * 1.7) + 1.5));
     const giro = new THREE.Quaternion().setFromEuler(new THREE.Euler(2.4 + n, 1.1 * n, .6));
-    pecas.push({ id: d.id, dado: d, g, centro, de, giro, vez: vezes.get(d.id), viz: [...(viz.get(d.id) || [])], pulso: 0 });
+    pecas.push({ id: d.id, dado: d, g, centro, de, giro, vez: vezes.get(d.id), viz: [...(viz.get(d.id) || [])], pulso: 0, fio, castelo });
     await new Promise((r) => setTimeout(r));          // um respiro por peça: a incursão não trava enquanto o planeta é montado
   }
   const porId = new Map(pecas.map((p) => [p.id, p]));
@@ -268,12 +284,14 @@ export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, 
     legendas,
     pecas: pecas.map((p) => ({ id: p.id, dado: p.dado, centro: p.centro, viz: p.viz })),
     esconder() { grupo.visible = false; },
+    // conferência: maior desvio de posição, giro e escala de todas as peças (0 em m = 1)
+    conferir() { let d = 0; for (const p of pecas) d = Math.max(d, p.g.position.length(), 1 - Math.abs(p.g.quaternion.w), Math.abs(p.g.scale.x - 1), p.fio?.visible ? 1 : 0); return d; },
     novos() { const n = novos; novos = 0; return n; },   // peças que acabaram de assentar (para o som)
     // modo mapa: o planeta pronto, girado por q (quaternion), câmera a dist do centro
     mapa(t, q, dist) {
       grupo.visible = true; grupo.quaternion.copy(q);
       magma.visible = true; magma.scale.setScalar(.88); fireRing.visible = false; magmaU.uTime.value = t; magmaU.uGlow.value = 1;
-      for (const p of pecas) { p.g.visible = true; p.g.position.set(0, 0, 0); p.g.quaternion.identity(); p.g.scale.setScalar(1); p.g.children[1].userData.tick(t); }
+      for (const p of pecas) { p.g.visible = true; p.g.position.set(0, 0, 0); p.g.quaternion.identity(); p.g.scale.setScalar(1); p.g.children[1].userData.tick(t); if (p.fio) p.fio.visible = false; p.castelo?.construir(1); }
       mar.visible = true; mar.scale.setScalar(R + .004);
       cam.position.set(0, 0, dist); cam.lookAt(0, 0, 0);
       camDist = 0;                                                    // ao voltar para a montagem, a câmera recomeça certa
@@ -291,7 +309,16 @@ export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, 
         const [a, b] = p.vez, f = janela(m, a, b), e = ease(f);
         p.g.visible = f > 0;
         if (reduce) { p.g.position.set(0, 0, 0); p.g.quaternion.identity(); p.g.scale.setScalar(Math.max(e, .001)); }
-        else {
+        else if (e3) {
+          // peça rígida: posição final + caminho × resto², giro pelo mesmo resto; o fio acende antes e some depois do pouso
+          const solido = THREE.MathUtils.clamp((f - .12) / .88, 0, 1), resto = 1 - solido;
+          p.g.visible = solido > 0;
+          p.g.position.copy(p.de).multiplyScalar(resto * resto);
+          p.g.quaternion.slerpQuaternions(q0, p.giro, resto * resto);
+          p.g.scale.setScalar(1);
+          const a = THREE.MathUtils.smoothstep(f / .35, 0, .28) * (1 - THREE.MathUtils.smoothstep(solido, .7, 1));
+          p.fio.visible = a > .01; p.fio.material.opacity = a * .55;
+        } else {
           // voa em arco, gira até a posição, assenta no fim
           p.g.position.copy(p.de).multiplyScalar(1 - e).addScaledVector(p.centro, Math.sin(e * Math.PI) * .6);
           p.g.quaternion.slerpQuaternions(p.giro, q0, ease(janela(f, .2, .9)));
@@ -302,6 +329,7 @@ export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, 
         pulsoMax = Math.max(pulsoMax, p.pulso);
         if (!antes && p.pulso) novos++;
         if (p.g.visible) p.g.children[1].userData.tick(t);
+        if (p.castelo) p.castelo.construir(reduce ? (m >= b ? 1 : 0) : ease(janela(m, b - .03, b + .05)));   // sobe do pouso para cima
       }
       // os vizinhos (quem faz divisa) já encaixados sobem e voltam quando uma peça assenta ao lado
       if (!reduce) for (const p of pecas) {

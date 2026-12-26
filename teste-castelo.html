@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste: castelo de Doomstadt</title>
+<style>html,body{margin:0;height:100%;background:#0b0d12;color:#ddd;font:14px system-ui}canvas{display:block}label{position:fixed;left:12px;bottom:12px}</style>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
+</head><body>
+<label>Obra <input id="b" type="range" min="0" max="1" step="0.01" value="1"></label>
+<script type="module">
+// cena de teste da etapa 3: o castelo sozinho, com ?b= (0 a 1) e ?ang= (graus) para os prints
+import * as THREE from 'three';
+import { criarCastelo } from './assets/js/castelo.js';
+const q = new URLSearchParams(location.search), r = new THREE.WebGLRenderer({ antialias: true });
+r.setSize(innerWidth, innerHeight); r.localClippingEnabled = true; r.shadowMap.enabled = true; document.body.prepend(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color(0x0b0d12); s.fog = new THREE.Fog(0x0b0d12, 14, 30);
+const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, .1, 100);
+const a = (+q.get('ang') || 35) * Math.PI / 180; cam.position.set(Math.sin(a) * 9, 4.5, Math.cos(a) * 9); cam.lookAt(0, 1.6, 0);
+s.add(new THREE.HemisphereLight(0x9fb4c8, 0x2a1a14, 1.1));
+const sol = new THREE.DirectionalLight(0xffe2b8, 2.2); sol.position.set(6, 9, 4); sol.castShadow = true; s.add(sol);
+const chao = new THREE.Mesh(new THREE.CircleGeometry(8, 48), new THREE.MeshStandardMaterial({ color: 0x223018, roughness: 1 }));
+chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; s.add(chao);
+const c = criarCastelo(); s.add(c.grupo); c.grupo.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+const inp = document.getElementById('b'); inp.value = q.get('b') ?? 1;
+const go = () => { c.construir(+inp.value); r.render(s, cam); }; inp.oninput = go; go();
+window.pronto = true;
+</script></body></html>
