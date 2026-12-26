@@ -205,6 +205,8 @@ export function iniciarMapa({ mont, cam, reduce }) {
   }
 
 
+  addEventListener('bw:voar', (e) => voar(e.detail));   // botão "Ver no mapa" das fichas
+
   return {
     // ativo quando o mapa ocupa o meio da tela (medido a cada quadro: mais confiável que observar a rolagem)
     ativo() { const r = sec.getBoundingClientRect(); ativo = r.top < innerHeight * .45 && r.bottom > innerHeight * .55; return ativo; },

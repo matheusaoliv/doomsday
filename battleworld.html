@@ -116,9 +116,18 @@
       </div>
     </section>
 
-    <section class="fim" id="fim" aria-labelledby="fimTitle">
-      <h2 id="fimTitle">O que sobrou vira o núcleo do Battleworld</h2>
-      <p>A lista completa dos domínios, com busca e filtros, está em produção.</p>
+    <section class="fichas" id="fichas" aria-labelledby="fichasTitle">
+      <h2 id="fichasTitle">Os domínios, um por um</h2>
+      <p class="fichas__intro">Todos os domínios do Battleworld de <i>Guerras Secretas</i> (2015) que estão no arquivo do site: os 41 do mapa e os de fora dele. Os resumos são do site; nomes, governantes e origens vêm das fontes citadas em cada ficha.</p>
+      <form class="fichas__filtros" id="fichasForm" role="search" aria-label="Buscar domínios">
+        <label>Buscar <input type="search" id="fichasBusca" placeholder="nome, governante, série…" autocomplete="off"></label>
+        <label>Terreno <select id="fichasTipo"><option value="">todos</option></select></label>
+        <label>Confiança <select id="fichasConf"><option value="">todas</option><option value="alta">alta</option><option value="media">média</option><option value="baixa">baixa</option></select></label>
+        <label>No mapa <select id="fichasMapa"><option value="">todos</option><option value="sim">no mapa da HQ</option><option value="nao">fora do mapa</option></select></label>
+        <button type="button" id="fichasLimpar">Limpar</button>
+      </form>
+      <p class="fichas__total" id="fichasTotal" role="status" aria-live="polite"></p>
+      <ul class="fichas__lista" id="fichasLista"></ul>
       <p><a class="bw-btn" href="index.html#guerras">Voltar ao guia de Guerras Secretas</a></p>
     </section>
   </main>
@@ -130,6 +139,6 @@
 
   <script src="assets/vendor/gsap.min.js"></script>
   <script src="assets/vendor/ScrollTrigger.min.js"></script>
-  <script type="module" src="assets/js/incursao.js"></script>
+  <script type="module" src="assets/js/fichas.js"></script>
 </body>
 </html>

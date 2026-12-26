@@ -16,7 +16,8 @@
   "fontes": {
    "A": "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
    "B": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
-  }
+  },
+  "vizinhos_no_site": "Calculados pelas divisas do planeta 3D do site. As fontes lidas não listam vizinhos: não confirmado."
  },
  "dominios": [
   {
@@ -28,7 +29,7 @@
    "parte_de": null,
    "governante": "Sem governante",
    "origem_hq": "Planet Hulk",
-   "resumo": "Domínio da série Planet Hulk.",
+   "resumo": "Aparece na série derivada Planet Hulk.",
    "clima": "deserto",
    "vizinhos": [],
    "numero_no_mapa": 1,
@@ -43,7 +44,11 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte)"
+   "confianca": "média (1 fonte)",
+   "vizinhos_no_site": [
+    "isle-of-agamotto",
+    "dystopia"
+   ]
   },
   {
    "id": "dystopia",
@@ -54,7 +59,7 @@
    "parte_de": null,
    "governante": "Sem governante",
    "origem_hq": "Future Imperfect",
-   "resumo": "Domínio da série Future Imperfect.",
+   "resumo": "Aparece na série derivada Future Imperfect.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 2,
@@ -69,7 +74,11 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte)"
+   "confianca": "média (1 fonte)",
+   "vizinhos_no_site": [
+    "greenland",
+    "killville"
+   ]
   },
   {
    "id": "domain-of-apocalypse",
@@ -80,7 +89,7 @@
    "parte_de": null,
    "governante": "Sem governante",
    "origem_hq": "Age of Apocalypse",
-   "resumo": "Domínio da série Age of Apocalypse.",
+   "resumo": "Aparece na série derivada Age of Apocalypse.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 3,
@@ -100,7 +109,11 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte)"
+   "confianca": "média (1 fonte)",
+   "vizinhos_no_site": [
+    "egyptia",
+    "westchester"
+   ]
   },
   {
    "id": "egyptia",
@@ -111,7 +124,7 @@
    "parte_de": null,
    "governante": "Khonshu e Bast",
    "origem_hq": "Forever Yesterday; série principal; Secret Wars Journal",
-   "resumo": "Domínio da série Forever Yesterday; série principal; Secret Wars Journal.",
+   "resumo": "Aparece em: Forever Yesterday; série principal; Secret Wars Journal.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 4,
@@ -127,7 +140,13 @@
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
     "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
    ],
-   "confianca": "alta (2 fontes)"
+   "confianca": "alta (2 fontes)",
+   "vizinhos_no_site": [
+    "spider-island",
+    "valley-of-doom",
+    "technopolis",
+    "domain-of-apocalypse"
+   ]
   },
   {
    "id": "technopolis",
@@ -138,7 +157,7 @@
    "parte_de": null,
    "governante": "Kiri Oshiro",
    "origem_hq": "Armor Wars",
-   "resumo": "Domínio da série Armor Wars.",
+   "resumo": "Aparece na série derivada Armor Wars.",
    "clima": "cidade de alta tecnologia",
    "vizinhos": [],
    "numero_no_mapa": 5,
@@ -153,7 +172,12 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte)"
+   "confianca": "média (1 fonte)",
+   "vizinhos_no_site": [
+    "valley-of-doom",
+    "egyptia",
+    "the-regency"
+   ]
   },
   {
    "id": "valley-of-doom",
@@ -164,7 +188,7 @@
    "parte_de": null,
    "governante": "Governador Roxxon",
    "origem_hq": "1872",
-   "resumo": "Domínio da série 1872.",
+   "resumo": "Aparece na série derivada 1872.",
    "clima": "faroeste",
    "vizinhos": [],
    "numero_no_mapa": 6,
@@ -179,7 +203,13 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte)"
+   "confianca": "média (1 fonte)",
+   "vizinhos_no_site": [
+    "spider-island",
+    "egyptia",
+    "technopolis",
+    "the-regency"
+   ]
   },
   {
    "id": "spider-island",
@@ -190,7 +220,7 @@
    "parte_de": null,
    "governante": "Peter Parker",
    "origem_hq": "Spider-Island",
-   "resumo": "Domínio da série Spider-Island.",
+   "resumo": "Aparece na série derivada Spider-Island.",
    "clima": "infestada de homens-aranha",
    "vizinhos": [],
    "numero_no_mapa": 7,
@@ -205,7 +235,13 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte)"
+   "confianca": "média (1 fonte)",
+   "vizinhos_no_site": [
+    "egyptia",
+    "valley-of-doom",
+    "the-regency",
+    "king-james-england"
+   ]
   },
   {
    "id": "the-regency",
@@ -216,7 +252,7 @@
    "parte_de": null,
    "governante": "Sem governante",
    "origem_hq": "Amazing Spider-Man: Renew Your Vows",
-   "resumo": "Domínio da série Amazing Spider-Man: Renew Your Vows.",
+   "resumo": "Aparece na série derivada Amazing Spider-Man: Renew Your Vows.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 8,
@@ -231,7 +267,14 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte)"
+   "confianca": "média (1 fonte)",
+   "vizinhos_no_site": [
+    "spider-island",
+    "valley-of-doom",
+    "technopolis",
+    "king-james-england",
+    "kun-lun"
+   ]
   },
   {
    "id": "king-james-england",
@@ -242,7 +285,7 @@
    "parte_de": null,
    "governante": "Charles Xavier",
    "origem_hq": "1602: Witch Hunter Angela",
-   "resumo": "Domínio da série 1602: Witch Hunter Angela.",
+   "resumo": "Aparece na série derivada 1602: Witch Hunter Angela.",
    "clima": "Inglaterra elisabetana",
    "vizinhos": [],
    "numero_no_mapa": 9,
@@ -257,7 +300,13 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte)"
+   "confianca": "média (1 fonte)",
+   "vizinhos_no_site": [
+    "spider-island",
+    "the-regency",
+    "kun-lun",
+    "utopolis"
+   ]
   },
   {
    "id": "weirdworld",
@@ -268,7 +317,7 @@
    "parte_de": null,
    "governante": "Rainha Bruxa le Fay",
    "origem_hq": "Weirdworld",
-   "resumo": "Domínio da série Weirdworld.",
+   "resumo": "Aparece na série derivada Weirdworld.",
    "clima": "ilha flutuante, magia",
    "vizinhos": [],
    "numero_no_mapa": 10,
@@ -283,7 +332,13 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte)"
+   "confianca": "média (1 fonte)",
+   "vizinhos_no_site": [
+    "kun-lun",
+    "utopolis",
+    "arachnia",
+    "marville"
+   ]
   },
   {
    "id": "kun-lun",
@@ -294,7 +349,7 @@
    "parte_de": null,
    "governante": "Imperador Shang-Chi",
    "origem_hq": "Master of Kung Fu",
-   "resumo": "Domínio da série Master of Kung Fu.",
+   "resumo": "Aparece na série derivada Master of Kung Fu.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 11,
@@ -309,7 +364,13 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte)"
+   "confianca": "média (1 fonte)",
+   "vizinhos_no_site": [
+    "king-james-england",
+    "the-regency",
+    "utopolis",
+    "weirdworld"
+   ]
   },
   {
    "id": "utopolis",
@@ -320,7 +381,7 @@
    "parte_de": null,
    "governante": "Hyperion",
    "origem_hq": "Squadron Sinister",
-   "resumo": "Domínio da série Squadron Sinister.",
+   "resumo": "Aparece na série derivada Squadron Sinister.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 12,
@@ -336,7 +397,15 @@
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
     "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
    ],
-   "confianca": "alta (2 fontes)"
+   "confianca": "alta (2 fontes)",
+   "vizinhos_no_site": [
+    "doomgard",
+    "king-james-england",
+    "kun-lun",
+    "weirdworld",
+    "higher-avalon",
+    "arachnia"
+   ]
   },
   {
    "id": "new-mars",
@@ -347,7 +416,7 @@
    "parte_de": null,
    "governante": "não informado",
    "origem_hq": "não informado",
-   "resumo": "Aparece no mapa; sem detalhes nas fontes.",
+   "resumo": "Está no mapa oficial da HQ, mas as fontes lidas não trazem detalhes.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 13,
@@ -362,7 +431,15 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte); governante não informado"
+   "confianca": "média (1 fonte); governante não informado",
+   "vizinhos_no_site": [
+    "higher-avalon",
+    "arachnia",
+    "city",
+    "far-east",
+    "valley-of-flame",
+    "new-quack-city"
+   ]
   },
   {
    "id": "doomgard",
@@ -389,7 +466,13 @@
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
     "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
    ],
-   "confianca": "alta (2 fontes); governante não informado"
+   "confianca": "alta (2 fontes); governante não informado",
+   "vizinhos_no_site": [
+    "utopolis",
+    "isle-of-agamotto",
+    "higher-avalon",
+    "kingdom-of-manhattan"
+   ]
   },
   {
    "id": "higher-avalon",
@@ -400,7 +483,7 @@
    "parte_de": null,
    "governante": "Brian Braddock",
    "origem_hq": "série principal",
-   "resumo": "Domínio da série série principal.",
+   "resumo": "Aparece na série principal de Guerras Secretas.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 15,
@@ -416,7 +499,15 @@
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
     "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
    ],
-   "confianca": "alta (2 fontes)"
+   "confianca": "alta (2 fontes)",
+   "vizinhos_no_site": [
+    "doomgard",
+    "utopolis",
+    "kingdom-of-manhattan",
+    "arachnia",
+    "new-mars",
+    "city"
+   ]
   },
   {
    "id": "arachnia",
@@ -427,7 +518,7 @@
    "parte_de": null,
    "governante": "Sem governante",
    "origem_hq": "Spider-Verse",
-   "resumo": "Domínio da série Spider-Verse.",
+   "resumo": "Aparece na série derivada Spider-Verse.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 16,
@@ -442,7 +533,15 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte)"
+   "confianca": "média (1 fonte)",
+   "vizinhos_no_site": [
+    "utopolis",
+    "weirdworld",
+    "higher-avalon",
+    "new-mars",
+    "marville",
+    "new-quack-city"
+   ]
   },
   {
    "id": "marville",
@@ -453,7 +552,7 @@
    "parte_de": null,
    "governante": "não informado",
    "origem_hq": "Giant-Size Little Marvel: AvX",
-   "resumo": "Domínio da série Giant-Size Little Marvel: AvX.",
+   "resumo": "Aparece na série derivada Giant-Size Little Marvel: AvX.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 17,
@@ -468,7 +567,12 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte); governante não informado"
+   "confianca": "média (1 fonte); governante não informado",
+   "vizinhos_no_site": [
+    "weirdworld",
+    "new-quack-city",
+    "arachnia"
+   ]
   },
   {
    "id": "isle-of-agamotto",
@@ -495,7 +599,13 @@
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
     "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
    ],
-   "confianca": "alta (2 fontes)"
+   "confianca": "alta (2 fontes)",
+   "vizinhos_no_site": [
+    "doomgard",
+    "greenland",
+    "doomstadt",
+    "kingdom-of-manhattan"
+   ]
   },
   {
    "id": "doomstadt",
@@ -522,7 +632,13 @@
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
     "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
    ],
-   "confianca": "alta (2 fontes)"
+   "confianca": "alta (2 fontes)",
+   "vizinhos_no_site": [
+    "isle-of-agamotto",
+    "kingdom-of-manhattan",
+    "city",
+    "warzone"
+   ]
   },
   {
    "id": "norseheim",
@@ -533,7 +649,7 @@
    "parte_de": "doomstadt",
    "governante": "Deus Imperador Destino",
    "origem_hq": "Future Imperfect",
-   "resumo": "Domínio da série Future Imperfect.",
+   "resumo": "Aparece na série derivada Future Imperfect.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": null,
@@ -558,7 +674,7 @@
    "parte_de": null,
    "governante": "não informado",
    "origem_hq": "não informado",
-   "resumo": "Aparece no mapa; sem detalhes nas fontes.",
+   "resumo": "Está no mapa oficial da HQ, mas as fontes lidas não trazem detalhes.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 20,
@@ -573,7 +689,14 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte); governante não informado"
+   "confianca": "média (1 fonte); governante não informado",
+   "vizinhos_no_site": [
+    "doomstadt",
+    "isle-of-agamotto",
+    "doomgard",
+    "higher-avalon",
+    "city"
+   ]
   },
   {
    "id": "new-attilan",
@@ -584,7 +707,7 @@
    "parte_de": "kingdom-of-manhattan",
    "governante": "Raio Negro (Blackagar Boltagon)",
    "origem_hq": "Inhumans: Attilan Rising",
-   "resumo": "Domínio da série Inhumans: Attilan Rising.",
+   "resumo": "Aparece na série derivada Inhumans: Attilan Rising.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": null,
@@ -609,7 +732,7 @@
    "parte_de": "kingdom-of-manhattan",
    "governante": "Raio Negro (Blackagar Boltagon)",
    "origem_hq": "Ultimate End",
-   "resumo": "Domínio da série Ultimate End.",
+   "resumo": "Aparece na série derivada Ultimate End.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": null,
@@ -634,7 +757,7 @@
    "parte_de": "kingdom-of-manhattan",
    "governante": "Raio Negro (Blackagar Boltagon)",
    "origem_hq": "Ultimate End",
-   "resumo": "Domínio da série Ultimate End.",
+   "resumo": "Aparece na série derivada Ultimate End.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": null,
@@ -659,7 +782,7 @@
    "parte_de": "kingdom-of-manhattan",
    "governante": "Sem governante",
    "origem_hq": "Mrs. Deadpool and the Howling Commandos",
-   "resumo": "Domínio da série Mrs. Deadpool and the Howling Commandos.",
+   "resumo": "Aparece na série derivada Mrs. Deadpool and the Howling Commandos.",
    "clima": "subterrâneo",
    "vizinhos": [],
    "numero_no_mapa": null,
@@ -684,7 +807,7 @@
    "parte_de": null,
    "governante": "não informado",
    "origem_hq": "não informado",
-   "resumo": "Aparece no mapa; sem detalhes nas fontes.",
+   "resumo": "Está no mapa oficial da HQ, mas as fontes lidas não trazem detalhes.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 21,
@@ -699,7 +822,15 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte); governante não informado"
+   "confianca": "média (1 fonte); governante não informado",
+   "vizinhos_no_site": [
+    "kingdom-of-manhattan",
+    "higher-avalon",
+    "new-mars",
+    "doomstadt",
+    "valley-of-flame",
+    "warzone"
+   ]
   },
   {
    "id": "holy-wood",
@@ -710,7 +841,7 @@
    "parte_de": "city",
    "governante": "Destruído",
    "origem_hq": "The Korvac Saga",
-   "resumo": "Domínio da série The Korvac Saga.",
+   "resumo": "Aparece na série derivada The Korvac Saga.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": null,
@@ -735,7 +866,7 @@
    "parte_de": "city",
    "governante": "Destruído",
    "origem_hq": "The Korvac Saga",
-   "resumo": "Domínio da série The Korvac Saga.",
+   "resumo": "Aparece na série derivada The Korvac Saga.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": null,
@@ -760,7 +891,7 @@
    "parte_de": "city",
    "governante": "Big Boss Hill",
    "origem_hq": "Captain Britain and the Mighty Defenders",
-   "resumo": "Domínio da série Captain Britain and the Mighty Defenders.",
+   "resumo": "Aparece na série derivada Captain Britain and the Mighty Defenders.",
    "clima": "não informado",
    "vizinhos": [
     "warzone"
@@ -787,7 +918,7 @@
    "parte_de": "city",
    "governante": "Big Boss Hill",
    "origem_hq": "Captain Britain and the Mighty Defenders",
-   "resumo": "Domínio da série Captain Britain and the Mighty Defenders.",
+   "resumo": "Aparece na série derivada Captain Britain and the Mighty Defenders.",
    "clima": "não informado",
    "vizinhos": [
     "yinsen-city"
@@ -814,7 +945,7 @@
    "parte_de": null,
    "governante": "não informado",
    "origem_hq": "Civil War",
-   "resumo": "Domínio da série Civil War.",
+   "resumo": "Aparece na série derivada Civil War.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 22,
@@ -829,7 +960,13 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte); governante não informado"
+   "confianca": "média (1 fonte); governante não informado",
+   "vizinhos_no_site": [
+    "city",
+    "valley-of-flame",
+    "hydra-empire",
+    "doomstadt"
+   ]
   },
   {
    "id": "the-iron",
@@ -840,7 +977,7 @@
    "parte_de": "warzone",
    "governante": "Jennifer Walters e Peter Parker",
    "origem_hq": "Civil War",
-   "resumo": "Domínio da série Civil War.",
+   "resumo": "Aparece na série derivada Civil War.",
    "clima": "não informado",
    "vizinhos": [
     "the-divide"
@@ -867,7 +1004,7 @@
    "parte_de": "warzone",
    "governante": "Jennifer Walters e Peter Parker",
    "origem_hq": "Civil War",
-   "resumo": "Domínio da série Civil War.",
+   "resumo": "Aparece na série derivada Civil War.",
    "clima": "não informado",
    "vizinhos": [
     "the-iron",
@@ -895,7 +1032,7 @@
    "parte_de": "warzone",
    "governante": "Jennifer Walters e Peter Parker",
    "origem_hq": "Civil War",
-   "resumo": "Domínio da série Civil War.",
+   "resumo": "Aparece na série derivada Civil War.",
    "clima": "não informado",
    "vizinhos": [
     "the-divide"
@@ -922,7 +1059,7 @@
    "parte_de": null,
    "governante": "não informado",
    "origem_hq": "Howard the Human",
-   "resumo": "Domínio da série Howard the Human.",
+   "resumo": "Aparece na série derivada Howard the Human.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 23,
@@ -937,7 +1074,13 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte); governante não informado"
+   "confianca": "média (1 fonte); governante não informado",
+   "vizinhos_no_site": [
+    "far-east",
+    "marville",
+    "arachnia",
+    "new-mars"
+   ]
   },
   {
    "id": "far-east",
@@ -948,7 +1091,7 @@
    "parte_de": null,
    "governante": "não informado",
    "origem_hq": "Where Monsters Dwell",
-   "resumo": "Domínio da série Where Monsters Dwell.",
+   "resumo": "Aparece na série derivada Where Monsters Dwell.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 24,
@@ -963,7 +1106,13 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte); governante não informado"
+   "confianca": "média (1 fonte); governante não informado",
+   "vizinhos_no_site": [
+    "new-mars",
+    "valley-of-flame",
+    "new-xandar",
+    "new-quack-city"
+   ]
   },
   {
    "id": "valley-of-flame",
@@ -974,7 +1123,7 @@
    "parte_de": null,
    "governante": "não informado",
    "origem_hq": "Where Monsters Dwell",
-   "resumo": "Domínio da série Where Monsters Dwell.",
+   "resumo": "Aparece na série derivada Where Monsters Dwell.",
    "clima": "selva pré-histórica",
    "vizinhos": [],
    "numero_no_mapa": 25,
@@ -989,7 +1138,15 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte); governante não informado"
+   "confianca": "média (1 fonte); governante não informado",
+   "vizinhos_no_site": [
+    "city",
+    "new-mars",
+    "far-east",
+    "warzone",
+    "hydra-empire",
+    "new-xandar"
+   ]
   },
   {
    "id": "hydra-empire",
@@ -1000,7 +1157,7 @@
    "parte_de": null,
    "governante": "Confederação Unida da Hidra",
    "origem_hq": "Hail Hydra",
-   "resumo": "Domínio da série Hail Hydra.",
+   "resumo": "Aparece na série derivada Hail Hydra.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 26,
@@ -1015,7 +1172,14 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte)"
+   "confianca": "média (1 fonte)",
+   "vizinhos_no_site": [
+    "hala-field",
+    "shield",
+    "warzone",
+    "new-xandar",
+    "valley-of-flame"
+   ]
   },
   {
    "id": "2099",
@@ -1026,7 +1190,7 @@
    "parte_de": null,
    "governante": "Miguel Stone",
    "origem_hq": "Secret Wars 2099",
-   "resumo": "Domínio da série Secret Wars 2099.",
+   "resumo": "Aparece na série derivada Secret Wars 2099.",
    "clima": "cidade futurista",
    "vizinhos": [],
    "numero_no_mapa": 27,
@@ -1041,7 +1205,14 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte)"
+   "confianca": "média (1 fonte)",
+   "vizinhos_no_site": [
+    "bar-sinister",
+    "hala-field",
+    "sentinel-territories",
+    "monarchy-of-m",
+    "killville"
+   ]
   },
   {
    "id": "hala-field",
@@ -1052,7 +1223,7 @@
    "parte_de": null,
    "governante": "Jacqueline Cochran",
    "origem_hq": "Captain Marvel and the Carol Corps",
-   "resumo": "Domínio da série Captain Marvel and the Carol Corps.",
+   "resumo": "Aparece na série derivada Captain Marvel and the Carol Corps.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 28,
@@ -1067,7 +1238,13 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte)"
+   "confianca": "média (1 fonte)",
+   "vizinhos_no_site": [
+    "monarchy-of-m",
+    "hydra-empire",
+    "bar-sinister",
+    "2099"
+   ]
   },
   {
    "id": "monarchy-of-m",
@@ -1078,7 +1255,7 @@
    "parte_de": null,
    "governante": "Rei Erik Magnus",
    "origem_hq": "House of M",
-   "resumo": "Domínio da série House of M.",
+   "resumo": "Aparece na série derivada House of M.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 29,
@@ -1093,7 +1270,12 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte)"
+   "confianca": "média (1 fonte)",
+   "vizinhos_no_site": [
+    "killville",
+    "hala-field",
+    "2099"
+   ]
   },
   {
    "id": "sentinel-territories",
@@ -1104,7 +1286,7 @@
    "parte_de": null,
    "governante": "Presidente Robert Kelly",
    "origem_hq": "Years of Future Past",
-   "resumo": "Domínio da série Years of Future Past.",
+   "resumo": "Aparece na série derivada Years of Future Past.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 30,
@@ -1119,7 +1301,13 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte)"
+   "confianca": "média (1 fonte)",
+   "vizinhos_no_site": [
+    "2099",
+    "bar-sinister",
+    "wastelands",
+    "killville"
+   ]
   },
   {
    "id": "wastelands",
@@ -1130,7 +1318,7 @@
    "parte_de": null,
    "governante": "não informado",
    "origem_hq": "Old Man Logan",
-   "resumo": "Domínio da série Old Man Logan.",
+   "resumo": "Aparece na série derivada Old Man Logan.",
    "clima": "deserto",
    "vizinhos": [],
    "numero_no_mapa": 31,
@@ -1145,7 +1333,12 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte); governante não informado"
+   "confianca": "média (1 fonte); governante não informado",
+   "vizinhos_no_site": [
+    "mutopia",
+    "westchester",
+    "sentinel-territories"
+   ]
   },
   {
    "id": "mutopia",
@@ -1156,7 +1349,7 @@
    "parte_de": null,
    "governante": "não informado",
    "origem_hq": "E is For Extinction",
-   "resumo": "Domínio da série E is For Extinction.",
+   "resumo": "Aparece na série derivada E is For Extinction.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 32,
@@ -1171,7 +1364,11 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte); governante não informado"
+   "confianca": "média (1 fonte); governante não informado",
+   "vizinhos_no_site": [
+    "westchester",
+    "wastelands"
+   ]
   },
   {
    "id": "westchester",
@@ -1182,7 +1379,7 @@
    "parte_de": null,
    "governante": "Presidente Robert Kelly",
    "origem_hq": "X-Men '92",
-   "resumo": "Domínio da série X-Men '92.",
+   "resumo": "Aparece na série derivada X-Men '92.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 33,
@@ -1197,7 +1394,12 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte)"
+   "confianca": "média (1 fonte)",
+   "vizinhos_no_site": [
+    "mutopia",
+    "wastelands",
+    "domain-of-apocalypse"
+   ]
   },
   {
    "id": "killville",
@@ -1208,7 +1410,7 @@
    "parte_de": null,
    "governante": "MODOK",
    "origem_hq": "MODOK Assassin",
-   "resumo": "Domínio da série MODOK Assassin.",
+   "resumo": "Aparece na série derivada MODOK Assassin.",
    "clima": "devastada por guerra",
    "vizinhos": [],
    "numero_no_mapa": 34,
@@ -1223,7 +1425,13 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte)"
+   "confianca": "média (1 fonte)",
+   "vizinhos_no_site": [
+    "dystopia",
+    "monarchy-of-m",
+    "2099",
+    "sentinel-territories"
+   ]
   },
   {
    "id": "arcadia",
@@ -1234,7 +1442,7 @@
    "parte_de": null,
    "governante": "Jennifer Walters",
    "origem_hq": "A-Force",
-   "resumo": "Domínio da série A-Force.",
+   "resumo": "Aparece na série derivada A-Force.",
    "clima": "nação insular",
    "vizinhos": [],
    "numero_no_mapa": 35,
@@ -1250,7 +1458,12 @@
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
     "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
    ],
-   "confianca": "alta (2 fontes)"
+   "confianca": "alta (2 fontes)",
+   "vizinhos_no_site": [
+    "shield",
+    "limbo",
+    "bar-sinister"
+   ]
   },
   {
    "id": "bar-sinister",
@@ -1261,7 +1474,7 @@
    "parte_de": null,
    "governante": "Senhor Sinistro",
    "origem_hq": "série principal; Secret Wars Journal",
-   "resumo": "Domínio da série série principal; Secret Wars Journal.",
+   "resumo": "Aparece em: série principal; Secret Wars Journal.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": 36,
@@ -1277,7 +1490,13 @@
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
     "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
    ],
-   "confianca": "alta (2 fontes)"
+   "confianca": "alta (2 fontes)",
+   "vizinhos_no_site": [
+    "arcadia",
+    "2099",
+    "hala-field",
+    "sentinel-territories"
+   ]
   },
   {
    "id": "limbo",
@@ -1288,7 +1507,7 @@
    "parte_de": null,
    "governante": "Madelyne Pryor",
    "origem_hq": "Inferno",
-   "resumo": "Domínio da série Inferno.",
+   "resumo": "Aparece na série derivada Inferno.",
    "clima": "infernal",
    "vizinhos": [],
    "numero_no_mapa": 37,
@@ -1308,7 +1527,12 @@
    "fonte": [
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld"
    ],
-   "confianca": "média (1 fonte)"
+   "confianca": "média (1 fonte)",
+   "vizinhos_no_site": [
+    "deadlands",
+    "shield",
+    "arcadia"
+   ]
   },
   {
    "id": "deadlands",
@@ -1342,7 +1566,12 @@
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
     "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
    ],
-   "confianca": "alta (2 fontes)"
+   "confianca": "alta (2 fontes)",
+   "vizinhos_no_site": [
+    "perfection",
+    "limbo",
+    "shield"
+   ]
   },
   {
    "id": "perfection",
@@ -1371,7 +1600,11 @@
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
     "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
    ],
-   "confianca": "alta (2 fontes)"
+   "confianca": "alta (2 fontes)",
+   "vizinhos_no_site": [
+    "shield",
+    "deadlands"
+   ]
   },
   {
    "id": "new-xandar",
@@ -1400,7 +1633,13 @@
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
     "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
    ],
-   "confianca": "alta (2 fontes)"
+   "confianca": "alta (2 fontes)",
+   "vizinhos_no_site": [
+    "shield",
+    "hydra-empire",
+    "valley-of-flame",
+    "far-east"
+   ]
   },
   {
    "id": "shield",
@@ -1436,7 +1675,15 @@
     "https://en.wikipedia.org/wiki/Secret_Wars#Third_Battleworld",
     "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
    ],
-   "confianca": "alta (2 fontes)"
+   "confianca": "alta (2 fontes)",
+   "vizinhos_no_site": [
+    "perfection",
+    "hydra-empire",
+    "new-xandar",
+    "deadlands",
+    "limbo",
+    "arcadia"
+   ]
   },
   {
    "id": "subterranea",
@@ -1447,7 +1694,7 @@
    "parte_de": "shield",
    "governante": "Homem-Toupeira",
    "origem_hq": "Secret Wars Journal",
-   "resumo": "Domínio da série Secret Wars Journal.",
+   "resumo": "Aparece na série derivada Secret Wars Journal.",
    "clima": "subterrâneo",
    "vizinhos": [
     "shield"
@@ -1474,7 +1721,7 @@
    "parte_de": null,
    "governante": "Destruído",
    "origem_hq": "Siege",
-   "resumo": "Domínio da série Siege.",
+   "resumo": "Aparece na série derivada Siege.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": null,
@@ -1495,7 +1742,7 @@
    "parte_de": null,
    "governante": "Rachel Grey",
    "origem_hq": "X-Tinction Agenda",
-   "resumo": "Domínio da série X-Tinction Agenda.",
+   "resumo": "Aparece na série derivada X-Tinction Agenda.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": null,
@@ -1516,7 +1763,7 @@
    "parte_de": null,
    "governante": "não informado",
    "origem_hq": "Secret Wars Journal",
-   "resumo": "Domínio da série Secret Wars Journal.",
+   "resumo": "Aparece na série derivada Secret Wars Journal.",
    "clima": "não informado",
    "vizinhos": [
     "domain-of-apocalypse"
@@ -1539,7 +1786,7 @@
    "parte_de": null,
    "governante": "não informado",
    "origem_hq": "Hank Johnson, Agent of Hydra",
-   "resumo": "Domínio da série Hank Johnson, Agent of Hydra.",
+   "resumo": "Aparece na série derivada Hank Johnson, Agent of Hydra.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": null,
@@ -1560,7 +1807,7 @@
    "parte_de": null,
    "governante": "não informado",
    "origem_hq": "Hank Johnson, Agent of Hydra",
-   "resumo": "Domínio da série Hank Johnson, Agent of Hydra.",
+   "resumo": "Aparece na série derivada Hank Johnson, Agent of Hydra.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": null,
@@ -1581,7 +1828,7 @@
    "parte_de": null,
    "governante": "Homem-Gorila / Barão Helmut Zemo",
    "origem_hq": "Secret Wars: Agents of Atlas",
-   "resumo": "Domínio da série Secret Wars: Agents of Atlas.",
+   "resumo": "Aparece na série derivada Secret Wars: Agents of Atlas.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": null,
@@ -1651,7 +1898,7 @@
    "parte_de": null,
    "governante": "Sem governante",
    "origem_hq": "Secret Wars: Battleworld",
-   "resumo": "Domínio da série Secret Wars: Battleworld.",
+   "resumo": "Aparece na série derivada Secret Wars: Battleworld.",
    "clima": "não informado",
    "vizinhos": [],
    "numero_no_mapa": null,
