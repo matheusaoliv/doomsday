@@ -89,10 +89,15 @@
         <div class="mapa__marcas" id="mapaMarcas"></div>
         <figure class="mapa__oficial" id="mapaOficial" hidden>
           <div class="mapa__img">
-            <img src="assets/img/battleworld-mapa-hq-2014.webp" width="1600" height="882" loading="lazy" decoding="async"
-              alt="Mapa oficial do Battleworld de Guerras Secretas, com os 41 domínios numerados. Os números são botões que abrem a ficha de cada domínio.">
-            <div id="mapaPontos"></div>
+            <div class="mapa__zoom" id="mapaZoom">
+              <img src="assets/img/battleworld-mapa-hq-2014.webp" width="1600" height="882" loading="lazy" decoding="async"
+                alt="Mapa oficial do Battleworld de Guerras Secretas, com os 41 domínios numerados. Os números são botões que abrem a ficha de cada domínio.">
+              <canvas id="mapaLuz" width="1600" height="882" aria-hidden="true"></canvas>
+              <div id="mapaPontos"></div>
+            </div>
+            <button type="button" class="mapa__inteiro" id="mapaInteiro" hidden>Ver mapa inteiro</button>
           </div>
+          <ol class="mapa__legenda" id="mapaLegenda" aria-label="Legenda: os 41 domínios"></ol>
           <figcaption>Mapa: Marvel (2014), mostrado em projeto de fã, não oficial e sem venda. Recorte sem os logos; os botões e as fichas são do site.</figcaption>
         </figure>
         <div class="mapa__spoiler" id="mapaSpoiler" role="alertdialog" aria-labelledby="mapaSpoilerT" hidden>

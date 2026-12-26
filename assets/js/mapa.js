@@ -33,7 +33,8 @@ export function iniciarMapa({ mont, cam, reduce }) {
   });
 
   function mostrar(p) {
-    pontos.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === p.id)));
+    [...pontos, ...legenda].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === p.id)));
+    if (palco.classList.contains('is-hq')) acender(p);
     const d = p.dado, viz = p.viz.map((id) => porId.get(id)?.dado.nome_pt).filter(Boolean);
     const fontes = (d.fonte || []).map((u, i) => `<a href="${esc(u)}" rel="noopener" target="_blank">fonte ${i + 1}</a>`).join(' · ');
     ficha.innerHTML = `<h3>${esc(d.nome_pt)} <span>nº ${d.numero_no_mapa}</span></h3>
@@ -82,10 +83,107 @@ export function iniciarMapa({ mont, cam, reduce }) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'mapa__ponto'; b.dataset.id = p.id; b.setAttribute('aria-pressed', 'false');
     b.style.left = `${(x / 16).toFixed(2)}%`; b.style.top = `${(y / 8.82).toFixed(2)}%`;
-    b.setAttribute('aria-label', `${p.dado.numero_no_mapa}. ${p.dado.nome_pt}`); b.title = p.dado.nome_pt;
+    b.setAttribute('aria-label', `${p.dado.numero_no_mapa}. ${p.dado.nome_pt}`); b.dataset.nome = p.dado.nome_pt;
     b.addEventListener('click', () => mostrar(p));
     $('mapaPontos').append(b); pontos.push(b);
   }
+  // legenda clicável (ordem do mapa da HQ)
+  const legenda = [...mont.pecas].sort((a, b) => a.dado.numero_no_mapa - b.dado.numero_no_mapa).map((p) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.dataset.id = p.id; b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `<b>${p.dado.numero_no_mapa}</b>${esc(p.dado.nome_pt)}`;
+    b.addEventListener('click', () => mostrar(p));
+    li.append(b); $('mapaLegenda').append(li);
+    return b;
+  });
+
+  // acender: acha a área do domínio pela cor da própria imagem (sem redesenhar nada), escurece o resto e aproxima
+  const img = $('mapaOficial').querySelector('img'), luz = $('mapaLuz'), zoomEl = $('mapaZoom'), W = 1600, H = 882;
+  let px = null;
+  const SEMENTE = { 7: [[338, 240]], 17: [[578, 634]], 18: [[713, 320]], 28: [[1012, 640]] };   // números com seta: a área fica na ponta da seta
+  async function acender(p) {
+    const n = p.dado.numero_no_mapa, sementes = SEMENTE[n] || PONTOS[n];
+    if (!sementes) return;
+    if (!px) {
+      await img.decode().catch(() => {});
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, W, H); px = g.getImageData(0, 0, W, H).data;
+    }
+    const mask = new Uint8Array(W * H);
+    for (const [x, y] of sementes) preencher(mask, x, y, !!SEMENTE[n]);
+    // fecha os furinhos da textura e dos números: engorda a área 2 px
+    for (let passo = 0; passo < 2; passo++) {
+      const antes = mask.slice();
+      for (let i = W; i < mask.length - W; i++) if (!antes[i] && (antes[i - 1] || antes[i + 1] || antes[i - W] || antes[i + W])) mask[i] = 1;
+    }
+    // caixa da área, para o zoom
+    let x0 = W, y0 = H, x1 = 0, y1 = 0, total = 0;
+    for (let i = 0; i < mask.length; i++) if (mask[i]) { const x = i % W, y = (i / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; total++; }
+    if (total < 30) { luz.classList.remove('is-on'); return; }
+    // camada de luz: escuro fora, contorno verde na borda
+    const g = luz.getContext('2d'), out = g.createImageData(W, H), d = out.data;
+    for (let i = 0; i < mask.length; i++) {
+      const j = i * 4;
+      if (!mask[i]) { d[j + 3] = 150; continue; }
+      const borda = !mask[i - 1] || !mask[i + 1] || !mask[i - W] || !mask[i + W];
+      if (borda) { d[j] = 45; d[j + 1] = 255; d[j + 2] = 138; d[j + 3] = 255; }
+    }
+    g.putImageData(out, 0, 0); luz.classList.add('is-on');
+    // domínios divididos (3, 37, 38) ou enormes: sem zoom
+    const bw = x1 - x0, bh = y1 - y0, esc_ = Math.min(3, Math.max(1, Math.min(W / bw, H / bh) * .45));
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const tx = THREE.MathUtils.clamp(W / 2 - cx * esc_, W - W * esc_, 0), ty = THREE.MathUtils.clamp(H / 2 - cy * esc_, H - H * esc_, 0);
+    zoomEl.style.transform = esc_ > 1.05 && sementes.length === 1 ? `translate(${tx / 16}%, ${ty / 8.82}%) scale(${esc_.toFixed(3)})` : '';
+    $('mapaInteiro').hidden = !zoomEl.style.transform;
+  }
+  // preenche a área da cor da semente; atravessa as linhas claras da grade (até 6 px seguidos), para nas bordas pretas
+  function preencher(mask, sx, sy, pontual) {
+    const cor = corDaArea(sx, sy, pontual); if (!cor) return;
+    // compara pelo tom (a textura de pedra muda o claro/escuro, não o tom), então vizinhos de outra cor não entram
+    const [h0, s0] = hsv(...cor), perto = (i) => {
+      const j = i * 4, [h, sa, v] = hsv(px[j], px[j + 1], px[j + 2]);
+      if (v < .18) return false;
+      if (s0 < .2) return sa < .25 && v < .85;                       // áreas cinzentas (11, 29, 35, 38)
+      const dh = Math.abs(h - h0); return sa > .2 && Math.min(dh, 360 - dh) < 14 && Math.abs(sa - s0) < .2;
+    };
+    // as linhas da grade são claras e semitransparentes (pegam o tom do fundo): passa por pixel claro; borda preta segura
+    const branco = (i) => { const j = i * 4; return Math.max(px[j], px[j + 1], px[j + 2]) > 150; };
+    const corrida = new Uint8Array(W * H), fila = new Int32Array(W * H); let ini = 0, fim = 0;
+    const raio = pontual ? 6 : 34;
+    for (let y = sy - raio; y <= sy + raio; y++) for (let x = sx - raio; x <= sx + raio; x++) {
+      const i = y * W + x; if (x < 0 || y < 0 || x >= W || y >= H || mask[i] || !perto(i)) continue;
+      mask[i] = 1; fila[fim++] = i;
+    }
+    while (ini < fim) {
+      const i = fila[ini++], x = i % W, run = corrida[i];
+      for (const k of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) {
+        if (k < 0 || k >= W * H || mask[k] || corrida[k]) continue;
+        if (perto(k)) { mask[k] = 1; fila[fim++] = k; }
+        else if (branco(k) && run < 6) { corrida[k] = run + 1; fila[fim++] = k; }
+      }
+    }
+  }
+  // a cor da área: a mais comum num anel em volta do número (fora o texto branco, as bordas pretas e o mar azul-claro)
+  function hsv(r, g, b) {
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    let h = 0;
+    if (d) h = mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
+    return [(h + 360) % 360, mx ? d / mx : 0, mx / 255];
+  }
+  function corDaArea(sx, sy, pontual) {
+    const conta = new Map();
+    for (let r = pontual ? 0 : 16; r <= (pontual ? 5 : 30); r += 2) for (let a = 0; a < 32; a++) {
+      const x = Math.round(sx + r * Math.cos(a / 5.09)), y = Math.round(sy + r * Math.sin(a / 5.09)); if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      const j = (y * W + x) * 4, R = px[j], G = px[j + 1], B = px[j + 2], mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+      if (mx < 50 || (mn > 185 && mx - mn < 50) || (B > 200 && G > 170 && R < 170)) continue;
+      const q = (R >> 5) * 64 + (G >> 5) * 8 + (B >> 5), c = conta.get(q) || [0, 0, 0, 0];
+      c[0]++; c[1] += R; c[2] += G; c[3] += B; conta.set(q, c);
+    }
+    let melhor = null; for (const c of conta.values()) if (!melhor || c[0] > melhor[0]) melhor = c;
+    return melhor && [melhor[1] / melhor[0], melhor[2] / melhor[0], melhor[3] / melhor[0]];
+  }
+  $('mapaInteiro').addEventListener('click', () => { zoomEl.style.transform = ''; $('mapaInteiro').hidden = true; });
+
   for (const r of document.querySelectorAll('input[name="mapaVista"]')) r.addEventListener('change', () => {
     const hq = r.value === 'hq';
     palco.classList.toggle('is-hq', hq); $('mapaOficial').hidden = !hq;

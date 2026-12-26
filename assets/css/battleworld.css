@@ -134,7 +134,21 @@ main:has(.inc--static) #incCanvas, .inc--static .inc__hud, .inc--static .inc__ba
 .is-hq .mapa__ficha { position: static; width: auto; max-height: none; align-self: start; }
 .is-hq .mapa__marcas, .is-hq .mapa__ctl { display: none; }
 .mapa__oficial { margin: 0; }
-.mapa__img { position: relative; }
+.mapa__img { position: relative; overflow: hidden; border-radius: 12px; }
+.mapa__zoom { position: relative; transform-origin: 0 0; transition: transform .7s cubic-bezier(.16, 1, .3, 1); }
+#mapaLuz { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .4s; }
+#mapaLuz.is-on { opacity: 1; }
+.mapa__inteiro { position: absolute; right: 8px; bottom: 8px; min-height: 44px; padding: 0 14px; border: 1px solid rgba(255,255,255,.25); border-radius: 8px; background: var(--panel); color: var(--ink); font: 600 13px/1 var(--ff-mono); cursor: pointer; }
+.mapa__inteiro[hidden] { display: none; }
+.mapa__ponto::after { content: attr(data-nome); position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); padding: 4px 8px; border-radius: 6px; white-space: nowrap;
+  background: rgba(4,6,5,.9); color: var(--ink); font: 600 12px/1.2 var(--ff-body); opacity: 0; pointer-events: none; transition: opacity .15s; }
+.mapa__ponto:hover::after, .mapa__ponto:focus-visible::after { opacity: 1; }
+.mapa__legenda { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 2px 10px; margin: 10px 0 0; padding: 0; list-style: none; }
+.mapa__legenda button { width: 100%; min-height: 32px; padding: 2px 6px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font: 14px/1.2 var(--ff-body); text-align: left; cursor: pointer; }
+.mapa__legenda button b { display: inline-block; min-width: 2.2em; color: var(--muted); font: 600 12px var(--ff-mono); }
+.mapa__legenda button:hover, .mapa__legenda button:focus-visible, .mapa__legenda button[aria-pressed="true"] { background: rgba(45,255,138,.12); outline: none; }
+.mapa__legenda button[aria-pressed="true"] { color: var(--doom); }
+@media (prefers-reduced-motion: reduce) { .mapa__zoom { transition: none; } }
 .mapa__img img { display: block; width: 100%; height: auto; }
 .mapa__ponto { position: absolute; width: 4.2%; aspect-ratio: 1; min-width: 28px; transform: translate(-50%, -50%); border: 2px solid transparent; border-radius: 50%;
   background: transparent; cursor: pointer; padding: 0; }
