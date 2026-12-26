@@ -197,16 +197,43 @@ const sun = new THREE.DirectionalLight(0xfff4e8, 3.2);
 sun.position.set(-6, 3, 6);
 space.add(sun);
 
-const SOL = new THREE.Vector3(-6, 3, 6).normalize();   // mesma direção da luz do sol
-function makeEarth(model, atmoColor) {
+const SOL = new THREE.Vector3(-6, 3, 6).normalize(), estica = new THREE.Vector3(), eixoAbs = new THREE.Vector3();   // mesma direção da luz do sol
+// superfície: luzes das cidades só no lado da noite (NASA Black Marble), mar liso que reflete o sol,
+// e a frente de lava que se espalha a partir do ponto do choque (uMelt 0 → 1)
+const texNASA = (url, srgb) => { const t = new THREE.TextureLoader().load(url); t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+const NOITE = texNASA('assets/img/battleworld/terra-noite.webp', true), ASPEREZA = texNASA('assets/img/battleworld/terra-aspereza.webp');
+function superficie(mat, surfU, quente) {
+  const m = mat.clone();
+  m.emissiveMap = NOITE; m.emissive.set(quente ? 0xffa060 : 0xffd9a0); m.roughnessMap = ASPEREZA; m.roughness = 1; m.metalness = 0;
+  if (quente) m.color.setRGB(1.06, .92, .84);
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, surfU);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWN;')
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvWN = mat3(modelMatrix) * objectNormal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWN; uniform vec3 uSol, uImp; uniform float uMelt;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      vec3 wn = normalize(vWN);
+      totalEmissiveRadiance *= smoothstep(.12, -.22, dot(wn, uSol)) * 1.8;
+      float ang = acos(clamp(dot(wn, uImp), -1., 1.)), fr = uMelt * 3.4;
+      float lava = 1. - smoothstep(fr - .3, fr, ang), borda = lava * smoothstep(fr - .5, fr - .05, ang);
+      float veio = .5 + .5 * sin(wn.x * 31. + 4. * sin(wn.y * 13.)) * sin(wn.z * 27. + 4. * sin(wn.x * 11.));
+      veio = smoothstep(.55, .95, veio);   // crosta escura com veios quentes, não um laranja liso
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.05, .012, .008), lava);
+      totalEmissiveRadiance = mix(totalEmissiveRadiance, vec3(1., .28, .04) * (.12 + 1.4 * veio + 3.2 * borda), lava);`);
+  };
+  return m;
+}
+function makeEarth(model, atmoColor, quente = false) {
   const g = new THREE.Group();
   g.add(model);
+  const surfU = { uSol: { value: SOL }, uImp: { value: new THREE.Vector3(1, 0, 0) }, uMelt: { value: 0 } };
+  model.traverse((o) => { if (o.isMesh) o.material = superficie(o.material, surfU, quente); });
   const atmoU = { uColor: { value: new THREE.Color(atmoColor) }, uSun: { value: SOL }, uI: { value: 1.35 } };
   g.add(new THREE.Mesh(new THREE.SphereGeometry(1.035, 64, 32), shaderMat(ATMO_FS, atmoU, { vs: SPHERE_VS, ...additive })));
   const heatU = { uDir: { value: new THREE.Vector3(1, 0, 0) }, uHeat: { value: 0 }, uTime: { value: 0 } };
   const heat = new THREE.Mesh(new THREE.SphereGeometry(1.008, 96, 48), shaderMat(HEAT_FS, heatU, { vs: SPHERE_VS, ...additive }));
   model.add(heat); // gira junto com a Terra, as rachaduras ficam presas na crosta
-  g.userData = { atmoU, heatU, model };
+  g.userData = { atmoU, heatU, model, surfU };
   return g;
 }
 
@@ -473,17 +500,25 @@ function frame() {
     E.userData.heatU.uDir.value.copy(d);
     E.userData.heatU.uHeat.value = heat;
     E.userData.heatU.uTime.value = t;
+    E.userData.surfU.uImp.value.copy(d);
+    E.userData.surfU.uMelt.value = i < 12 ? 0 : i < 14 ? ease(imp) * .4 : .4 + .6 * ease(k);   // a lava avança do contato até cobrir a Terra
   }
 
   // fusão final
   const merge = i === 14 ? ease(k) : 0;
   earthA.scale.setScalar(1 - merge * .9);
   earthB.scale.setScalar(bScale * (1 - merge * .9));
+  // a Terra que chega se estica na direção do choque nos últimos instantes (maré)
+  const est = reduce ? 0 : i === 11 ? .16 * ease(k) : i === 12 || i === 13 ? .16 * (1 - ease(imp)) : 0;
+  if (est) earthB.scale.multiply(estica.set(1, 1, 1).addScaledVector(eixoAbs.set(Math.abs(axis.x), Math.abs(axis.y), 0), est).addScaledVector(eixoAbs.set(1 - Math.abs(axis.x), 1 - Math.abs(axis.y), 1), -est * .45));
   earthA.visible = merge < .97;
   earthB.visible = earthB.visible && merge < .97;
   const mScale = i < 12 ? 0 : i < 14 ? ease(imp) * .9 : (k < .7 ? .9 + merge * .9 : 1.7 - (k - .7) / .3 * 1.1);
   magma.visible = fireRing.visible = mScale > .01;
   magma.scale.setScalar(Math.max(mScale, .001));
+  // o corpo fundido balança (achatado ↔ esticado) e acalma em ~5 s
+  const wob = reduce || i < 12 ? 0 : .09 * Math.sin(ti * 4.2) * Math.exp(-Math.max(0, ti - 4) * .5);
+  if (wob && mScale > .01) magma.scale.multiply(estica.set(1, 1, 1).addScaledVector(eixoAbs.set(Math.abs(axis.x), Math.abs(axis.y), 0), wob).addScaledVector(eixoAbs.set(1 - Math.abs(axis.x), 1 - Math.abs(axis.y), 1), -wob * .5));
   fireRing.scale.setScalar(mScale * 1.6);
   magmaU.uTime.value = t;
   magmaU.uGlow.value = 1 + (i === 14 ? Math.max(0, (k - .7) / .3) * 1.5 : 0);
@@ -641,10 +676,9 @@ new GLTFLoader().load(`assets/models/terra-${low ? 1024 : 2048}.glb`, (gltf) => 
   const wrap = () => { const w = new THREE.Group(); w.add(src.clone()); return w; };
   src.traverse((o) => { if (o.isMesh) { o.material.roughness = .85; o.material.metalness = 0; } });
   earthA = makeEarth(wrap(), 0x5aa8ff);
-  earthB = makeEarth(wrap(), 0x8fa8ff);
+  earthB = makeEarth(wrap(), 0x8fa8ff, true);
   // a outra Terra: continentes espelhados (escala -1 no modelo, a luz continua certa) e um tom mais quente/seco
   earthB.userData.model.children[0].scale.x *= -1;
-  earthB.userData.model.traverse((o) => { if (o.isMesh && !o.material.isShaderMaterial) { o.material = o.material.clone(); o.material.color.setRGB(1.06, .92, .84); } });
   earthSky = makeEarth(wrap(), 0x9cc8ff);
   earthSky.renderOrder = 1;
   space.add(earthA, earthB);
