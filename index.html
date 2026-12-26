@@ -14,7 +14,7 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Cinzel:wght@500;700;900&family=Comic+Neue:wght@700&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Cinzel:wght@500;700;900&family=Comic+Neue:wght@700&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700;800&family=Righteous&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/main.css">
 </head>
 <body class="is-loading">
@@ -34,6 +34,13 @@
   </div>
 
   <div class="cursor" id="cursor" aria-hidden="true"><span></span></div>
+  <div class="hud" aria-hidden="true">
+    <i class="hud__c hud__c--tl"></i><i class="hud__c hud__c--tr"></i><i class="hud__c hud__c--bl"></i><i class="hud__c hud__c--br"></i>
+    <p class="hud__rec"><b></b>REC <span id="hudScene">Abertura</span></p>
+    <p class="hud__tc"><span id="hudIdx">CENA 01</span> · <span id="hudTc">00:00:00:00</span></p>
+    <p class="hud__fmt">2.39 : 1 · ANAMÓRFICO · 24 FPS</p>
+  </div>
+  <div class="cut" id="cut" aria-hidden="true"><i class="cut__bar"></i><i class="cut__bar"></i><p id="cutName"></p></div>
   <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
 
   <!-- ===================================================== NAVEGAÇÃO -->
@@ -43,6 +50,7 @@
       <span class="nav__name">Vingadores<b>Doutor Destino</b></span>
     </a>
     <nav class="nav__links" aria-label="Seções">
+      <a href="#filme">O filme</a>
       <a href="#destino">Quem é</a>
       <a href="#aliados">Lado de Destino</a>
       <a href="#herois">Heróis</a>
@@ -51,6 +59,7 @@
       <a href="#referencias">Referências</a>
       <a href="#videos">Vídeos</a>
       <a href="#maratona">O que assistir</a>
+      <a href="#guerras" class="nav__sw">Guerras Secretas</a>
     </nav>
     <a class="nav__date" href="#contagem"><span id="navDays">--</span> dias</a>
     <button class="nav__burger" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span></span><span></span></button>
@@ -60,6 +69,7 @@
     <nav aria-label="Menu">
       <a href="#contagem"><i>01</i>Contagem</a>
       <a href="#essencial"><i>02</i>O essencial</a>
+      <a href="#filme"><i>★</i>O filme decifrado</a>
       <a href="#destino"><i>03</i>Quem é Destino</a>
       <a href="#aliados"><i>04</i>O lado de Destino</a>
       <a href="#herois"><i>05</i>Contra Destino</a>
@@ -68,6 +78,7 @@
       <a href="#referencias"><i>08</i>Referências</a>
       <a href="#videos"><i>09</i>Vídeos</a>
       <a href="#maratona"><i>10</i>O que assistir</a>
+      <a href="#guerras"><i>12</i>Guerras Secretas</a>
     </nav>
   </div>
 
@@ -78,27 +89,16 @@
       <div class="intro__stage">
         <canvas class="intro__gl" id="gl" aria-hidden="true"></canvas>
         <div class="intro__fallback" aria-hidden="true"></div>
-        <div class="intro__grain" aria-hidden="true"></div>
-
-        <svg class="intro__mask" id="introMask" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
-          <defs>
-            <mask id="doomCut" maskUnits="userSpaceOnUse" x="-20000" y="-20000" width="40000" height="40000">
-              <rect x="-20000" y="-20000" width="40000" height="40000" fill="#fff"/>
-              <g id="maskZoom">
-                <text id="maskText" x="800" y="560" text-anchor="middle" fill="#000">DOOM</text>
-                <ellipse id="hole1" fill="#000" rx="0" ry="0"/>
-                <ellipse id="hole2" fill="#000" rx="0" ry="0"/>
-              </g>
-            </mask>
-          </defs>
-          <rect x="-20000" y="-20000" width="40000" height="40000" fill="#020403" mask="url(#doomCut)"/>
-          <g id="maskStroke"><text x="800" y="560" text-anchor="middle" class="intro__stroke">DOOM</text></g>
-        </svg>
+        <div class="intro__beam" aria-hidden="true"></div>
+        <canvas class="intro__dust" id="introDust" aria-hidden="true"></canvas>
+        <div class="intro__bars" aria-hidden="true"><i></i><i></i></div>
+        <div class="intro__flash" id="introFlash" aria-hidden="true"></div>
 
         <div class="intro__pre" id="introPre">
+          <p class="intro__type" aria-hidden="true"><span id="introType">Três universos colidem.</span><i class="intro__caret"></i></p>
           <p class="eyebrow">Um guia de fã para</p>
           <p class="intro__pre-title">Vingadores: Doutor Destino</p>
-          <p class="intro__pre-date">17 · 12 · 2026</p>
+          <p class="intro__pre-date">Em cartaz · Guerras Secretas em 17 · 12 · 2027</p>
         </div>
         <div class="intro__cue" id="introCue"><span>Role para entrar no multiverso</span><i></i></div>
 
@@ -107,15 +107,16 @@
           <h1 class="hero__title">
             <span class="hero__pre">Vingadores</span>
             <span class="hero__main" id="heroMain">Doutor Destino</span>
+            <span class="stamp" id="heroStamp" aria-hidden="true">Em cartaz</span>
           </h1>
           <p class="hero__tag">Três universos. Uma decisão impensável.</p>
           <div class="hero__meta">
-            <span class="chip chip--doom">17 de dezembro · só nos cinemas</span>
+            <span class="chip chip--doom">Em cartaz nos cinemas</span>
             <span class="chip">Robert Downey Jr. é Victor Von Doom</span>
           </div>
           <div class="hero__cta">
             <button class="btn btn--doom" data-play="TcBtFtkQFiU" data-title="Vingadores: Doutor Destino — Trailer oficial (dublado)" data-channel="Marvel Brasil"><span class="btn__icon">▶</span> Ver o trailer</button>
-            <a class="btn btn--ghost" href="#essencial">Entender tudo</a>
+            <a class="btn btn--ghost" href="#filme">Final explicado</a>
           </div>
         </div>
 
@@ -131,9 +132,10 @@
     <section class="countdown" id="contagem" aria-labelledby="cdTitle">
       <div class="countdown__clock" aria-hidden="true"><svg viewBox="-300 -300 600 600" id="clockFace"></svg></div>
       <div class="wrap">
-        <p class="eyebrow">O relógio do juízo final</p>
-        <h2 class="countdown__title" id="cdTitle" data-split>Destino chega em</h2>
+        <p class="eyebrow">Doomsday já estreou · o relógio agora conta até o fim da saga</p>
+        <h2 class="countdown__title" id="cdTitle" data-split>Guerras Secretas chega em</h2>
         <div class="countdown__digits" id="digits" role="timer" aria-live="off" aria-label="Tempo até a estreia">
+          <div class="leader" aria-hidden="true"><i></i></div>
           <div class="unit"><div class="unit__num" data-unit="d"></div><span>dias</span></div>
           <i class="sep">:</i>
           <div class="unit"><div class="unit__num" data-unit="h"></div><span>horas</span></div>
@@ -146,12 +148,20 @@
         <div class="countdown__zones" role="tablist" aria-label="Escolha o país" id="zones"></div>
         <p class="countdown__when" id="cdWhen"></p>
         <div class="countdown__actions">
-          <button class="btn btn--doom" id="icsBtn"><span class="btn__icon">＋</span> Salvar na agenda</button>
+          <div class="cal" id="cal">
+            <button class="btn btn--doom" id="icsBtn" aria-expanded="false" aria-controls="calMenu" aria-haspopup="true"><span class="btn__icon">＋</span> Salvar na agenda</button>
+            <div class="cal__menu" id="calMenu" hidden>
+              <a id="calGoogle" target="_blank" rel="noopener"><b>Google Agenda</b><small>Android, Gmail e navegador</small></a>
+              <a id="calApple" type="text/calendar"><b>Apple / iPhone</b><small>Abre o “Adicionar ao Calendário”</small></a>
+              <a id="calOutlook" target="_blank" rel="noopener"><b>Outlook</b><small>Hotmail, Outlook.com e Windows</small></a>
+              <a id="calIcs" download="vingadores-doutor-destino.ics" type="text/calendar"><b>Baixar arquivo .ics</b><small>Para qualquer outro calendário</small></a>
+            </div>
+          </div>
           <button class="btn btn--ghost" id="shareBtn">Compartilhar contagem</button>
         </div>
         <div class="countdown__bar" aria-hidden="true">
           <div class="countdown__bar-track"><i id="sinceBar"></i></div>
-          <p><span>jul/2024 · Downey é revelado como Destino</span><span id="sincePct"></span><span>dez/2026 · estreia</span></p>
+          <p><span>dez/2026 · Doomsday estreia</span><span id="sincePct"></span><span>dez/2027 · Guerras Secretas</span></p>
         </div>
       </div>
     </section>
@@ -168,6 +178,27 @@
         </header>
 
         <div class="universes" id="universes"></div>
+      </div>
+
+      <div class="incursao" id="incursao">
+        <div class="incursao__pin">
+          <div class="incursao__viz" aria-hidden="true">
+            <canvas class="incursao__cv" id="incCanvas"></canvas>
+            <div class="incursao__clock"><small>tempo até o impacto</small><b id="incClock">08:00:00</b></div>
+          </div>
+          <div class="incursao__copy">
+            <p class="eyebrow">Como funciona uma Incursão</p>
+            <ol class="incursao__steps" id="incSteps">
+              <li class="incstep is-on"><span class="incstep__n">01</span><h3>Duas Terras, um só lugar</h3><p>Em algum ponto do multiverso, duas realidades passam a ocupar o mesmo espaço. Os Illuminati explicaram isso em <em>Multiverso da Loucura</em>; no <em>Ultimato Encore</em>, a TVA assiste às Terras 10005 e 1127 colidirem.</p></li>
+              <li class="incstep"><span class="incstep__n">02</span><h3>O céu fica vermelho</h3><p>Nos quadrinhos de Jonathan Hickman, o céu se tinge de vermelho e a outra Terra surge no horizonte. A partir daí, são <strong>oito horas</strong>. O céu vermelho já aparece nos trailers do filme.</p></li>
+              <li class="incstep"><span class="incstep__n">03</span><h3>Só uma sobrevive</h3><p>Se ninguém agir, as duas Terras morrem. A única saída é destruir a outra. Muitos fãs ligam esse dilema à “decisão impensável” que Destino anuncia no trailer <span class="tag tag--teoria">Teoria</span></p></li>
+            </ol>
+            <p class="incursao__src">Base: <em>Novos Vingadores</em> e <em>Vingadores</em> por Hickman (2012–15) e <em>Guerras Secretas</em> (2015). <a href="#hqs">Veja no roteiro de HQs ↓</a></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap">
 
         <div class="ess-grid">
           <article class="panel facts" data-reveal>
@@ -187,14 +218,67 @@
       </div>
     </section>
 
+    <!-- ===================================================== SLATE: O FILME -->
+    <div class="slate" aria-hidden="true"><div class="slate__bars"><i></i><i></i></div><p class="slate__k">Capítulo I</p><p class="slate__t" data-slate>O filme estreou</p><p class="slate__s">16 · 12 · 2026 · Brasil</p></div>
+
+    <!-- ===================================================== O FILME (PÓS-ESTREIA) -->
+    <section class="filme" id="filme" aria-labelledby="filmeTitle">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><i>03</i> Já nos cinemas</p>
+          <h2 id="filmeTitle" data-split>Doomsday, decifrado</h2>
+          <p class="lead" data-reveal id="filmeLead"></p>
+        </header>
+        <dl class="filme__stats" id="filmeStats"></dl>
+        <h3 class="sub-h" data-reveal>Antes da sessão: o que ninguém te explica</h3>
+        <ol class="primer" id="primer"></ol>
+
+        <div class="spoil" id="spoil">
+          <div class="spoil__gate" id="spoilGate">
+            <p class="spoil__warn"><span>⚠</span> Zona de spoilers</p>
+            <h3>O final explicado, cena por cena</h3>
+            <p>Daqui pra baixo tem o desfecho do filme e as cenas pós-créditos. Só abra se já assistiu.</p>
+            <button class="btn btn--red" id="spoilBtn" aria-expanded="false" aria-controls="spoilBody"><span class="btn__icon">⏻</span> Já vi o filme. Mostrar spoilers</button>
+          </div>
+          <div class="spoil__body" id="spoilBody" hidden>
+            <h3 class="sub-h">O final, passo a passo</h3>
+            <ol class="beats" id="beats"></ol>
+            <h3 class="sub-h">As cenas pós-créditos</h3>
+            <div class="credits-grid" id="postCredits"></div>
+            <button class="btn btn--ghost" id="spoilHide">Esconder spoilers</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="slate" aria-hidden="true"><div class="slate__bars"><i></i><i></i></div><p class="slate__k">Capítulo II</p><p class="slate__t">O homem por trás da máscara</p><p class="slate__s">Victor Von Doom · Latvéria</p></div>
+
     <!-- ===================================================== QUEM É DESTINO -->
     <section class="destino" id="destino" aria-labelledby="destTitle">
       <div class="destino__intro">
         <div class="wrap destino__intro-grid">
-          <div class="destino__mask" id="bigMask" aria-hidden="true"></div>
-          <div>
+          <figure class="face" id="doomFace">
+            <div class="face__stage" id="faceStage" style="--pos:100%">
+              <img class="face__img face__img--a" id="faceA" src="assets/img/doom/doom-comic.webp" alt="Doutor Destino dos quadrinhos, pintado por Alex Ross: máscara de ferro rebitada, capuz verde e a mão estendida" width="1000" height="1250" loading="lazy" decoding="async">
+              <img class="face__img face__img--b" id="faceB" src="assets/img/doom/doom-mcu.webp" alt="Robert Downey Jr. como Doutor Destino em imagem promocional: capuz verde e armadura escura" width="900" height="1125" loading="lazy" decoding="async">
+              <svg class="face__sigil" id="faceSigil" viewBox="-200 -200 400 400" aria-hidden="true">
+                <defs><path id="sigilPath" d="M0,-150 a150,150 0 1,1 -0.1,0"/></defs>
+                <circle r="176" class="s1"/><circle r="164" class="s2"/><circle r="128" class="s2"/>
+                <text><textPath href="#sigilPath">VICTOR · VON · DOOM · LATVÉRIA · DOOMSTADT · ᛞᛟᛟᛗ · OMNIA · VINCIT · DESTINUM · ᚹᛁᚲᛏᛟᚱ ·</textPath></text>
+                <path class="s3" d="M0,-128 L111,64 L-111,64 Z M0,128 L-111,-64 L111,-64 Z"/>
+              </svg>
+              <span class="face__line" aria-hidden="true"></span>
+              <span class="face__tag face__tag--a" aria-hidden="true">Quadrinhos<small>pintura de Alex Ross</small></span>
+              <span class="face__tag face__tag--b" aria-hidden="true">Cinema<small>Robert Downey Jr. · 2026</small></span>
+              <input class="face__range" id="faceRange" type="range" min="0" max="100" value="100" step="1" aria-label="Comparar o Destino dos quadrinhos com o do cinema">
+            </div>
+            <figcaption class="face__cap"><span>↔ Arraste para comparar as duas faces de Victor</span><small id="faceCredit"></small></figcaption>
+          </figure>
+          <div class="destino__head">
             <p class="eyebrow"><i>03</i> Quem é o Doutor Destino</p>
             <h2 id="destTitle" data-split>Gênio. Feiticeiro. Rei.</h2>
+          </div>
+          <div class="destino__body">
             <blockquote class="quote" data-reveal>
               <p>“Victor era o cara mais inteligente de qualquer sala. Ele já foi gentil… antes de tirarem dele tudo o que amava.”</p>
               <cite>Sue Storm, no Special Look (2026)</cite>
@@ -207,7 +291,23 @@
 
       <div class="chapters" id="chapters">
         <div class="chapters__track" id="chaptersTrack"></div>
-        <div class="chapters__hud" aria-hidden="true"><span id="chapterNow">01</span> / 10<i><b id="chapterBar"></b></i></div>
+        <div class="chapters__hud" aria-hidden="true"><span id="chapterNow">01</span> / <span id="chapterTotal">12</span><i><b id="chapterBar"></b></i></div>
+      </div>
+
+      <div class="wrap">
+        <article class="recap" id="recap" data-reveal>
+          <button class="recap__thumb" id="recapThumb" aria-label="Assistir ao Marvel Recap completo">
+            <img src="https://i.ytimg.com/vi/ibczMiqvyBA/hqdefault.jpg" alt="" loading="lazy" decoding="async" width="480" height="360">
+            <span class="recap__play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+            <span class="recap__dur" id="recapDur"></span>
+          </button>
+          <div class="recap__body">
+            <p class="eyebrow">Prefere assistir? · Marvel Brasil</p>
+            <h3 id="recapTitle"></h3>
+            <p class="recap__note" id="recapNote"></p>
+          </div>
+          <ol class="recap__list" id="recapList" aria-label="Capítulos do Recap"></ol>
+        </article>
       </div>
     </section>
 
@@ -257,6 +357,8 @@
       </div>
     </section>
 
+    <div class="slate" aria-hidden="true"><div class="slate__bars"><i></i><i></i></div><p class="slate__k">Capítulo III</p><p class="slate__t">Onde tudo começou</p><p class="slate__s">Os quadrinhos · 1962 → 2015</p></div>
+
     <!-- ===================================================== HQS -->
     <section class="hqs" id="hqs" aria-labelledby="hqTitle">
       <div class="wrap">
@@ -303,7 +405,16 @@
             <label class="btn btn--ghost" for="cbzInput">Abrir meu .CBZ</label>
             <input type="file" id="cbzInput" accept=".cbz,.zip,image/*" multiple hidden>
           </div>
-          <p class="fine" data-reveal>Não hospedamos HQs da Marvel: respeite os criadores e compre as edições oficiais (veja o roteiro acima).</p>
+          <p class="fine" data-reveal>Por respeito a quem cria, não hospedamos HQs da Marvel. No roteiro acima mostramos onde ler cada uma de forma legal — inclusive de graça, em bibliotecas e gibitecas.</p>
+        </div>
+      </div>
+      <div class="wrap">
+        <div class="shelf" data-reveal>
+          <div class="shelf__head">
+            <h3 class="panel__title">Biblioteca de HQs de fã</h3>
+            <p>As grandes histórias do Destino recontadas por nós, com roteiro e arte próprios, de graça. Cada uma diz em qual HQ original se baseia.</p>
+          </div>
+          <div class="shelf__row" id="shelf"></div>
         </div>
       </div>
     </section>
@@ -340,6 +451,7 @@
           <div class="feature__side">
             <p class="eyebrow">Oficial · Marvel Brasil</p>
             <h3 id="featureTitle">Trailer oficial</h3>
+            <div class="feature__chapters" id="featureChapters" hidden><p>Vídeo completo · as 3 partes juntas. Pule direto para:</p><div id="featureChapterBtns"></div></div>
             <div class="seg" role="radiogroup" aria-label="Áudio">
               <button role="radio" aria-checked="true" data-lang="dub">Dublado</button>
               <button role="radio" aria-checked="false" data-lang="leg">Legendado</button>
@@ -354,9 +466,14 @@
           <div class="chips" id="vidCats" role="tablist" aria-label="Categorias de vídeo"></div>
           <div class="chips chips--ch" id="vidChannels" role="tablist" aria-label="Canais"></div>
         </div>
+        <p class="vcount" id="vCount" aria-live="polite"></p>
         <div class="vgrid" id="vgrid"></div>
+        <div class="vempty" id="vEmpty" hidden><p id="vEmptyText"></p><button class="btn btn--ghost" id="vReset">Ver todos os vídeos</button></div>
+        <div class="vmore"><button class="btn btn--ghost" id="vMore" hidden>Ver mais</button></div>
       </div>
     </section>
+
+    <div class="slate" aria-hidden="true"><div class="slate__bars"><i></i><i></i></div><p class="slate__k">Capítulo IV</p><p class="slate__t">A maratona</p><p class="slate__s">15 títulos · 42 horas</p></div>
 
     <!-- ===================================================== MARATONA -->
     <section class="maratona" id="maratona" aria-labelledby="marTitle">
@@ -364,13 +481,24 @@
         <header class="section-head">
           <p class="eyebrow"><i>10</i> Antes do cinema</p>
           <h2 id="marTitle" data-split>O que assistir antes</h2>
-          <p class="lead" data-reveal>A lista oficial da coleção <em>Contagem para Vingadores: Doutor Destino</em> do Disney+ (15 títulos), uma versão de emergência e os extras que saíram depois. Marque o que já viu: guardamos o seu progresso neste aparelho.</p>
+          <p class="lead" data-reveal>As 8 dúvidas que mais aparecem no Google, respondidas. Inclui a lista oficial do Disney+ (15 títulos), a ordem da história, uma versão para quem está sem tempo, o caminho até Ultimato e o que ver para entender o Destino. Marque o que já viu: o seu progresso fica salvo neste aparelho.</p>
         </header>
-        <div class="watch-top" data-reveal>
-          <div class="seg seg--big" role="radiogroup" aria-label="Modo da maratona" id="watchModes">
+        <div class="qbox" id="qbox">
+          <div class="qbox__bar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span id="qType"></span><i class="qbox__caret"></i></div>
+          <p class="qbox__hint">O que todo mundo pesquisa — toque numa busca para ver a resposta</p>
+          <div class="qbox__grid">
+            <ul class="qbox__list" id="qList" role="tablist" aria-label="Buscas mais feitas"></ul>
+            <div class="qans" id="qAns" role="tabpanel" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="watch-top" id="watchTop" data-reveal>
+          <div class="seg seg--big seg--scroll" role="radiogroup" aria-label="Modo da maratona" id="watchModes">
             <button role="radio" aria-checked="true" data-mode="oficial">Oficial · 15</button>
+            <button role="radio" aria-checked="false" data-mode="historia">Em ordem</button>
             <button role="radio" aria-checked="false" data-mode="rapido">Sem tempo · 6</button>
+            <button role="radio" aria-checked="false" data-mode="destino">Entender Destino</button>
             <button role="radio" aria-checked="false" data-mode="tudo">Completo + extras</button>
+            <button role="radio" aria-checked="false" data-mode="ultimato">Antes de Ultimato</button>
           </div>
           <div class="watch-progress">
             <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="ring-bg"/><circle cx="60" cy="60" r="52" class="ring" id="watchRing"/></svg>
@@ -379,6 +507,77 @@
         </div>
         <ol class="watch" id="watchList"></ol>
         <p class="fine">Disponibilidade nos streamings varia por região. Durações aproximadas; títulos sem duração oficial aparecem com “—”.</p>
+      </div>
+    </section>
+
+    <!-- ===================================================== GUERRAS SECRETAS -->
+    <section class="sw" id="guerras" aria-labelledby="swTitle">
+      <div class="sw__pin" id="swPin">
+        <svg class="sw__world" id="swWorld" viewBox="-300 -300 600 600" aria-hidden="true"></svg>
+        <div class="sw__title">
+          <p class="eyebrow">Capítulo final da Saga do Multiverso</p>
+          <h2 id="swTitle"><span>Vingadores</span> <b id="swWord">Guerras Secretas</b></h2>
+          <p class="sw__date" id="swDate"></p>
+        </div>
+        <div class="sw__scroll" aria-hidden="true"><span>Role para montar o Mundo Bélico</span><i></i></div>
+      </div>
+
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><i>12</i> O próximo filme</p>
+          <h3 class="sw__h" data-split>Tudo para entender Guerras Secretas</h3>
+          <p class="lead" data-reveal id="swLead"></p>
+        </header>
+        <dl class="filme__stats" id="swFacts"></dl>
+
+        <h3 class="sub-h" data-reveal>O que é Guerras Secretas, em 6 passos</h3>
+        <ol class="primer primer--sw" id="swPrimer"></ol>
+
+        <h3 class="sub-h" data-reveal>De Doomsday para Guerras Secretas <span class="tag tag--rumor">contém spoilers</span></h3>
+        <div class="spoil spoil--mini" data-spoil-mini>
+          <button class="btn btn--ghost spoil__mini-btn" aria-expanded="false">Mostrar a ponte entre os filmes</button>
+          <ol class="beats" id="swBridge" hidden></ol>
+        </div>
+
+        <h3 class="sub-h" data-reveal>Os quadrinhos, na ordem</h3>
+        <p class="sub-p" data-reveal>Só caminhos legais: Panini, bibliotecas, Marvel Unlimited e as amostras oficiais. Sem link pirata, nunca.</p>
+        <div class="swc" id="swComics"></div>
+
+        <h3 class="sub-h" data-reveal>Guerras Secretas (2015), edição por edição</h3>
+        <ol class="issues" id="swIssues"></ol>
+
+        <h3 class="sub-h" data-reveal>O mapa do Mundo Bélico: os 41 domínios</h3>
+        <p class="sub-p" data-reveal>Cada domínio é um pedaço de uma realidade morta, com um barão no comando. Ao lado, a HQ que se passa lá. Nomes traduzidos livremente quando a Panini não tem versão.</p>
+        <label class="dom-search" data-reveal><span class="sr-only">Buscar domínio, barão ou HQ</span><input type="search" id="domSearch" placeholder="Buscar domínio, barão ou HQ…" autocomplete="off"></label>
+        <ul class="domains" id="swDomains"></ul>
+        <p class="vcount" id="domCount" aria-live="polite"></p>
+
+        <h3 class="sub-h" data-reveal>Como o Mundo Bélico funciona</h3>
+        <div class="inst" id="swInst"></div>
+
+        <h3 class="sub-h" data-reveal>Quem é quem</h3>
+        <div class="who">
+          <article class="who__84" data-reveal><p class="toon__y">1984 · Jim Shooter</p><h4>Os convocados pelo Beyonder</h4><dl id="sw84"></dl></article>
+          <article class="who__15" data-reveal><p class="toon__y">2015 · Jonathan Hickman</p><h4>Os personagens do fim do multiverso</h4><ul id="sw15"></ul></article>
+        </div>
+
+        <h3 class="sub-h" data-reveal>Todos os tie-ins de 2015</h3>
+        <div class="tieins" id="swTie"></div>
+
+        <h3 class="sub-h" data-reveal>Glossário rápido</h3>
+        <dl class="gloss" id="swGloss"></dl>
+
+        <h3 class="sub-h" data-reveal>Desenhos com episódios de Guerras Secretas</h3>
+        <div class="toons" id="swToons"></div>
+
+        <h3 class="sub-h" data-reveal>Vídeos para chegar sabendo tudo</h3>
+        <div class="vgrid" id="swVideos"></div>
+        <h3 class="sub-h" data-reveal>Bastidores: o caminho até 2027</h3>
+        <ol class="prod" id="swProd"></ol>
+
+        <h3 class="sub-h" data-reveal>Brinquedos, games e outras HQs</h3>
+        <div class="inst" id="swMedia"></div>
+        <p class="fine" id="swUpdated"></p>
       </div>
     </section>
 
@@ -409,12 +608,15 @@
           <div>
             <h3 class="panel__title">Canais em destaque</h3>
             <ul class="sources" id="channelCredits"></ul>
-            <h3 class="panel__title">Fotos do elenco</h3>
-            <p class="fine">Fotos do Wikimedia Commons sob licenças livres, recortadas e redimensionadas; o tratamento de cor é aplicado no navegador.</p>
-            <details class="photo-credits"><summary>Ver autores e licenças</summary><ul id="photoCredits"></ul></details>
+            <h3 class="panel__title">Imagens</h3>
+            <p class="fine"><b>Personagens:</b> imagens promocionais oficiais © Marvel Studios/Disney (via <a href="https://marvelcinematicuniverse.fandom.com/" target="_blank" rel="noopener">MCU Wiki</a>), usadas só para identificar cada personagem, sem fins comerciais.</p>
+            <p class="fine"><b>Capas:</b> © Marvel Comics e Panini Comics (edições brasileiras), usadas só para identificar cada HQ do roteiro.</p>
+            <p class="fine"><b>Destino:</b> pintura de Alex Ross (capa variante <em>Timeless</em>, Marvel Comics, 2023) e pôsteres oficiais de <em>Vingadores: Doutor Destino</em> © Marvel Studios.</p>
+            <p class="fine"><b>Atores:</b> fotos do Wikimedia Commons sob licenças livres, recortadas e redimensionadas.</p>
+            <details class="photo-credits"><summary>Ver autores e licenças das fotos</summary><ul id="photoCredits"></ul></details>
           </div>
         </div>
-        <p class="disclaimer">Site de fã, sem fins lucrativos e sem vínculo com Marvel Studios, Disney ou Panini. Marcas, títulos e personagens pertencem aos seus donos. Vídeos são incorporados pelo player oficial do YouTube e pertencem aos respectivos canais. A HQ <em>DESTINO #1</em> e todas as ilustrações do site são obras originais de fã.</p>
+        <p class="disclaimer">Site de fã, sem fins lucrativos e sem vínculo com Marvel Studios, Disney ou Panini. Marcas, títulos, personagens, imagens promocionais e capas pertencem aos seus donos. Vídeos são incorporados pelo player oficial do YouTube e pertencem aos respectivos canais. A HQ <em>DESTINO #1</em> e as ilustrações da abertura são obras originais de fã.</p>
       </div>
     </section>
   </main>
@@ -484,8 +686,10 @@
   <script src="assets/vendor/DrawSVGPlugin.min.js"></script>
   <script src="assets/vendor/lenis.min.js"></script>
   <script src="assets/js/data.js"></script>
+  <script src="assets/js/data-sw.js"></script>
   <script src="assets/js/comic.js"></script>
   <script src="assets/js/hero-gl.js"></script>
+  <script src="assets/js/hq.js"></script>
   <script src="assets/js/reader.js"></script>
   <script src="assets/js/main.js"></script>
 </body>
