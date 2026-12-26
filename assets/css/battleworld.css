@@ -17,7 +17,9 @@ a { color: inherit; }
 .inc__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 #incCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .9s; }
 .is-ready #incCanvas { opacity: 1; }
-.inc__flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.inc__count { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font: 600 clamp(96px, 22vw, 260px)/1 Cinzel, serif;
+  color: #ffb26b; text-shadow: 0 0 40px rgba(255, 68, 51, .55); opacity: 0; transition: opacity .2s; }
+.inc__count.is-on { opacity: 1; }
 
 .inc__intro { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; transition: opacity .5s; pointer-events: none; }
 .inc__intro h1 { margin: 0; font: 900 clamp(48px, 11vw, 132px)/.95 var(--ff-display); letter-spacing: .02em; text-shadow: 0 4px 40px rgba(0,0,0,.8); }

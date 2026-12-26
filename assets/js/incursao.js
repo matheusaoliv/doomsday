@@ -259,9 +259,9 @@ ground.add(gSun);
 
 // ---------------------------------------------------------------- estado
 const state = { p: 0 };
-let earthA, earthB, earthSky, chao3d, ready = false, axis = new THREE.Vector3(1, 0, 0), baseZ = 8.5, lastBeat = -1;
+let earthA, earthB, earthSky, chao3d, tImp = null, ready = false, axis = new THREE.Vector3(1, 0, 0), baseZ = 8.5, lastBeat = -1;
 const caps = [...document.querySelectorAll('#incCaps li')];
-const hud = $('incHud'), km = $('incKm'), bar = $('incBar'), flash = $('incFlash'), intro = $('incIntro');
+const hud = $('incHud'), km = $('incKm'), bar = $('incBar'), count = $('incCount'), intro = $('incIntro');
 const fmt = new Intl.NumberFormat('pt-BR');
 
 function resize() {
@@ -309,7 +309,6 @@ function frame() {
 
   if (kind === 'ground' && CHAO_3D[gType] && chao3d.render(CHAO_3D[gType], t, k, reduce)) {
     hud.classList.remove('is-on');
-    flash.style.opacity = 0;
     requestAnimationFrame(frame); return;
   }
   if (kind === 'ground') {
@@ -322,12 +321,17 @@ function frame() {
     earthSky.userData.atmoU.uI.value = gType >= 4 ? .4 : 1;
     renderer.render(ground, gCam);
     hud.classList.remove('is-on');
-    flash.style.opacity = 0;
     requestAnimationFrame(frame); return;
   }
 
   // ----- espaço
   bgU.uTime.value = t;
+  // contato (cenas 13 e 14) corre no relógio, não na rolagem: 3 s de contagem, 1 s parado, impacto com tremor curto.
+  // Rolar para trás antes do contato zera; depois do impacto, a cena 15 volta a seguir a rolagem.
+  if (i < 12) tImp = null; else if (tImp === null) tImp = i >= 14 ? t - 99 : t;
+  const ti = tImp === null ? 0 : t - tImp, imp = THREE.MathUtils.clamp((ti - 4) / 1.4, 0, 1);
+  const n = i >= 12 && ti < 3 ? 3 - Math.floor(ti) : 0;
+  count.textContent = n || ''; count.classList.toggle('is-on', n > 0);
   const sep = sepAt(p);
   const half = sep / 2;
   const posA = axis.clone().multiplyScalar(-Math.max(half, .0001));
@@ -368,7 +372,7 @@ function frame() {
   earthB.scale.setScalar(bScale * (1 - merge * .9));
   earthA.visible = merge < .97;
   earthB.visible = earthB.visible && merge < .97;
-  const mScale = i < 13 ? 0 : i === 13 ? ease(k) * .9 : (k < .7 ? .9 + merge * .9 : 1.7 - (k - .7) / .3 * 1.1);
+  const mScale = i < 12 ? 0 : i < 14 ? ease(imp) * .9 : (k < .7 ? .9 + merge * .9 : 1.7 - (k - .7) / .3 * 1.1);
   magma.visible = fireRing.visible = mScale > .01;
   magma.scale.setScalar(Math.max(mScale, .001));
   fireRing.scale.setScalar(mScale * 1.6);
@@ -416,7 +420,7 @@ function frame() {
   contactGlow.scale.setScalar(cg * 2.2 * (.9 + .1 * Math.sin(t * 20)));
 
   // explosão (cena 14) e destroços
-  const fragT = i === 13 ? k : i === 14 ? 1 + k : 0;
+  const fragT = i < 12 ? 0 : i < 14 ? imp : 1 + k;   // todos os fragmentos de uma vez, no impacto
   frags.visible = fragT > 0;
   if (frags.visible) {
     fragData.forEach((d, j) => {
@@ -427,17 +431,18 @@ function frame() {
     });
     frags.instanceMatrix.needsUpdate = true;
   }
-  const fl = i === 13 ? (k < .12 ? k / .12 : Math.max(0, 1 - (k - .12) / .45)) : 0;
-  flash.style.opacity = (fl * (reduce ? .35 : 1)).toFixed(3);
 
   // câmera: chega perto da faixa de magma no silêncio (cena 13), treme no contato
   let z = baseZ, dark = 0;
-  if (i === 12) { z = THREE.MathUtils.lerp(baseZ, 3.6, ease(k)); dark = .6 * ease(k); }
-  if (i === 13) { z = baseZ + 1.5 * ease(k); }
+  if (i === 12 || i === 13) {
+    const perto = ease(Math.min(1, ti / 3));
+    z = imp > 0 ? THREE.MathUtils.lerp(3.6, baseZ + 1.5, ease(imp)) : THREE.MathUtils.lerp(baseZ, 3.6, perto);
+    dark = .6 * perto * (1 - imp);
+  }
   if (i === 14) z = baseZ + 1.5;
   bgU.uDark.value = dark;
-  cam.position.set(0, i === 12 ? .4 * ease(k) : 0, z);
-  const shake = reduce ? 0 : (i === 11 ? .04 * k : i === 13 ? .12 * (1 - k) : 0);
+  cam.position.set(0, (i === 12 || i === 13) && imp === 0 ? .4 * ease(Math.min(1, ti / 3)) : 0, z);
+  const shake = reduce ? 0 : (i === 11 ? .04 * k : ti >= 4 && ti < 4.4 && i < 14 ? .14 * (1 - (ti - 4) / .4) : 0);   // tremor de 0,4 s
   cam.position.x += (Math.random() - .5) * shake; cam.position.y += (Math.random() - .5) * shake;
   cam.lookAt(0, 0, 0);
 
