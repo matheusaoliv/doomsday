@@ -4,11 +4,17 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { criarChao } from './chao.js';
 import { criarMontagem } from './montagem.js';
 import { iniciarMapa } from './mapa.js';
+import * as som from './som.js';
 
 const $ = (id) => document.getElementById(id);
 const section = $('incursao');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const low = matchMedia('(max-width: 800px)').matches || (navigator.hardwareConcurrency || 8) <= 4;
+// 3 níveis automáticos (0 baixo, 1 médio, 2 alto) pelo aparelho; ?nivel=0|1|2 força um nível para testar
+const cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 8, estreito = matchMedia('(max-width: 800px)').matches;
+const forcado = new URLSearchParams(location.search).get('nivel');
+const nivel = forcado !== null ? THREE.MathUtils.clamp(+forcado | 0, 0, 2) : estreito || cores <= 4 || mem <= 4 ? 0 : cores >= 8 && innerWidth >= 1200 ? 2 : 1;
+const low = nivel === 0;
+const RAZAO = [1.25, 1.5, 2];
 
 // ---------------------------------------------------------------- cenas
 // [início na rolagem (0-1), tipo, cenário do chão]
@@ -163,7 +169,8 @@ try {
   section.classList.add('inc--static');
   throw e;
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio, low ? 1.5 : 2));
+let razao = RAZAO[nivel];
+renderer.setPixelRatio(Math.min(devicePixelRatio, razao));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.autoClear = false;
 
@@ -294,8 +301,23 @@ function buildTrails(posA, posB) {
 let trailsFor = '';
 
 // ---------------------------------------------------------------- quadro a quadro
+// medidor de quadros (?fps=1) e queda automática de resolução se o aparelho não aguentar
+const medidor = new URLSearchParams(location.search).get('fps') === '1' ? Object.assign(document.body.appendChild(document.createElement('output')), { className: 'bw-fps' }) : null;
+let qN = 0, qT = performance.now(), lentas = 0, ultimoN = 0, tiAntes = 0;
+function medir(agora) {
+  qN++;
+  if (agora - qT < 1000) return;
+  const fps = qN * 1000 / (agora - qT); qN = 0; qT = agora;
+  if (medidor) medidor.textContent = `${fps.toFixed(0)} qps · nível ${nivel} · resolução ${razao}`;
+  lentas = document.visibilityState === 'visible' && fps < 28 ? lentas + 1 : 0;
+  if (lentas >= 3 && razao > 1) { razao = Math.max(1, +(razao - .25).toFixed(2)); renderer.setPixelRatio(Math.min(devicePixelRatio, razao)); resize(); lentas = 0; }
+}
+const somBtn = $('somBtn');
+somBtn?.addEventListener('click', () => { const on = som.alternar(); somBtn.setAttribute('aria-pressed', String(on)); somBtn.textContent = on ? 'Som: ligado' : 'Som: desligado'; });
+
 function frame() {
   const t = (performance.now() - t0) / 1000;
+  medir(performance.now());
   const p = state.p;
   const { i, k } = beatAt(p);
   const [, kind, gType] = BEATS[i];
@@ -314,7 +336,7 @@ function frame() {
   if (mapa?.ativo()) {
     for (const o of [earthA, earthB, portal, contactGlow, ...trails, ...arcs, ...flashes]) o.visible = false;
     frags.visible = false; hud.classList.remove('is-on'); count.classList.remove('is-on');
-    mapa.frame(t);
+    mapa.frame(t); som.atualizar(.12);
     bgU.uTime.value = t; bgU.uDark.value = 0;
     renderer.render(bgScene, cam);
     renderer.render(space, cam);
@@ -328,6 +350,7 @@ function frame() {
     frags.visible = state.m < .06; frags.scale.setScalar(Math.max(.001, 1 - state.m / .06));   // destroços caem no núcleo
     hud.classList.remove('is-on'); count.classList.remove('is-on');
     const s = mont.render(state.m, t, baseZ);
+    som.atualizar(.3); if (mont.novos()) som.baque();
     if (s !== lastStep) { monCaps.forEach((li) => li.classList.toggle('is-on', +li.dataset.s === s)); lastStep = s; }
     bgU.uTime.value = t; bgU.uDark.value = 0;
     renderer.render(bgScene, cam);
@@ -361,6 +384,10 @@ function frame() {
   const ti = tImp === null ? 0 : t - tImp, imp = THREE.MathUtils.clamp((ti - 4) / 1.4, 0, 1);
   const n = (i === 12 || i === 13) && ti < 3 ? 3 - Math.floor(ti) : 0;
   count.textContent = n || ''; count.classList.toggle('is-on', n > 0);
+  if (n && n !== ultimoN) som.tique();
+  if (tiAntes < 4 && ti >= 4 && i < 14) som.impacto();
+  ultimoN = n; tiAntes = ti;
+  som.atualizar(Math.min(1, p / .7), ti >= 3 && ti < 4 && i < 14 ? 1 : 0);
   const sep = sepAt(p);
   const half = sep / 2;
   const posA = axis.clone().multiplyScalar(-Math.max(half, .0001));
@@ -527,7 +554,7 @@ addEventListener('wheel', () => tocando && parar(), { passive: true });
 addEventListener('touchstart', () => tocando && parar(), { passive: true });
 
 // legendas da montagem: nome, governante, origem e confiança vêm do arquivo de dados (nada inventado aqui)
-criarMontagem({ space, cam, magma, fireRing, magmaU, low, reduce }).then((m) => {
+criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel, reduce }).then((m) => {
   const ol = $('monCaps');
   for (const { s: n, html } of m.legendas) { const li = document.createElement('li'); li.dataset.s = n; li.innerHTML = html; ol.append(li); }
   monCaps = [...ol.children];

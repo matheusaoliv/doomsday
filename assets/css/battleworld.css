@@ -9,7 +9,7 @@ a { color: inherit; }
 
 .bw-top { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; justify-content: space-between; align-items: center;
   padding: 12px 16px; font: 600 12px/1 var(--ff-mono); letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
-.bw-top a, .bw-top span { pointer-events: auto; padding: 12px 14px; border-radius: 12px; background: var(--panel); backdrop-filter: blur(14px); text-decoration: none; }
+.bw-top a, .bw-top span, .bw-top button { pointer-events: auto; padding: 12px 14px; border-radius: 12px; background: var(--panel); backdrop-filter: blur(14px); text-decoration: none; }
 .bw-top a:focus-visible, .inc__skip:focus-visible, .bw-btn:focus-visible { outline: 2px solid var(--doom); outline-offset: 2px; }
 
 /* a rolagem controla tudo: 1400vh de altura, palco preso na tela */
@@ -58,7 +58,7 @@ main:has(.inc--static) #incCanvas, .inc--static .inc__hud, .inc--static .inc__ba
 
 @media (max-width: 640px) {
   .bw-top { padding: 8px; font-size: 10px; letter-spacing: 0; }
-  .bw-top a, .bw-top span { padding: 12px 10px; white-space: nowrap; }
+  .bw-top a, .bw-top span, .bw-top button { padding: 12px 10px; white-space: nowrap; }
   .inc__caps { bottom: 72px; }
   .inc__caps li { left: 16px; max-width: calc(100% - 32px); }
   .inc__hud { top: 64px; right: 12px; }
@@ -176,3 +176,9 @@ main:has(.inc--static) #incCanvas, .inc--static .inc__hud, .inc--static .inc__ba
 .ficha__acoes a { min-height: 44px; display: inline-flex; align-items: center; }
 /* sem 3D: só a lista */
 .sem-3d #incCanvas, .sem-3d .inc, .sem-3d .mon, .sem-3d .mapa { display: none; }
+#somBtn { margin-left: auto; margin-right: 8px; border: 0; color: var(--ink); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; min-height: 44px; }
+#somBtn[aria-pressed="true"] { color: var(--doom); }
+#somBtn:focus-visible { outline: 2px solid var(--doom); outline-offset: 2px; }
+.sem-3d #somBtn { display: none; }
+.bw-fps { position: fixed; left: 8px; bottom: 8px; z-index: 50; padding: 6px 10px; border-radius: 8px; background: rgba(0,0,0,.8); color: #2dff8a; font: 600 12px var(--ff-mono); pointer-events: none; }
+@media (max-width: 640px) { .bw-top span { display: none; } }

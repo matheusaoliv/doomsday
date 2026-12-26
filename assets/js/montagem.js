@@ -210,12 +210,12 @@ const listar = (nomes) => nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e
 const ESFRIA = .07, SOZINHAS = [[.08, .18], [.19, .29], [.3, .4]], ONDAS = [[.43, .53], [.54, .64], [.65, .75], [.76, .86]], ESCUDO = [.87, .91], MAR = [.9, .95];
 const ONDA_NOME = ['No norte', 'Na faixa de cima do meio', 'Na faixa de baixo do meio', 'No sul'];
 
-export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, reduce }) {
+export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel = low ? 0 : 2, reduce }) {
   const dados = (await (await fetch('data/dominios.json')).json()).dominios.filter((d) => d.numero_no_mapa);
   const seeds = [];
   dados.forEach((d) => { if (d.id !== 'shield') [[d.posicao.lat, d.posicao.lon], ...(d.posicao.extra || [])].forEach(([la, lo]) => seeds.push({ id: d.id, d: dirLL(la, lo) })); });
   MARES.forEach((d) => seeds.push({ id: null, d }));
-  const { tris, viz } = dividir(seeds, low ? 32 : 44);
+  const { tris, viz } = dividir(seeds, [28, 36, 44][nivel]);
   const grupo = new THREE.Group();
   grupo.visible = false;
   space.add(grupo);
@@ -263,11 +263,12 @@ export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, 
   const centroOnda = ondas.map((lista) => lista.reduce((s, d) => s.add(porId.get(d.id)?.centro || new THREE.Vector3()), new THREE.Vector3()).normalize());
 
   const camDir = new THREE.Vector3(0, 0, 1), alvoDir = new THREE.Vector3(), q0 = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
-  let camDist = 0, tAntes = 0;
+  let camDist = 0, tAntes = 0, novos = 0;
   return {
     legendas,
     pecas: pecas.map((p) => ({ id: p.id, dado: p.dado, centro: p.centro, viz: p.viz })),
     esconder() { grupo.visible = false; },
+    novos() { const n = novos; novos = 0; return n; },   // peças que acabaram de assentar (para o som)
     // modo mapa: o planeta pronto, girado por q (quaternion), câmera a dist do centro
     mapa(t, q, dist) {
       grupo.visible = true; grupo.quaternion.copy(q);
@@ -296,9 +297,10 @@ export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, 
           p.g.quaternion.slerpQuaternions(p.giro, q0, ease(janela(f, .2, .9)));
           p.g.scale.setScalar(1);
         }
-        const pouso = janela(m, b - .005, b + .025);
+        const pouso = janela(m, b - .005, b + .025), antes = p.pulso;
         p.pulso = pouso > 0 && pouso < 1 ? Math.sin(pouso * Math.PI) : 0;
         pulsoMax = Math.max(pulsoMax, p.pulso);
+        if (!antes && p.pulso) novos++;
         if (p.g.visible) p.g.children[1].userData.tick(t);
       }
       // os vizinhos (quem faz divisa) já encaixados sobem e voltam quando uma peça assenta ao lado
