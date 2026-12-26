@@ -137,7 +137,7 @@ Commits na branch local: `a5f5e18`, `96c56ac`, `a3400c9` e `c41c6f4`.
 ---
 
 ## Prints (pasta `revisao/`)
-- `1-incursao-computador-*.png` e `1-incursao-celular-*.png`: capturas reais da página. Cenas 2 (portal), 3 (chão, lago), 12 (contato) e 15 (magma).
+- `1-incursao-computador-*.jpg` e `1-incursao-celular-*.jpg`: capturas reais da página. Cenas 2 (portal), 3 (chão, lago), 12 (contato) e 15 (magma).
 - `1-incursao-computador-todas-as-15-cenas.jpg`: as 15 cenas numa imagem só.
-- `2-montagem-RASCUNHO-*.png`: só rascunhos do Blender. A montagem ainda não existe no site, por isso não há print de celular.
-- `3-mapa-RASCUNHO-textura-propria.png`: só a textura do mapa. O mapa interativo ainda não existe no site, por isso não há print de celular.
+- `2-montagem-RASCUNHO-*.jpg`: só rascunhos do Blender. A montagem ainda não existe no site, por isso não há print de celular.
+- `3-mapa-RASCUNHO-textura-propria.jpg`: só a textura do mapa. O mapa interativo ainda não existe no site, por isso não há print de celular.
