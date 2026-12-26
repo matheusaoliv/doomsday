@@ -43,6 +43,7 @@
       <span class="nav__name">Vingadores<b>Doutor Destino</b></span>
     </a>
     <nav class="nav__links" aria-label="Seções">
+      <a href="#filme">O filme</a>
       <a href="#destino">Quem é</a>
       <a href="#aliados">Lado de Destino</a>
       <a href="#herois">Heróis</a>
@@ -51,6 +52,7 @@
       <a href="#referencias">Referências</a>
       <a href="#videos">Vídeos</a>
       <a href="#maratona">O que assistir</a>
+      <a href="#guerras" class="nav__sw">Guerras Secretas</a>
     </nav>
     <a class="nav__date" href="#contagem"><span id="navDays">--</span> dias</a>
     <button class="nav__burger" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span></span><span></span></button>
@@ -60,6 +62,7 @@
     <nav aria-label="Menu">
       <a href="#contagem"><i>01</i>Contagem</a>
       <a href="#essencial"><i>02</i>O essencial</a>
+      <a href="#filme"><i>★</i>O filme decifrado</a>
       <a href="#destino"><i>03</i>Quem é Destino</a>
       <a href="#aliados"><i>04</i>O lado de Destino</a>
       <a href="#herois"><i>05</i>Contra Destino</a>
@@ -68,6 +71,7 @@
       <a href="#referencias"><i>08</i>Referências</a>
       <a href="#videos"><i>09</i>Vídeos</a>
       <a href="#maratona"><i>10</i>O que assistir</a>
+      <a href="#guerras"><i>12</i>Guerras Secretas</a>
     </nav>
   </div>
 
@@ -82,7 +86,7 @@
         <div class="intro__pre" id="introPre">
           <p class="eyebrow">Um guia de fã para</p>
           <p class="intro__pre-title">Vingadores: Doutor Destino</p>
-          <p class="intro__pre-date">17 · 12 · 2026</p>
+          <p class="intro__pre-date">Em cartaz · Guerras Secretas em 17 · 12 · 2027</p>
         </div>
         <div class="intro__cue" id="introCue"><span>Role para entrar no multiverso</span><i></i></div>
 
@@ -94,12 +98,12 @@
           </h1>
           <p class="hero__tag">Três universos. Uma decisão impensável.</p>
           <div class="hero__meta">
-            <span class="chip chip--doom">17 de dezembro · só nos cinemas</span>
+            <span class="chip chip--doom">Em cartaz nos cinemas</span>
             <span class="chip">Robert Downey Jr. é Victor Von Doom</span>
           </div>
           <div class="hero__cta">
             <button class="btn btn--doom" data-play="TcBtFtkQFiU" data-title="Vingadores: Doutor Destino — Trailer oficial (dublado)" data-channel="Marvel Brasil"><span class="btn__icon">▶</span> Ver o trailer</button>
-            <a class="btn btn--ghost" href="#essencial">Entender tudo</a>
+            <a class="btn btn--ghost" href="#filme">Final explicado</a>
           </div>
         </div>
 
@@ -115,8 +119,8 @@
     <section class="countdown" id="contagem" aria-labelledby="cdTitle">
       <div class="countdown__clock" aria-hidden="true"><svg viewBox="-300 -300 600 600" id="clockFace"></svg></div>
       <div class="wrap">
-        <p class="eyebrow">O relógio do juízo final</p>
-        <h2 class="countdown__title" id="cdTitle" data-split>Destino chega em</h2>
+        <p class="eyebrow">Doomsday já estreou · o relógio agora conta até o fim da saga</p>
+        <h2 class="countdown__title" id="cdTitle" data-split>Guerras Secretas chega em</h2>
         <div class="countdown__digits" id="digits" role="timer" aria-live="off" aria-label="Tempo até a estreia">
           <div class="unit"><div class="unit__num" data-unit="d"></div><span>dias</span></div>
           <i class="sep">:</i>
@@ -143,7 +147,7 @@
         </div>
         <div class="countdown__bar" aria-hidden="true">
           <div class="countdown__bar-track"><i id="sinceBar"></i></div>
-          <p><span>jul/2024 · Downey é revelado como Destino</span><span id="sincePct"></span><span>dez/2026 · estreia</span></p>
+          <p><span>dez/2026 · Doomsday estreia</span><span id="sincePct"></span><span>dez/2027 · Guerras Secretas</span></p>
         </div>
       </div>
     </section>
@@ -196,6 +200,39 @@
         <div class="timeline" data-reveal>
           <h3 class="panel__title">Como chegamos até aqui</h3>
           <ol class="timeline__list" id="timeline"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== SLATE: O FILME -->
+    <div class="slate" aria-hidden="true"><div class="slate__bars"><i></i><i></i></div><p class="slate__k">Capítulo I</p><p class="slate__t" data-slate>O filme estreou</p><p class="slate__s">16 · 12 · 2026 · Brasil</p></div>
+
+    <!-- ===================================================== O FILME (PÓS-ESTREIA) -->
+    <section class="filme" id="filme" aria-labelledby="filmeTitle">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><i>03</i> Já nos cinemas</p>
+          <h2 id="filmeTitle" data-split>Doomsday, decifrado</h2>
+          <p class="lead" data-reveal id="filmeLead"></p>
+        </header>
+        <dl class="filme__stats" id="filmeStats"></dl>
+        <h3 class="sub-h" data-reveal>Antes da sessão: o que ninguém te explica</h3>
+        <ol class="primer" id="primer"></ol>
+
+        <div class="spoil" id="spoil">
+          <div class="spoil__gate" id="spoilGate">
+            <p class="spoil__warn"><span>⚠</span> Zona de spoilers</p>
+            <h3>O final explicado, cena por cena</h3>
+            <p>Daqui pra baixo tem o desfecho do filme e as cenas pós-créditos. Só abra se já assistiu.</p>
+            <button class="btn btn--red" id="spoilBtn" aria-expanded="false" aria-controls="spoilBody"><span class="btn__icon">⏻</span> Já vi o filme. Mostrar spoilers</button>
+          </div>
+          <div class="spoil__body" id="spoilBody" hidden>
+            <h3 class="sub-h">O final, passo a passo</h3>
+            <ol class="beats" id="beats"></ol>
+            <h3 class="sub-h">As cenas pós-créditos</h3>
+            <div class="credits-grid" id="postCredits"></div>
+            <button class="btn btn--ghost" id="spoilHide">Esconder spoilers</button>
+          </div>
         </div>
       </div>
     </section>
@@ -453,6 +490,48 @@
       </div>
     </section>
 
+    <!-- ===================================================== GUERRAS SECRETAS -->
+    <section class="sw" id="guerras" aria-labelledby="swTitle">
+      <div class="sw__pin" id="swPin">
+        <svg class="sw__world" id="swWorld" viewBox="-300 -300 600 600" aria-hidden="true"></svg>
+        <div class="sw__title">
+          <p class="eyebrow">Capítulo final da Saga do Multiverso</p>
+          <h2 id="swTitle"><span>Vingadores</span><b id="swWord">Guerras Secretas</b></h2>
+          <p class="sw__date" id="swDate"></p>
+        </div>
+        <div class="sw__scroll" aria-hidden="true"><span>Role para montar o Mundo Bélico</span><i></i></div>
+      </div>
+
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><i>12</i> O próximo filme</p>
+          <h3 class="sw__h" data-split>Tudo para entender Guerras Secretas</h3>
+          <p class="lead" data-reveal id="swLead"></p>
+        </header>
+        <dl class="filme__stats" id="swFacts"></dl>
+
+        <h3 class="sub-h" data-reveal>O que é Guerras Secretas, em 6 passos</h3>
+        <ol class="primer primer--sw" id="swPrimer"></ol>
+
+        <h3 class="sub-h" data-reveal>De Doomsday para Guerras Secretas <span class="tag tag--rumor">contém spoilers</span></h3>
+        <div class="spoil spoil--mini" data-spoil-mini>
+          <button class="btn btn--ghost spoil__mini-btn" aria-expanded="false">Mostrar a ponte entre os filmes</button>
+          <ol class="beats" id="swBridge" hidden></ol>
+        </div>
+
+        <h3 class="sub-h" data-reveal>Os quadrinhos, na ordem</h3>
+        <p class="sub-p" data-reveal>Só caminhos legais: Panini, bibliotecas, Marvel Unlimited e as amostras oficiais. Sem link pirata, nunca.</p>
+        <div class="swc" id="swComics"></div>
+
+        <h3 class="sub-h" data-reveal>Desenhos com episódios de Guerras Secretas</h3>
+        <div class="toons" id="swToons"></div>
+
+        <h3 class="sub-h" data-reveal>Vídeos para chegar sabendo tudo</h3>
+        <div class="vgrid" id="swVideos"></div>
+        <p class="fine" id="swUpdated"></p>
+      </div>
+    </section>
+
     <!-- ===================================================== FAQ -->
     <section class="faq" id="faq" aria-labelledby="faqTitle">
       <div class="wrap faq__grid">
@@ -558,6 +637,7 @@
   <script src="assets/vendor/DrawSVGPlugin.min.js"></script>
   <script src="assets/vendor/lenis.min.js"></script>
   <script src="assets/js/data.js"></script>
+  <script src="assets/js/data-sw.js"></script>
   <script src="assets/js/comic.js"></script>
   <script src="assets/js/hero-gl.js"></script>
   <script src="assets/js/hq.js"></script>

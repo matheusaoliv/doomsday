@@ -185,7 +185,7 @@
     setDigits($('[data-unit="s"]'), pad(secs));
     $("#navDays").textContent = days; $("#footDays").textContent = days;
     $("#contagem").classList.toggle("is-over", diff === 0);
-    if (diff === 0) $("#cdTitle").textContent = "Destino chegou. Já nos cinemas.";
+    if (diff === 0) $("#cdTitle").textContent = D.movie + ": já nos cinemas.";
     var start = new Date(D.announced).getTime(), pct = Math.min(1, Math.max(0, (now - start) / (target - start)));
     $("#sinceBar").style.transform = "scaleX(" + pct + ")";
     $("#sincePct").textContent = (pct * 100).toFixed(1) + "% do caminho";
@@ -198,7 +198,7 @@
   }
   function buildCountdown() {
     $("#zones").innerHTML = D.releases.map(function (r) {
-      return '<button role="tab" data-zone="' + r.id + '" aria-selected="' + (r.id === zone) + '">' + esc(r.label) + " · " + r.human.replace(" de 2026", "").replace(" de ", "/").replace("dezembro", "12") + "</button>";
+      return '<button role="tab" data-zone="' + r.id + '" aria-selected="' + (r.id === zone) + '">' + esc(r.label) + " · " + (r.short || r.human).replace(" de 2026", "").replace(" de ", "/").replace("dezembro", "12") + "</button>";
     }).join("");
     $("#zones").addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
@@ -231,11 +231,11 @@
     var ua = navigator.userAgent, isApple = /iPhone|iPad|iPod|Macintosh/.test(ua) && "ontouchend" in document || /iPhone|iPad|iPod/.test(ua), isAndroid = /Android/.test(ua);
     function calLinks() {
       var r = release(), d = r.date.slice(0, 10), d1 = d.replace(/-/g, ""), next = new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + 1));
-      var d2 = next.toISOString().slice(0, 10), title = "Estreia de Vingadores: Doutor Destino";
-      var details = "Vingadores: Doutor Destino estreia hoje nos cinemas (" + r.label + "). Guia do fã: " + location.href.split("#")[0];
+      var d2 = next.toISOString().slice(0, 10), title = D.calTitle;
+      var details = D.movie + " estreia hoje nos cinemas (" + r.label + "). Guia do fã: " + location.href.split("#")[0];
       $("#calGoogle").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) + "&dates=" + d1 + "/" + d2.replace(/-/g, "") + "&details=" + encodeURIComponent(details) + "&location=" + encodeURIComponent("Cinemas");
       $("#calOutlook").href = "https://outlook.live.com/calendar/0/action/compose?rru=addevent&allday=true&subject=" + encodeURIComponent(title) + "&startdt=" + d + "&enddt=" + d2 + "&body=" + encodeURIComponent(details) + "&location=" + encodeURIComponent("Cinemas");
-      var ics = "assets/cal/vingadores-doutor-destino-" + r.id + ".ics";
+      var ics = "assets/cal/" + D.calFile + "-" + r.id + ".ics";
       $("#calApple").href = ics; $("#calIcs").href = ics;
     }
     window.__calLinks = calLinks;
@@ -256,7 +256,7 @@
     if (isAndroid) calMenu.insertBefore($("#calGoogle"), calMenu.firstChild);
     calLinks();
     $("#shareBtn").addEventListener("click", function () {
-      var days = tick(), data = { title: "Vingadores: Doutor Destino", text: "Faltam " + days + " dias para Vingadores: Doutor Destino. O guia completo do fã:", url: location.href.split("#")[0] };
+      var days = tick(), data = { title: D.movie, text: "Faltam " + days + " dias para " + D.movie + ". O guia completo do fã:", url: location.href.split("#")[0] };
       var btn = this;
       if (navigator.share) navigator.share(data).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(data.text + " " + data.url).then(function () { btn.textContent = "Link copiado!"; setTimeout(function () { btn.textContent = "Compartilhar contagem"; }, 2200); });
@@ -674,6 +674,7 @@
     road();
     marquee();
     extras();
+    cineMotion();
     ScrollTrigger.sort();
   }
 
@@ -1036,9 +1037,117 @@
       .from("#introCue", { autoAlpha: 0, y: 20, duration: 0.8 }, "-=1.4");
   }
 
+
+  /* ===================================================================
+     O FILME (pós-estreia) + GUERRAS SECRETAS
+     =================================================================== */
+  function stats(list) { return list.map(function (f) { return "<div data-reveal><dt>" + esc(f.k) + "</dt><dd>" + esc(f.v) + "</dd>" + (f.s ? "<small>" + esc(f.s) + "</small>" : "") + "</div>"; }).join(""); }
+  function steps(list) { return list.map(function (b, i) { return '<li data-reveal><span class="n">' + pad(i + 1) + "</span><div><h4>" + esc(b.t) + "</h4><p>" + esc(b.x) + "</p></div></li>"; }).join(""); }
+  function links(list) { return (list || []).map(function (l) { return '<a href="' + l[1] + '" target="_blank" rel="noopener">' + esc(l[0]) + " ↗</a>"; }).join(""); }
+  function buildCine() {
+    var F = D.film, S = D.sw;
+    $("#filmeLead").textContent = F.lead;
+    $("#filmeStats").innerHTML = stats(F.stats);
+    $("#primer").innerHTML = steps(F.know);
+    $("#beats").innerHTML = steps(F.ending);
+    $("#postCredits").innerHTML = F.credits.map(function (c) { return '<article class="pc"><p class="pc__k">' + esc(c.k) + "</p><h4>" + esc(c.t) + "</h4><p>" + esc(c.x) + "</p></article>"; }).join("");
+    $("#swDate").textContent = S.dateHuman;
+    $("#swLead").textContent = S.lead;
+    $("#swFacts").innerHTML = stats(S.facts);
+    $("#swPrimer").innerHTML = steps(S.primer);
+    $("#swBridge").innerHTML = steps(S.bridge);
+    $("#swComics").innerHTML = '<div class="swc__track">' + S.comics.map(function (c, i) {
+      return '<article class="swc__card swc__card--' + c.tier + '"><p class="swc__n">' + pad(i + 1) + " · " + esc(c.year) + "</p><h4>" + esc(c.t) + '</h4><p class="swc__orig">' + esc(c.orig) + '</p><p class="swc__by">' + esc(c.by) + "</p><p>" + esc(c.why) + '</p><p class="swc__br"><b>No Brasil</b>' + esc(c.br) + '</p><div class="swc__links">' + links(c.read) + "</div></article>";
+    }).join("") + "</div>";
+    $("#swToons").innerHTML = S.toons.map(function (t) {
+      return '<article class="toon" data-reveal><header><p class="toon__y">' + esc(t.year) + "</p><h4>" + esc(t.show) + "</h4></header><p>" + esc(t.note) + '</p><ol class="toon__eps">' + t.eps.map(function (e) { return "<li><span>" + esc(e[0]) + "</span>" + esc(e[1]) + "</li>"; }).join("") + '</ol><p class="toon__where"><b>Onde ver</b>' + esc(t.whereTxt) + '</p><div class="swc__links">' + links(t.where) + "</div></article>";
+    }).join("");
+    $("#swVideos").innerHTML = S.videos.map(function (v) {
+      return '<button class="vcard" data-play="' + v.id + '" data-title="' + esc(v.t) + '" data-channel="' + esc(v.ch) + '"><span class="vcard__thumb"><img src="' + thumb(v.id, "hqdefault") + '" alt="" loading="lazy" decoding="async" width="480" height="360">' + (v.dur ? '<span class="vcard__dur">' + esc(v.dur) + "</span>" : "") + (v.sp ? '<span class="vcard__cat"><span class="tag tag--rumor">Spoiler</span></span>' : "") + '</span><span class="vcard__meta vcard__meta--noimg"><span><b>' + esc(v.t) + "</b><small>" + esc(v.ch) + "</small></span></span></button>";
+    }).join("");
+    $("#swUpdated").textContent = S.note;
+
+    // trava de spoilers (lembra a escolha neste aparelho)
+    var body = $("#spoilBody"), btn = $("#spoilBtn"), head = body.querySelector("h3");
+    head.setAttribute("tabindex", "-1");
+    function setSpoil(on, focus) {
+      body.hidden = !on; $("#spoilGate").hidden = on; btn.setAttribute("aria-expanded", String(on)); store("doom.spoil", on);
+      if (on) $$("[data-reveal]", body).forEach(function (el) { el.style.opacity = 1; el.style.transform = "none"; });
+      if (on && focus && hasGsap && !reduce) gsap.from("#spoilBody > *", { y: 30, autoAlpha: 0, stagger: 0.08, duration: 0.9, ease: "expo.out" });
+      if (focus) (on ? head : btn).focus({ preventScroll: true });
+      if (window.ScrollTrigger) ScrollTrigger.refresh();
+    }
+    btn.addEventListener("click", function () { setSpoil(true, true); });
+    $("#spoilHide").addEventListener("click", function () { setSpoil(false, true); });
+    if (store("doom.spoil")) setSpoil(true, false);
+    $$("[data-spoil-mini]").forEach(function (w) {
+      var b = w.querySelector("button"), ol = w.querySelector("ol");
+      b.addEventListener("click", function () {
+        var on = ol.hidden; ol.hidden = !on; b.setAttribute("aria-expanded", String(on)); b.textContent = on ? "Esconder a ponte" : "Mostrar a ponte entre os filmes";
+        if (on) $$("li", ol).forEach(function (li) { li.style.opacity = 1; li.style.transform = "none"; });
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+      });
+    });
+
+    // Mundo Bélico: um disco feito de domínios (anéis × setores), como o mapa de Guerras Secretas (2015)
+    var o = "", rings = [[0, 70, 3], [70, 140, 7], [140, 205, 11], [205, 262, 15]], hue = ["#2dff8a", "#d4ae5b", "#ff4433", "#4fc3ff", "#b28cff", "#14c96c"], k = 0;
+    function pt(rr, a) { return (Math.cos(a) * rr).toFixed(1) + " " + (Math.sin(a) * rr).toFixed(1); }
+    o += '<defs><radialGradient id="swGlow"><stop offset="0" stop-color="#2dff8a" stop-opacity=".35"/><stop offset="1" stop-color="#2dff8a" stop-opacity="0"/></radialGradient></defs><circle r="300" fill="url(#swGlow)"/>';
+    rings.forEach(function (r) {
+      var n = r[2], off = Math.random();
+      for (var i = 0; i < n; i++) {
+        var a0 = (i + off) / n * Math.PI * 2, a1 = (i + 1 + off) / n * Math.PI * 2, r0 = r[0] + 2, r1 = r[1] - 2;
+        var d = r[0] === 0 ? "M0 0 L" + pt(r1, a0) + " A" + r1 + " " + r1 + " 0 0 1 " + pt(r1, a1) + "Z"
+          : "M" + pt(r0, a0) + " L" + pt(r1, a0) + " A" + r1 + " " + r1 + " 0 0 1 " + pt(r1, a1) + " L" + pt(r0, a1) + " A" + r0 + " " + r0 + " 0 0 0 " + pt(r0, a0) + "Z";
+        var c = hue[(k++ * 7) % hue.length];
+        o += '<path class="sw__shard" d="' + d + '" fill="' + c + '" fill-opacity="' + (0.08 + Math.random() * 0.16).toFixed(2) + '" stroke="' + c + '" data-a="' + ((a0 + a1) / 2).toFixed(3) + '"/>';
+      }
+    });
+    o += '<circle r="264" fill="none" stroke="rgba(233,241,236,.25)" stroke-dasharray="2 6" class="sw__ring"/>';
+    $("#swWorld").innerHTML = o;
+  }
+
+  function cineMotion() {
+    // cartões de capítulo: as tarjas de cinema fecham e o título entra em foco
+    $$(".slate").forEach(function (sl) {
+      gsap.timeline({ scrollTrigger: { trigger: sl, start: "top top", end: "+=120%", pin: true, scrub: 0.6 } })
+        .fromTo(sl.querySelectorAll(".slate__bars i"), { scaleY: 0 }, { scaleY: 1, ease: "none", duration: 1 }, 0)
+        .fromTo(sl.querySelector(".slate__t"), { scale: 1.6, filter: "blur(18px)", autoAlpha: 0, letterSpacing: ".4em" }, { scale: 1, filter: "blur(0px)", autoAlpha: 1, letterSpacing: ".04em", ease: "power3.out", duration: 1 }, 0)
+        .fromTo(sl.querySelectorAll(".slate__k, .slate__s"), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, stagger: 0.2, duration: 0.6 }, 0.3)
+        .to(sl.querySelector(".slate__t"), { scale: 0.92, autoAlpha: 0, filter: "blur(10px)", duration: 0.6, ease: "power2.in" }, 1.4);
+    });
+    // o Mundo Bélico se monta a partir dos estilhaços do multiverso
+    var shards = $$(".sw__shard");
+    shards.forEach(function (p) {
+      var a = +p.dataset.a, dist = 380 + Math.random() * 420;
+      gsap.set(p, { x: Math.cos(a) * dist, y: Math.sin(a) * dist, rotation: (Math.random() - 0.5) * 140, scale: 0.4 + Math.random() * 0.8, opacity: 0, transformOrigin: "50% 50%" });
+    });
+    var split = window.SplitText ? new SplitText("#swWord", { type: "words,chars", wordsClass: "w" }) : null;
+    gsap.timeline({ scrollTrigger: { trigger: "#swPin", start: "top top", end: "+=220%", pin: true, scrub: 0.8, anticipatePin: 1 } })
+      .to(shards, { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, ease: "power3.inOut", duration: 2, stagger: { each: 0.012, from: "random" } }, 0)
+      .fromTo(".sw__ring", { rotation: -90, autoAlpha: 0, transformOrigin: "50% 50%" }, { rotation: 0, autoAlpha: 1, duration: 1.4 }, 1)
+      .fromTo("#swWorld", { scale: 1.25 }, { scale: 0.86, ease: "none", duration: 3 }, 0)
+      .fromTo(".sw__title .eyebrow, .sw__title h2 > span", { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, stagger: 0.15, duration: 0.6 }, 1.5)
+      .fromTo(split ? split.chars : "#swWord", { autoAlpha: 0, yPercent: 60, rotateX: -80 }, { autoAlpha: 1, yPercent: 0, rotateX: 0, stagger: 0.03, duration: 0.7, ease: "back.out(2)" }, 1.8)
+      .fromTo("#swDate", { autoAlpha: 0, letterSpacing: ".8em" }, { autoAlpha: 1, letterSpacing: ".3em", duration: 0.8 }, 2.4)
+      .to(".sw__scroll", { autoAlpha: 0, duration: 0.3 }, 0.2)
+      .to({}, { duration: 0.6 });
+    // HQs de Guerras Secretas: trilho horizontal no desktop
+    gsap.matchMedia().add("(min-width: 900px)", function () {
+      var track = $(".swc__track"), box = $("#swComics");
+      function dist() { return Math.max(0, track.scrollWidth - box.clientWidth); }
+      gsap.to(track, { x: function () { return -dist(); }, ease: "none",
+        scrollTrigger: { trigger: box, start: "center center", end: function () { return "+=" + dist(); }, pin: true, scrub: 0.6, invalidateOnRefresh: true } });
+    });
+    gsap.utils.toArray(".swc__card, .pc").forEach(function (c) {
+      gsap.from(c, { autoAlpha: 0, y: 40, duration: 1, scrollTrigger: { trigger: c, start: "top 95%", once: true } });
+    });
+  }
+
   /* ============================================================= INÍCIO */
   function start() {
     build();
+    buildCine();
     buildCountdown();
     interactions();
     var fontsReady = document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 2500); })]) : Promise.resolve();
