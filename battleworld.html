@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>A Incursão — Battleworld em 3D · Guerras Secretas (projeto de fã)</title>
+  <meta name="description" content="Experiência 3D de fã: a Incursão de Guerras Secretas (2015), quadro a quadro, controlada pela rolagem.">
+  <meta name="theme-color" content="#040605">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/battleworld.css">
+  <link rel="modulepreload" href="assets/vendor/three/three.core.js">
+  <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
+</head>
+<body>
+  <header class="bw-top">
+    <a href="index.html#guerras">← Voltar ao guia</a>
+    <button type="button" id="somBtn" aria-pressed="false">Som: desligado</button>
+    <span>Projeto de fã · não oficial</span>
+  </header>
+
+  <main>
+    <!-- um canvas só, fixo na tela, para a incursão e a montagem: o último quadro de uma é o primeiro da outra -->
+    <canvas id="incCanvas" aria-hidden="true"></canvas>
+    <section class="inc" id="incursao" aria-labelledby="incTitle">
+      <div class="inc__stage">
+        <div class="inc__count" id="incCount" aria-live="assertive"></div>
+        <div class="inc__intro" id="incIntro">
+          <p class="inc__kicker">Guerras Secretas · 2015</p>
+          <h1 id="incTitle">A Incursão</h1>
+          <p>Role para baixo para avançar. Role para cima para voltar no tempo.</p>
+          <p class="inc__load" id="incLoad">Carregando a Terra…</p>
+        </div>
+        <ol class="inc__caps" id="incCaps">
+          <li data-b="0">Terra-616. Um dia comum.</li>
+          <li data-b="1"><b>Objeto detectado.</b> Um anel de fogo se abre no espaço, e outra Terra atravessa.</li>
+          <li data-b="2">Do chão, ela aparece no céu. Grande demais para ser a Lua.</li>
+          <li data-b="3">As cidades param. Ninguém sabe o que fazer.</li>
+          <li data-b="4">Os governos respondem com o que têm.</li>
+          <li data-b="5">Os mísseis chegam. Não fazem diferença.</li>
+          <li data-b="6">No gelo do norte, a última tentativa.</li>
+          <li data-b="7">A gravidade das duas Terras começa a se puxar.</li>
+          <li data-b="8">Pedaços da cidade sobem em direção ao céu.</li>
+          <li data-b="9">Isso é uma <b>Incursão</b>: duas Terras de universos diferentes no mesmo ponto.</li>
+          <li data-b="10">O céu fica vermelho.</li>
+          <li data-b="11"><b>Contato.</b> As crostas racham.</li>
+          <li data-b="14">Se nenhuma for destruída, os dois universos morrem. Foi assim que o multiverso acabou em <i>Guerras Secretas</i> (2015).</li>
+        </ol>
+        <p class="inc__hud" id="incHud" aria-hidden="true"><span>Distância entre as Terras</span><b id="incKm">384.400 km</b></p>
+        <div class="inc__bar" aria-hidden="true"><i id="incBar"></i></div>
+        <a class="inc__skip" href="#montagem">Pular a incursão</a>
+      </div>
+    </section>
+
+    <section class="mon" id="montagem" aria-labelledby="monTitle">
+      <div class="mon__stage">
+        <h2 class="sr-only" id="monTitle">A montagem do Battleworld</h2>
+        <ol class="inc__caps mon__caps" id="monCaps">
+          <li data-s="0">O magma esfria e vira o núcleo. Em volta dele, pedaços de cada universo vão se encaixar.</li>
+        </ol>
+        <div class="mon__ctl" role="group" aria-label="Linha do tempo da montagem">
+          <button type="button" id="monVoltar">Voltar</button>
+          <button type="button" id="monTocar" aria-pressed="false">Tocar</button>
+          <button type="button" id="monPular">Pular</button>
+          <input type="range" id="monTempo" min="0" max="1000" value="0" aria-label="Posição na montagem">
+        </div>
+      </div>
+    </section>
+
+    <section class="mapa" id="mapa" aria-labelledby="mapaTitle">
+      <div class="mapa__palco" id="mapaPalco" tabindex="0" aria-describedby="mapaAjuda">
+        <header class="mapa__topo">
+          <h2 id="mapaTitle">Mapa do Battleworld</h2>
+          <p id="mapaAjuda">Geografia da HQ <i>Guerras Secretas</i> (2015), com posições aproximadas. Não é o mapa do filme. No planeta 3D, arraste ou use as setas para girar. Toque num número para ver o domínio.</p>
+          <fieldset class="mapa__camadas">
+            <legend>Vista</legend>
+            <label><input type="radio" name="mapaVista" value="3d" checked> Planeta 3D do site</label>
+            <label><input type="radio" name="mapaVista" value="hq"> Mapa oficial da HQ</label>
+          </fieldset>
+          <fieldset class="mapa__camadas">
+            <legend>Camada</legend>
+            <label><input type="radio" name="mapaCamada" value="hq" checked> HQ de 2015</label>
+            <label><input type="radio" name="mapaCamada" value="filme"> Confirmado no filme</label>
+          </fieldset>
+          <label class="mapa__ir">Ir para <select id="mapaIr"><option value="">escolha um domínio</option></select></label>
+        </header>
+        <div class="mapa__marcas" id="mapaMarcas"></div>
+        <figure class="mapa__oficial" id="mapaOficial" hidden>
+          <div class="mapa__img">
+            <div class="mapa__zoom" id="mapaZoom">
+              <img src="assets/img/battleworld-mapa-hq-2014.webp" width="1600" height="882" loading="lazy" decoding="async"
+                alt="Mapa oficial do Battleworld de Guerras Secretas, com os 41 domínios numerados. Os números são botões que abrem a ficha de cada domínio.">
+              <canvas id="mapaLuz" width="1600" height="882" aria-hidden="true"></canvas>
+              <div id="mapaPontos"></div>
+            </div>
+            <button type="button" class="mapa__inteiro" id="mapaInteiro" hidden>Ver mapa inteiro</button>
+          </div>
+          <ol class="mapa__legenda" id="mapaLegenda" aria-label="Legenda: os 41 domínios"></ol>
+          <figcaption>Mapa: Marvel (2014), mostrado em projeto de fã, não oficial e sem venda. Recorte sem os logos; os botões e as fichas são do site.</figcaption>
+        </figure>
+        <div class="mapa__spoiler" id="mapaSpoiler" role="alertdialog" aria-labelledby="mapaSpoilerT" hidden>
+          <p id="mapaSpoilerT"><b>Aviso de spoiler.</b> Esta camada conta o final do filme <i>Vingadores: Doutor Destino</i> (2026) e o que ele mostra do Battleworld.</p>
+          <button type="button" id="mapaSpoilerSim">Mostrar mesmo assim</button>
+        </div>
+        <aside class="mapa__ficha" id="mapaFicha" aria-live="polite">
+          <p>Escolha um número no planeta ou na lista acima.</p>
+          <p class="mapa__ref">O planeta 3D segue as posições do mapa oficial de 2014; o desenho dele é do site. Leia também <a href="https://www.marvel.com/articles/movies/avengers-doomsday-battleworld-comic-book-history-explained" rel="noopener" target="_blank">a história do Battleworld no site da Marvel</a> (em inglês).</p>
+        </aside>
+        <div class="mapa__ctl" role="group" aria-label="Zoom do mapa">
+          <button type="button" id="mapaMais" aria-label="Aproximar">+</button>
+          <button type="button" id="mapaMenos" aria-label="Afastar">−</button>
+          <button type="button" id="mapaInicio">Ver tudo</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="fichas" id="fichas" aria-labelledby="fichasTitle">
+      <h2 id="fichasTitle">Os domínios, um por um</h2>
+      <p class="fichas__intro">Todos os domínios do Battleworld de <i>Guerras Secretas</i> (2015) que estão no arquivo do site: os 41 do mapa e os de fora dele. Os resumos são do site; nomes, governantes e origens vêm das fontes citadas em cada ficha.</p>
+      <form class="fichas__filtros" id="fichasForm" role="search" aria-label="Buscar domínios">
+        <label>Buscar <input type="search" id="fichasBusca" placeholder="nome, governante, série…" autocomplete="off"></label>
+        <label>Terreno <select id="fichasTipo"><option value="">todos</option></select></label>
+        <label>Confiança <select id="fichasConf"><option value="">todas</option><option value="alta">alta</option><option value="media">média</option><option value="baixa">baixa</option></select></label>
+        <label>No mapa <select id="fichasMapa"><option value="">todos</option><option value="sim">no mapa da HQ</option><option value="nao">fora do mapa</option></select></label>
+        <button type="button" id="fichasLimpar">Limpar</button>
+      </form>
+      <p class="fichas__total" id="fichasTotal" role="status" aria-live="polite"></p>
+      <ul class="fichas__lista" id="fichasLista"></ul>
+      <p><a class="bw-btn" href="index.html#guerras">Voltar ao guia de Guerras Secretas</a></p>
+    </section>
+  </main>
+
+  <footer class="bw-foot">
+    <p>Projeto de fã, não oficial e sem venda. Marvel, Vingadores e Guerras Secretas pertencem aos seus donos. Cenas 3D, textos e efeitos feitos por este site.</p>
+    <p>Modelo 3D e texturas da Terra: NASA (solarsystem.nasa.gov), usados sem qualquer endosso da NASA. A ordem das cenas foi inspirada em um vídeo de @clarkkalelstudios (TikTok).</p>
+  </footer>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script type="module" src="assets/js/fichas.js"></script>
+</body>
+</html>

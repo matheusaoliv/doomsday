@@ -1,0 +1,344 @@
+// Montagem do Battleworld: o magma vira o núcleo e cada domínio é uma peça que voa, gira e encaixa.
+// As peças saem de uma divisão da esfera em células (uma por domínio, pela posição em data/dominios.json),
+// então vizinhos encaixam sem buraco e trocar as posições depois só muda o JSON.
+// Mesma regra de tools/textura_mundo.py: mar longe dos centros e o Escudo (nº 41) como muralha no sul.
+import * as THREE from 'three';
+
+const R = 1;                          // raio do planeta montado (o núcleo fica um pouco abaixo)
+const PRIMEIROS = ['doomstadt', 'isle-of-agamotto', 'doomgard'];   // chegam um de cada vez, com ficha
+
+// ruído de valor 3D, só para relevo e manchas (determinístico)
+const hash = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
+function noise(x, y, z) {
+  const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), f = x - i, g = y - j, h = z - k;
+  const u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), w = h * h * (3 - 2 * h), L = THREE.MathUtils.lerp;
+  return L(L(L(hash(i, j, k), hash(i + 1, j, k), u), L(hash(i, j + 1, k), hash(i + 1, j + 1, k), u), v),
+    L(L(hash(i, j, k + 1), hash(i + 1, j, k + 1), u), L(hash(i, j + 1, k + 1), hash(i + 1, j + 1, k + 1), u), v), w);
+}
+const fbm = (p, f, o = 0) => noise(p.x * f + o, p.y * f, p.z * f) * .6 + noise(p.x * f * 2.1, p.y * f * 2.1 + o, p.z * f * 2.1) * .3 + noise(p.x * f * 4.3, p.y * f * 4.3, p.z * f * 4.3 + o) * .1;
+const D2R = Math.PI / 180;
+const dirLL = (lat, lon) => new THREE.Vector3(Math.cos(lat * D2R) * Math.sin(lon * D2R), Math.sin(lat * D2R), Math.cos(lat * D2R) * Math.cos(lon * D2R));
+const latDe = (p) => Math.asin(THREE.MathUtils.clamp(p.y, -1, 1)) / D2R, lonDe = (p) => Math.atan2(p.x, p.z) / D2R;
+// mares do mapa: os mesmos pontos de tools/textura_mundo.py (pixels da imagem de trabalho -> latitude/longitude)
+const pxLL = (px, py) => { const yn = THREE.MathUtils.clamp((348 - py) / 320, -.98, .98); return [Math.asin(yn) / D2R, THREE.MathUtils.clamp((px - 660) / 555 / Math.sqrt(1 - yn * yn) * 180, -179, 179)]; };
+const MARES = [[330, 150], [470, 140], [820, 160], [960, 160], [560, 170], [730, 260], [745, 340], [770, 400], [230, 420],
+  [330, 450], [400, 500], [180, 470], [470, 520], [560, 545], [880, 545], [790, 560], [760, 630], [1100, 180]].map((q) => dirLL(...pxLL(...q)));
+const naMuralha = (p) => Math.abs(latDe(p) - (-47 + 2.5 * (fbm(p, 2, 77) - .5) * 2)) < 1.6 && Math.abs(lonDe(p)) < 160;
+
+// relevo (h) e cor de cada tipo de terreno. Escolhas do site: os quadrinhos não descrevem relevo nem clima da maioria.
+const C = (hex) => new THREE.Color(hex);
+const neve = (p, c) => { const l = Math.abs(latDe(p)); return l > 46 ? c.lerp(C(0xdfe6ea), THREE.MathUtils.smoothstep(l + fbm(p, 9) * 8, 48, 60)) : c; };
+const TERRENO = {
+  // capital: lavouras em retalhos verdes
+  doomstadt: () => (p) => {
+    const cel = hash(Math.floor(p.x * 60), Math.floor(p.y * 60), Math.floor(p.z * 60));
+    return { h: .012 + .006 * fbm(p, 9), c: C(cel < .33 ? 0x3f6a2a : cel < .66 ? 0x6f7a2e : 0x2f5a3a) };
+  },
+  // planalto de pedra com paredões
+  doomgard: () => (p) => {
+    const n = fbm(p, 6), degrau = THREE.MathUtils.smoothstep(n, .42, .5);
+    return { h: .01 + degrau * .035 + fbm(p, 20) * .006, c: C(degrau > .5 ? 0x4e5a55 : 0x2f3a35).lerp(C(0x6b8278), fbm(p, 14) * .35) };
+  },
+  // retalhos: cada domínio ganha sua paleta (pelo número no mapa); neve perto dos polos
+  'planície de retalhos': (d) => {
+    const pal = [[0x4b6b2f, 0x7a7d34, 0x35553a], [0x8a6a32, 0xa58a45, 0x5e5a2c], [0x5a6b3a, 0x7c8a55, 0x44503a], [0x6a4f45, 0x8a7055, 0x4a3c36], [0x3d5f4a, 0x5d7f5a, 0x2c4a3e]][d.numero_no_mapa % 5];
+    const guerra = /guerra/.test(d.clima), aranha = /aranha/.test(d.clima), o = d.numero_no_mapa * 3.7;
+    return (p) => {
+      const cel = hash(Math.floor(p.x * 55 + o), Math.floor(p.y * 55), Math.floor(p.z * 55)), c = C(pal[Math.floor(cel * 3)]);
+      if (guerra && fbm(p, 30, o) > .62) c.lerp(C(0x1c1612), .8);                      // crateras
+      if (aranha && Math.abs(Math.sin((p.x + p.z) * 140) * Math.sin(p.y * 140)) < .06) c.lerp(C(0xd8d8d0), .7);   // fios
+      return { h: .011 + .008 * fbm(p, 8, o), c: neve(p, c) };
+    };
+  },
+  // cidade: quarteirões em degraus escuros, janelas claras
+  'torres de vidro e neon': (d) => (p) => {
+    const q = [Math.floor(p.x * 90), Math.floor(p.y * 90), Math.floor(p.z * 90)], b = hash(q[0] + d.numero_no_mapa, q[1], q[2]);
+    return { h: .01 + (b > .4 ? b * .03 : 0), c: C(b > .4 ? 0x1c2630 : 0x2b2f35).lerp(C(d.cor), b > .85 ? .6 : .08) };
+  },
+  // ilhas num mar raso
+  'ilhas e mar': (d) => (p) => {
+    const n = fbm(p, 7, d.numero_no_mapa), ilha = Math.max(0, n - .56) / .44;
+    return ilha > 0 ? { h: .008 + ilha * .05, c: C(ilha > .35 ? 0x5d6b4a : 0xb59e6a) } : { h: .006, c: C(0x1d6f80).lerp(C(0x0c3a4a), .5 - n * .5) };
+  },
+  // dunas: cristas paralelas tortas pelo ruído
+  'dunas ocre': (d) => (p) => {
+    const s = Math.abs(Math.sin((p.x * .8 + p.z * .6) * 70 + fbm(p, 5, d.numero_no_mapa) * 9));
+    return { h: .01 + s * .012, c: C(0x9c6a2e).lerp(C(0xd9a45c), s) };
+  },
+  // cânions: degraus vermelhos; vale de vegetação onde o clima é selva
+  'cânions vermelhos': (d) => {
+    const selva = /selva/.test(d.clima);
+    return (p) => {
+      const n = fbm(p, 6, d.numero_no_mapa), deg = Math.floor(n * 6) / 6;
+      const c = C(0x6e2a1c).lerp(C(0xc0643a), deg);
+      return { h: .01 + deg * .04, c: selva && deg < .45 ? C(0x2f5a2a).lerp(C(0x4a7a30), n) : c };
+    };
+  },
+  // fendas de lava: basalto escuro, rachaduras acesas
+  'fendas de lava': (d) => (p) => {
+    const n = fbm(p, 9, d.numero_no_mapa), fenda = Math.abs(n - .5) < .03;
+    return { h: fenda ? .006 : .014 + n * .01, c: fenda ? C(0xff5a1e) : C(0x1a1414).lerp(C(0x3a2420), n) };
+  },
+  // terra morta: cinza-esverdeado, rachado
+  'terra morta cinzenta': (d) => (p) => {
+    const n = fbm(p, 12, d.numero_no_mapa);
+    return { h: .009 + n * .006, c: C(0x4a5246).lerp(C(0x6b7066), n).lerp(C(0x22251f), Math.abs(n - .5) < .02 ? .8 : 0) };
+  },
+  // o Escudo: muralha alta de pedra clara, com ameias pelo ruído
+  shield: () => (p) => ({ h: .045 + (fbm(p, 60) > .5 ? .01 : 0), c: C(0x8a8478).lerp(C(0x5a564e), fbm(p, 25)) }),
+};
+const terreno = (d) => (TERRENO[d.id] || TERRENO[d.visual] || TERRENO['planície de retalhos'])(d);
+
+// divide a esfera: cada triângulo vai para o domínio mais próximo (torcido pelo ruído, para as bordas não serem retas),
+// vira mar se fica longe de todo centro, e vira muralha na faixa do Escudo. Também anota quem faz divisa com quem.
+function dividir(seeds, detalhe) {
+  const g = new THREE.IcosahedronGeometry(1, detalhe).toNonIndexed(), pos = g.attributes.position.array, tris = [];
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), m = new THREE.Vector3(), w = new THREE.Vector3();
+  const arestas = new Map(), viz = new Map(), k = (v) => `${Math.round(v.x * 1e4)},${Math.round(v.y * 1e4)},${Math.round(v.z * 1e4)}`;
+  for (let t = 0; t < pos.length; t += 9) {
+    a.fromArray(pos, t); b.fromArray(pos, t + 3); c.fromArray(pos, t + 6);
+    m.copy(a).add(b).add(c).normalize();
+    w.set(fbm(m, 3) - .5, fbm(m, 3, 9) - .5, fbm(m, 3, 17) - .5).multiplyScalar(.25).add(m).normalize();
+    let id = null, bd = -2;
+    for (const s of seeds) { const d = w.dot(s.d); if (d > bd) { bd = d; id = s.id; } }
+    if (naMuralha(m)) id = 'shield';
+    else if (id && Math.acos(bd) / D2R + fbm(m, 4, 9) * 10 > 24) id = null;
+    tris.push([a.clone(), b.clone(), c.clone(), id]);
+    for (const [u, v] of [[a, b], [b, c], [c, a]]) {
+      const e = [k(u), k(v)].sort().join('|'), outro = arestas.get(e);
+      if (outro === undefined) arestas.set(e, id);
+      else if (outro && id && outro !== id) {
+        if (!viz.has(id)) viz.set(id, new Set()); if (!viz.has(outro)) viz.set(outro, new Set());
+        viz.get(id).add(outro); viz.get(outro).add(id);
+      }
+    }
+  }
+  g.dispose();
+  return { tris, viz };
+}
+
+// uma peça: o topo com relevo e cor, mais a parede lateral até o núcleo (para ter espessura quando voa)
+const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, flatShading: true, side: THREE.DoubleSide });
+function peca(meus, fn) {
+  const top = [], col = [], k = (v) => `${Math.round(v.x * 1e5)},${Math.round(v.y * 1e5)},${Math.round(v.z * 1e5)}`;
+  const alto = new Map(), cont = new Map();
+  const up = (v) => { const key = k(v); if (!alto.has(key)) { const s = fn(v); alto.set(key, [v.clone().multiplyScalar(R + s.h), s.c]); } return alto.get(key); };
+  for (const [a, b, c] of meus) {
+    for (const v of [a, b, c]) { const [p, cor] = up(v); top.push(p.x, p.y, p.z); col.push(cor.r, cor.g, cor.b); }
+    for (const [u, v] of [[a, b], [b, c], [c, a]]) { const e = [k(u), k(v)].sort().join('|'); cont.set(e, (cont.get(e) || 0) + 1); }
+  }
+  // arestas de borda aparecem uma só vez dentro da peça
+  const pedra = C(0x2a1a14);
+  for (const [a, b, c] of meus) {
+    for (const [u, v] of [[a, b], [b, c], [c, a]]) {
+      if (cont.get([k(u), k(v)].sort().join('|')) !== 1) continue;
+      const [ut] = up(u), [vt] = up(v), ub = u.clone().multiplyScalar(R * .9), vb = v.clone().multiplyScalar(R * .9);
+      for (const p of [ut, ub, vt, vt, ub, vb]) { top.push(p.x, p.y, p.z); col.push(pedra.r, pedra.g, pedra.b); }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(top, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  return new THREE.Mesh(g, MAT);
+}
+
+// pontos soltos sobre a peça (névoa, poeira, luzes), que giram devagar em volta do centro dela
+function pontos(centro, n, raio, alt, cor, size, opacity, aditivo, vel = .05) {
+  const p = new Float32Array(n * 3), tmp = new THREE.Vector3();
+  for (let i = 0; i < n; i++) tmp.copy(centro).add(new THREE.Vector3().randomDirection().multiplyScalar(raio)).normalize().multiplyScalar(R + alt + Math.random() * alt).toArray(p, i * 3);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const o = new THREE.Points(geo, new THREE.PointsMaterial({ color: cor, size, transparent: true, opacity, depthWrite: false, blending: aditivo ? THREE.AdditiveBlending : THREE.NormalBlending }));
+  o.userData.tick = (t) => { o.quaternion.setFromAxisAngle(centro, t * vel); };
+  return o;
+}
+const NUVEM = new THREE.MeshStandardMaterial({ color: 0xe8ecef, roughness: 1, transparent: true, opacity: .8 });
+
+// clima de cada peça (preso nela, então voa junto). Nada pisca: tudo varia devagar.
+function clima(d, centro) {
+  const g = new THREE.Group(), up = centro.clone(), base = up.clone().multiplyScalar(R + .012);
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), up), ticks = [];
+  const add = (o) => { g.add(o); if (o.userData.tick) ticks.push(o.userData.tick); };
+  if (d.id === 'doomstadt') {
+    // a torre da capital (desenho próprio) e um facho verde que pulsa devagar
+    const torre = new THREE.Mesh(new THREE.ConeGeometry(.012, .12, 6), new THREE.MeshStandardMaterial({ color: 0x0b0f0d, roughness: .4, metalness: .6 }));
+    torre.position.copy(base).addScaledVector(up, .06); torre.quaternion.copy(q);
+    const facho = new THREE.Mesh(new THREE.CylinderGeometry(.004, .03, .5, 12, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0x2dff8a, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false }));
+    facho.position.copy(base).addScaledVector(up, .3); facho.quaternion.copy(q);
+    g.add(torre, facho);
+    ticks.push((t) => { facho.material.opacity = .22 + .14 * Math.sin(t * 1.6); });
+  } else if (d.id === 'doomgard') {
+    // tempestade parada sobre o planalto: nuvens escuras e um brilho azul por baixo
+    const mat = new THREE.MeshStandardMaterial({ color: 0x20262c, roughness: 1, transparent: true, opacity: .85 });
+    for (let i = 0; i < 9; i++) {
+      const s = new THREE.Mesh(new THREE.IcosahedronGeometry(.03 + Math.random() * .03, 1), mat);
+      s.position.copy(centro).add(new THREE.Vector3().randomDirection().multiplyScalar(.12)).normalize().multiplyScalar(R + .1);
+      g.add(s);
+    }
+    const luz = new THREE.PointLight(0x7ab8ff, 0, .5);
+    luz.position.copy(up).multiplyScalar(R + .08);
+    g.add(luz);
+    ticks.push((t) => { luz.intensity = .12 + .1 * Math.sin(t * 1.3); });
+  } else if (d.visual === 'ilhas e mar') add(pontos(centro, 260, .22, .02, 0xbfe8f0, .03, .35, false));            // névoa baixa
+  else if (d.visual === 'torres de vidro e neon') add(pontos(centro, 160, .14, .012, d.cor, .018, .9, true, .01));  // luzes da cidade
+  else if (d.visual === 'dunas ocre') add(pontos(centro, 220, .2, .015, 0xe0b070, .02, .45, false, .12));        // areia no vento
+  else if (d.visual === 'cânions vermelhos') add(pontos(centro, 140, .18, .03, 0xc06040, .025, .3, false, .08));  // poeira
+  else if (d.visual === 'fendas de lava') {
+    const brasa = pontos(centro, 180, .16, .02, 0xff6a2a, .025, .8, true, .02);   // brasas subindo e descendo devagar
+    const t0 = brasa.userData.tick; brasa.userData.tick = (t) => { t0(t); brasa.material.opacity = .55 + .25 * Math.sin(t * .9); };
+    add(brasa);
+  } else if (d.visual === 'terra morta cinzenta') add(pontos(centro, 240, .2, .015, 0x8a9086, .04, .35, false, .03)); // névoa cinza
+  else if (d.id !== 'shield') {
+    // retalhos: algumas nuvens baixas
+    for (let i = 0; i < 4; i++) {
+      const s = new THREE.Mesh(new THREE.IcosahedronGeometry(.018 + Math.random() * .016, 1), NUVEM);
+      s.position.copy(centro).add(new THREE.Vector3().randomDirection().multiplyScalar(.12)).normalize().multiplyScalar(R + .035);
+      s.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), s.position.clone().normalize()); s.scale.set(1.8, .35, 1.8);   // nuvem achatada, não bola
+      g.add(s);
+    }
+  }
+  g.userData.tick = (t) => ticks.forEach((f) => f(t));
+  return g;
+}
+
+const ease = (x) => x * x * (3 - 2 * x);
+const janela = (m, a, b) => THREE.MathUtils.clamp((m - a) / (b - a), 0, 1);
+const listar = (nomes) => nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}` : nomes[0];
+
+// roteiro na rolagem (m de 0 a 1): núcleo esfria; 3 peças com ficha; 4 ondas do norte ao sul; o Escudo; o mar enche; o planeta gira
+const ESFRIA = .07, SOZINHAS = [[.08, .18], [.19, .29], [.3, .4]], ONDAS = [[.43, .53], [.54, .64], [.65, .75], [.76, .86]], ESCUDO = [.87, .91], MAR = [.9, .95];
+const ONDA_NOME = ['No norte', 'Na faixa de cima do meio', 'Na faixa de baixo do meio', 'No sul'];
+
+export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel = low ? 0 : 2, reduce }) {
+  const dados = (await (await fetch('data/dominios.json')).json()).dominios.filter((d) => d.numero_no_mapa);
+  const seeds = [];
+  dados.forEach((d) => { if (d.id !== 'shield') [[d.posicao.lat, d.posicao.lon], ...(d.posicao.extra || [])].forEach(([la, lo]) => seeds.push({ id: d.id, d: dirLL(la, lo) })); });
+  MARES.forEach((d) => seeds.push({ id: null, d }));
+  const { tris, viz } = dividir(seeds, [28, 36, 44][nivel]);
+  const grupo = new THREE.Group();
+  grupo.visible = false;
+  space.add(grupo);
+
+  // a ordem: os 3 primeiros, depois o resto por latitude (norte -> sul) em 4 ondas, e o Escudo por último
+  const resto = dados.filter((d) => !PRIMEIROS.includes(d.id) && d.id !== 'shield').sort((a, b) => b.posicao.lat - a.posicao.lat);
+  const porOnda = Math.ceil(resto.length / ONDAS.length), ondas = ONDAS.map((_, w) => resto.slice(w * porOnda, (w + 1) * porOnda));
+  const vezes = new Map();
+  PRIMEIROS.forEach((id, i) => vezes.set(id, SOZINHAS[i]));
+  ondas.forEach((lista, w) => lista.forEach((d, j) => {
+    // dentro da onda, uma peça começa logo depois da outra; cada voo dura metade da onda
+    const [a, b] = ONDAS[w], ini = a + (b - a) * .5 * j / Math.max(1, lista.length - 1);
+    vezes.set(d.id, [ini, ini + (b - a) * .5]);
+  }));
+  vezes.set('shield', ESCUDO);
+
+  const pecas = [];
+  for (const d of dados) {
+    const meus = tris.filter((t) => t[3] === d.id);
+    if (!meus.length) { console.warn('domínio sem área', d.id); continue; }
+    const centro = d.id === 'shield' ? new THREE.Vector3(0, -.73, .68).normalize() : dirLL(d.posicao.lat, d.posicao.lon);
+    const g = new THREE.Group(); g.add(peca(meus, terreno(d)), clima(d, centro)); grupo.add(g);
+    const n = pecas.length;
+    // de onde a peça vem: longe, fora do planeta, girada
+    const de = centro.clone().multiplyScalar(5).add(new THREE.Vector3(Math.sin(n * 2.3), .8, Math.cos(n * 1.7) + 1.5));
+    const giro = new THREE.Quaternion().setFromEuler(new THREE.Euler(2.4 + n, 1.1 * n, .6));
+    pecas.push({ id: d.id, dado: d, g, centro, de, giro, vez: vezes.get(d.id), viz: [...(viz.get(d.id) || [])], pulso: 0 });
+    await new Promise((r) => setTimeout(r));          // um respiro por peça: a incursão não trava enquanto o planeta é montado
+  }
+  const porId = new Map(pecas.map((p) => [p.id, p]));
+
+  // o mar: uma esfera que sobe do núcleo até a borda das peças
+  const mar = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48), new THREE.MeshStandardMaterial({ color: 0x0e4a5c, roughness: .35, metalness: .1 }));
+  mar.visible = false; grupo.add(mar);
+
+  // legendas: nomes, resumo, governante, origem e confiança saem do arquivo de dados
+  const nome = (id) => porId.get(id)?.dado.nome_pt;
+  const ficha = (d) => `<h3>${d.nome_pt}</h3><p>${d.resumo}</p><small>Governante: ${d.governante} · Origem: ${d.origem_hq} · Confiança: ${d.confianca} · nº ${d.numero_no_mapa} no mapa da HQ</small>`;
+  const legendas = [
+    ...PRIMEIROS.map((id, i) => ({ s: i + 1, html: ficha(porId.get(id).dado) })),
+    ...ondas.map((lista, w) => ({ s: 5 + w, html: `<h3>${ONDA_NOME[w]}</h3><p>${listar(lista.map((d) => d.nome_pt))}.</p><small>${lista.length} domínios · posições aproximadas, pelo mapa da HQ de 2015</small>` })),
+    { s: 9, html: ficha(porId.get('shield').dado) },
+    { s: 10, html: `<h3>Battleworld</h3><p>${pecas.length} domínios no lugar, com mares entre eles. O Escudo fecha o sul.</p>` },
+  ];
+  const centroOnda = ondas.map((lista) => lista.reduce((s, d) => s.add(porId.get(d.id)?.centro || new THREE.Vector3()), new THREE.Vector3()).normalize());
+
+  const camDir = new THREE.Vector3(0, 0, 1), alvoDir = new THREE.Vector3(), q0 = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
+  let camDist = 0, tAntes = 0, novos = 0;
+  return {
+    legendas,
+    pecas: pecas.map((p) => ({ id: p.id, dado: p.dado, centro: p.centro, viz: p.viz })),
+    esconder() { grupo.visible = false; },
+    novos() { const n = novos; novos = 0; return n; },   // peças que acabaram de assentar (para o som)
+    // modo mapa: o planeta pronto, girado por q (quaternion), câmera a dist do centro
+    mapa(t, q, dist) {
+      grupo.visible = true; grupo.quaternion.copy(q);
+      magma.visible = true; magma.scale.setScalar(.88); fireRing.visible = false; magmaU.uTime.value = t; magmaU.uGlow.value = 1;
+      for (const p of pecas) { p.g.visible = true; p.g.position.set(0, 0, 0); p.g.quaternion.identity(); p.g.scale.setScalar(1); p.g.children[1].userData.tick(t); }
+      mar.visible = true; mar.scale.setScalar(R + .004);
+      cam.position.set(0, 0, dist); cam.lookAt(0, 0, 0);
+      camDist = 0;                                                    // ao voltar para a montagem, a câmera recomeça certa
+    },
+    // m: 0-1 na seção da montagem; devolve o índice da legenda ativa
+    render(m, t, baseZ) {
+      grupo.visible = true; grupo.quaternion.identity();
+      // 1) o último quadro da incursão: magma .6, anel 1, câmera em baseZ + 1.5. Daqui o núcleo cresce e esfria.
+      const esfria = ease(janela(m, 0, ESFRIA));
+      magma.visible = true; magma.scale.setScalar(.6 + (.88 - .6) * esfria);
+      fireRing.visible = esfria < 1; fireRing.scale.setScalar(.96 * (1 + esfria * 2)); fireRing.material.opacity = 1 - esfria;
+      magmaU.uTime.value = t;
+      let pulsoMax = 0;
+      for (const p of pecas) {
+        const [a, b] = p.vez, f = janela(m, a, b), e = ease(f);
+        p.g.visible = f > 0;
+        if (reduce) { p.g.position.set(0, 0, 0); p.g.quaternion.identity(); p.g.scale.setScalar(Math.max(e, .001)); }
+        else {
+          // voa em arco, gira até a posição, assenta no fim
+          p.g.position.copy(p.de).multiplyScalar(1 - e).addScaledVector(p.centro, Math.sin(e * Math.PI) * .6);
+          p.g.quaternion.slerpQuaternions(p.giro, q0, ease(janela(f, .2, .9)));
+          p.g.scale.setScalar(1);
+        }
+        const pouso = janela(m, b - .005, b + .025), antes = p.pulso;
+        p.pulso = pouso > 0 && pouso < 1 ? Math.sin(pouso * Math.PI) : 0;
+        pulsoMax = Math.max(pulsoMax, p.pulso);
+        if (!antes && p.pulso) novos++;
+        if (p.g.visible) p.g.children[1].userData.tick(t);
+      }
+      // os vizinhos (quem faz divisa) já encaixados sobem e voltam quando uma peça assenta ao lado
+      if (!reduce) for (const p of pecas) {
+        if (m < p.vez[1]) continue;
+        let r = 0; for (const id of p.viz) r = Math.max(r, porId.get(id)?.pulso || 0);
+        p.g.scale.setScalar(1 + r * .025);
+      }
+      magmaU.uGlow.value = 2.5 - 1.5 * esfria + pulsoMax * 1.2;   // 2.5 = brilho do último quadro da incursão
+      const sobe = ease(janela(m, ...MAR));
+      mar.visible = sobe > 0; mar.scale.setScalar(.9 + (R + .004 - .9) * sobe);
+
+      // qual parte do roteiro está na tela (para a legenda e a câmera)
+      let ativa = 0, foco = null, longe = false;
+      SOZINHAS.forEach(([a, b], i) => { if (m >= a - .01 && m < b + .01) { ativa = i + 1; foco = porId.get(PRIMEIROS[i]).centro; } });
+      ONDAS.forEach(([a, b], w) => { if (m >= a - .02 && m < b + .01) { ativa = 5 + w; foco = centroOnda[w]; longe = true; } });
+      if (m >= ESCUDO[0] - .01 && m < MAR[0]) { ativa = 9; foco = porId.get('shield').centro; longe = true; }
+      if (m >= MAR[0]) { ativa = 10; longe = true; }
+      if (!foco) foco = m < .42 ? porId.get(PRIMEIROS[Math.min(2, Math.floor((m - .08) / .11))] || PRIMEIROS[0])?.centro : centroOnda[0];
+      if (m >= MAR[0]) foco = new THREE.Vector3(0, .35, 1).normalize();
+
+      // câmera: de cima do lugar onde a peça (ou a onda) encaixa; mais longe nas ondas, para caber o planeta todo
+      const caber = 1 / Math.min(1, cam.aspect * 1.3);
+      alvoDir.copy(foco).add(new THREE.Vector3(0, .25, .35)).normalize();
+      if (m > .94) alvoDir.applyAxisAngle(Y, (m - .94) * 9);                  // no fim, o planeta gira
+      const alvoDist = (longe ? 3.6 : 4.2) * caber;
+      const perto = ease(janela(m, .01, .1));
+      const dt = Math.min(.25, t - tAntes); tAntes = t;
+      if (m < .01 || !camDist) { camDir.set(0, 0, 1); camDist = baseZ + 1.5; }
+      if (m >= .01) {
+        // segue o alvo com suavidade, pelo relógio (rolar para trás funciona igual); no começo, sai do quadro da incursão
+        const k = reduce ? 1 : 1 - Math.exp(-dt * 3);
+        camDir.lerp(new THREE.Vector3(0, 0, 1).lerp(alvoDir, perto).normalize(), k).normalize();
+        camDist += (THREE.MathUtils.lerp(baseZ + 1.5, alvoDist, perto) - camDist) * k;
+      }
+      cam.position.copy(camDir).multiplyScalar(camDist);
+      cam.lookAt(0, 0, 0);
+      return ativa;
+    },
+  };
+}

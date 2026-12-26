@@ -1,0 +1,328 @@
+// Cenas no chão em 3D: lago, deserto, gelo e cidade. Modelos feitos no Blender (tools/blender/<cena>).
+// Base comum: céu, névoa, luz vermelha da outra Terra e a própria Terra; cada cena acrescenta o seu chão e o seu efeito.
+// Coordenadas em metros. Blender (x, y, z) vira aqui (x, z, -y): o norte (picos e a outra Terra) fica em -z.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+
+const AGUA = 9;                       // altura da água do lago (tools/blender/lago/montar.py: AGUA)
+const EARTH_DIR = new THREE.Vector3(.38, .44, -1).normalize();   // de onde vem a outra Terra (alto, à direita)
+const EARTH_DIR_EMPE = new THREE.Vector3(.18, .44, -1).normalize(); // em pé a tela é estreita: mais perto do centro
+
+const SKY_VS = `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); gl_Position.z = gl_Position.w; }`;
+const SKY_FS = `uniform vec3 uE, uFog, uTop; uniform float uTime, uGlow; varying vec3 vDir;
+  float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+  void main(){ vec3 d = normalize(vDir);
+    float up = clamp(d.y, 0., 1.), g = max(dot(d, uE), 0.);
+    vec3 c = mix(uFog * 1.15, uTop, pow(up, .45));        // horizonte avermelhado, alto quase preto
+    c += vec3(1.,.22,.12) * (pow(g, 10.) * .9 + pow(g, 3.) * .18) * uGlow;          // brilho vermelho em volta da outra Terra
+    vec2 q = floor(vec2(atan(d.x, d.z), d.y) * 420.);
+    float s = step(.9975, h(q)) * smoothstep(.05, .4, up) * (1. - pow(g, 4.));
+    c += s * (.6 + .4 * sin(uTime * 2. + h(q) * 40.));
+    gl_FragColor = vec4(c, 1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+
+// água: o reflexo vem do Reflector; ondas = ruído que desloca a amostra; mistura de Fresnel (Schlick, n=1.333) com a cor do fundo
+const WATER = {
+  uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null },
+    uTime: { value: 0 }, uFog: { value: new THREE.Color() }, uFogR: { value: new THREE.Vector2() } },
+  vertexShader: `uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vW;
+    void main(){ vUv = textureMatrix * vec4(position,1.); vW = (modelMatrix * vec4(position,1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW,1.); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; uniform vec2 uFogR; uniform vec3 uFog; varying vec4 vUv; varying vec3 vW;
+    float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+      float a = fract(sin(dot(i, vec2(127.1,311.7)))*43758.5), b = fract(sin(dot(i+vec2(1,0), vec2(127.1,311.7)))*43758.5),
+            c = fract(sin(dot(i+vec2(0,1), vec2(127.1,311.7)))*43758.5), d = fract(sin(dot(i+vec2(1,1), vec2(127.1,311.7)))*43758.5);
+      return mix(mix(a,b,f.x), mix(c,d,f.x), f.y); }
+    void main(){
+      vec3 v = cameraPosition - vW; float dist = length(v); v /= dist;
+      vec2 p = vW.xz * vec2(.05, .28); float t = uTime * .35;   // ondas alongadas na horizontal (riscos de vento)
+      vec2 w = vec2(n(p + t) - n(p - t + 7.), n(p * 1.7 - t + 3.) - n(p * 1.7 + t + 11.));
+      w *= smoothstep(4., 40., dist) * (1. - smoothstep(60., 700., dist));   // perto e longe, água mais lisa                      // longe, as ondas somem (menores que um pixel)
+      vec4 uv = vUv; uv.xy += w * .45 * uv.w / max(dist * .05, 1.);
+      vec3 refl = texture2DProj(tDiffuse, uv).rgb;
+      float cosi = clamp(v.y, 0., 1.), F = .02 + .98 * pow(1. - cosi, 5.);
+      vec3 col = mix(vec3(.006,.012,.016), refl, clamp(F * 1.1 + .25, 0., 1.));
+      col = mix(col, uFog, clamp((dist - uFogR.x) / (uFogR.y - uFogR.x), 0., 1.));
+      gl_FragColor = vec4(col, 1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+};
+
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const dirN = (x, y, z) => v3(x, y, z).normalize();
+
+// ruído e células para os shaders injetados (rachaduras, janelas)
+const GL_UTIL = `float hs(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+    return mix(mix(hs(i), hs(i+vec2(1,0)), f.x), mix(hs(i+vec2(0,1)), hs(i+vec2(1,1)), f.x), f.y); }
+  float borda(vec2 p){ vec2 i = floor(p), f = fract(p); float d1 = 9., d2 = 9.;   // distância até a borda da célula de Voronoi
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), o = vec2(hs(i+g), hs(i+g+17.)); float d = length(g + o - f);
+      if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
+    return d2 - d1; }`;
+
+// acrescenta emissão a um material padrão do three, com a posição e a normal do mundo disponíveis
+function injetar(mat, uniforms, decl, codigo) {
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, uniforms);
+    sh.vertexShader = 'varying vec3 vWp; varying vec3 vWn;\n' + sh.vertexShader.replace('#include <project_vertex>',
+      '#include <project_vertex>\n  vWp = (modelMatrix * vec4(transformed, 1.)).xyz; vWn = normalize(mat3(modelMatrix) * objectNormal);');
+    sh.fragmentShader = 'varying vec3 vWp; varying vec3 vWn;\n' + decl + '\n' + GL_UTIL + '\n' +
+      sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + codigo);
+  };
+}
+
+// partículas (areia, neve, brasas): cada uma volta ao começo da caixa quando sai dela
+const PART_VS = `uniform float uTime, uSize; uniform vec3 uOrigin, uBox, uVel; attribute float aSeed; varying float vA;
+  void main(){ vec3 p = uOrigin + mod(position * uBox + uVel * uTime * (.7 + .6 * aSeed), uBox);
+    p.y += sin(uTime * 2. + aSeed * 40.) * .4;
+    vec4 mv = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv;
+    gl_PointSize = uSize * (.5 + aSeed) * 300. / -mv.z; vA = smoothstep(900., 60., -mv.z); }`;
+const PART_FS = `uniform vec3 uColor; uniform float uAlpha; varying float vA;
+  void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard; gl_FragColor = vec4(uColor, (1. - d * 2.) * uAlpha * vA); }`;
+function particulas(n, origin, box, vel, color, size, alpha, additive = false) {
+  const g = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), seed = new Float32Array(n);
+  for (let i = 0; i < n; i++) { pos[i * 3] = Math.random(); pos[i * 3 + 1] = Math.random(); pos[i * 3 + 2] = Math.random(); seed[i] = Math.random(); }
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+  const u = { uTime: { value: 0 }, uSize: { value: size }, uOrigin: { value: origin }, uBox: { value: box }, uVel: { value: vel },
+    uColor: { value: new THREE.Color(color) }, uAlpha: { value: alpha } };
+  const p = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: PART_VS, fragmentShader: PART_FS, uniforms: u, transparent: true, depthWrite: false,
+    blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending }));
+  p.frustumCulled = false;
+  return p;
+}
+
+// rastros de foguete: sobem do chão em curva; crescem com o avanço da cena
+function rastros(scene, saidas, rumo, cor) {
+  return saidas.map(([x, y, z, atraso]) => {
+    const a = v3(x, y, z), b = a.clone().add(v3(0, 1500, 0)), c = a.clone().addScaledVector(rumo, 3400).add(v3(0, 700, 0));   // sobe reto e vira para a Terra
+    const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, b, c), 80, 10, 6),
+      new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: .55, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
+    m.userData.atraso = atraso;
+    scene.add(m);
+    return m;
+  });
+}
+const crescer = (ms, e) => ms.forEach((m) => {
+  const f = THREE.MathUtils.clamp((e - m.userData.atraso) / .6, 0, 1);
+  m.geometry.setDrawRange(0, Math.floor(m.geometry.index.count * f / 6) * 6);
+});
+
+// céu, névoa e luzes de cada cena
+function base(o) {
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(o.fog, o.near, o.far);
+  const cam = new THREE.PerspectiveCamera(42, 1, 1, 14000);
+  const skyU = { uE: { value: o.dir[0] }, uFog: { value: new THREE.Color(o.fog) }, uTop: { value: new THREE.Color(o.top ?? 0x030409) },
+    uTime: { value: 0 }, uGlow: { value: o.glow ?? 1 } };
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(12000, 32, 16),
+    new THREE.ShaderMaterial({ vertexShader: SKY_VS, fragmentShader: SKY_FS, uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false }));
+  sky.renderOrder = -1;
+  scene.add(sky, new THREE.HemisphereLight(o.hemi[0], o.hemi[1], o.hemi[2]));
+  const red = new THREE.DirectionalLight(0xff6448, o.red ?? 1.7);
+  red.position.copy(o.dir[0]).multiplyScalar(500);
+  const sol = new THREE.DirectionalLight(0xffd8b0, o.sol ?? .6);
+  sol.position.copy(o.solPos ?? v3(-900, 100, 180));
+  scene.add(red, sol);
+  return { scene, cam, skyU, o, rails: {}, look: v3(0, 0, 0), update() {} };
+}
+
+// altura do chão de um modelo (raio de cima para baixo)
+// terreno fosco em todas as cenas (o padrão do glTF brilha como plástico)
+const fosco = (root) => root.traverse((o) => { if (o.isMesh && ['Terreno', 'Rua', 'Chao', 'Piso'].includes(o.material.name)) o.material.roughness = 1; });
+function medidor(root, minimo = -1e9) {
+  const ray = new THREE.Raycaster(), down = v3(0, -1, 0);
+  return (x, z, alt) => { ray.set(v3(x, 3000, z), down); const h = ray.intersectObject(root, true)[0]; return v3(x, Math.max(h ? h.point.y : 0, minimo) + alt, z); };
+}
+const achar = (root, nome) => { let r; root.traverse((o) => { if (o.isMesh && o.material.name === nome) r = o; }); return r; };
+const centro = (o) => new THREE.Box3().setFromObject(o).getCenter(v3());
+
+// ---------------------------------------------------------------- lago
+function lago(low, pronto) {
+  const c = base({ fog: 0x5a2c2c, near: 80, far: 2900, hemi: [0x3a4a6a, 0x0a0606, .9], dir: [dirN(.38, .44, -1), dirN(.18, .44, -1)], lookShift: 93 });
+  const mirror = new Reflector(new THREE.PlaneGeometry(2600, 2600), {
+    textureWidth: low ? 512 : 1024, textureHeight: low ? 512 : 1024, clipBias: .003, multisample: 0, shader: WATER,
+  });
+  mirror.rotation.x = -Math.PI / 2;
+  mirror.position.y = AGUA;
+  mirror.material.uniforms.uFog.value.copy(c.scene.fog.color);
+  mirror.material.uniforms.uFogR.value.set(c.scene.fog.near, c.scene.fog.far);
+  c.scene.add(mirror);
+  loader.load('assets/models/lago.glb', (gltf) => {
+    c.scene.add(gltf.scene); fosco(gltf.scene);
+    const janela = achar(gltf.scene, 'Janela'), cabana = centro(achar(gltf.scene, 'Cabana'));
+    const chao = medidor(gltf.scene, AGUA), p = (dx, dz, alt) => chao(cabana.x + dx, cabana.z + dz, alt);
+    // deitado, a cabana fica no terço esquerdo; em pé, perto do centro (a tela é estreita)
+    c.rails = { deitado: [p(22, 84, 3), p(22, 70, 2.4)], empe: [p(7, 84, 3), p(7, 70, 2.4)] };
+    c.look.set(cabana.x + 200, 230, cabana.z - 1000);
+    const lamp = new THREE.PointLight(0xffa24a, 260, 60);
+    janela.getWorldPosition(lamp.position); lamp.position.x += 2;
+    c.scene.add(lamp);
+    c.update = (t) => { mirror.material.uniforms.uTime.value = t; };
+    pronto(c);
+  });
+}
+
+// ---------------------------------------------------------------- deserto
+function deserto(low, pronto) {
+  // a outra Terra à esquerda desta vez; poeira alaranjada no ar
+  const c = base({ fog: 0x7a4426, near: 150, far: 6500, hemi: [0x6a5a6a, 0x2a1408, 1.1], top: 0x07060c, red: 1.4, sol: 1.3,
+    solPos: v3(900, 70, 150), dir: [dirN(-.42, .36, -1), dirN(-.16, .4, -1)], lookShift: -110 });
+  loader.load('assets/models/deserto.glb', (gltf) => {
+    c.scene.add(gltf.scene); fosco(gltf.scene);
+    const carro = centro(achar(gltf.scene, 'Carro'));
+    const chao = medidor(gltf.scene), p = (dx, dz, alt) => chao(carro.x + dx, carro.z + dz, alt);
+    // câmera alta, no topo de uma duna (as dunas têm até 38 m; de baixo, a primeira tapa tudo)
+    c.rails = { deitado: [p(60, 110, 30), p(46, 84, 24)], empe: [p(16, 110, 30), p(12, 86, 24)] };
+    c.look.set(carro.x - 340, 160, carro.z - 1000);
+    const farol = new THREE.PointLight(0xffc27a, 400, 90);
+    farol.position.copy(carro).add(v3(3, .5, -1));
+    // vento: areia correndo rente às dunas, da direita para a esquerda
+    const areia = particulas(low ? 500 : 1400, v3(carro.x - 220, carro.y - 6, carro.z - 120), v3(440, 30, 260), v3(-38, 0, 6), 0xe0b07a, 2.4, .7);
+    // os governos respondem: três foguetes saem de trás das dunas em direção à outra Terra
+    const foguetes = rastros(c.scene, [[-900, 0, -1700, 0], [-300, 0, -2100, .12], [400, 0, -1500, .24]], c.o.dir[0], 0xffe6c8);
+    c.scene.add(farol, areia);
+    c.update = (t, e) => { areia.material.uniforms.uTime.value = t; crescer(foguetes, e); };
+    pronto(c);
+  });
+}
+
+// ---------------------------------------------------------------- gelo
+function gelo(low, pronto) {
+  // a outra Terra baixa e no centro, quase encostando nas montanhas; luz fria, névoa azulada
+  const c = base({ fog: 0x3a4660, near: 120, far: 9500, hemi: [0x7088b0, 0x101420, .9], top: 0x020309, red: 1.2, sol: .7, glow: .8,
+    solPos: v3(-700, 90, 400), dir: [dirN(-.04, .3, -1), dirN(0, .32, -1)], lookShift: 20 });
+  loader.load('assets/models/gelo.glb', (gltf) => {
+    c.scene.add(gltf.scene); fosco(gltf.scene);
+    const est = centro(achar(gltf.scene, 'Estacao'));
+    const chao = medidor(gltf.scene), p = (dx, dz, alt) => chao(est.x + dx, est.z + dz, alt);
+    c.rails = { deitado: [p(-28, 62, 3.5), p(-24, 44, 2.6)], empe: [p(-9, 66, 3.5), p(-8, 50, 2.6)] };
+    c.look.set(est.x - 40, 300, est.z - 1000);
+    // rachaduras: bordas de células de Voronoi no gelo plano, com brilho por dentro; avançam do norte até a câmera
+    const u = { uTime: { value: 0 }, uE: { value: 0 } };
+    gltf.scene.traverse((o) => {
+      if (!o.isMesh || o.material.name !== 'Terreno') return;
+      injetar(o.material, u, 'uniform float uTime, uE;', `
+        vec2 q = vWp.xz * .03; float fw = fwidth(q.x) + fwidth(q.y);
+        float b = borda(q), linha = 1. - smoothstep(0., .035 + fw * 1.5, b), halo = exp(-b * 12.);
+        float plano = smoothstep(.75, .95, vWn.y), frente = smoothstep(0., 140., mix(1400., -300., uE) - vWp.z);
+        float pulso = .75 + .25 * sin(uTime * 2.5 - vWp.z * .02 + hs(floor(q)) * 6.);
+        totalEmissiveRadiance += vec3(.25, .85, 1.) * (linha * 1.1 + halo * .18) * plano * (1. - frente) * pulso * (1. - smoothstep(900., 2600., length(vWp - cameraPosition)));`);
+      o.material.needsUpdate = true;
+    });
+    const brilho = new THREE.PointLight(0xff3020, 300, 120);
+    brilho.position.copy(est).add(v3(-14, 18, -2));            // a luz do mastro
+    const neve = particulas(low ? 500 : 1200, v3(est.x - 250, est.y - 4, est.z - 150), v3(400, 40, 260), v3(-14, -3, 4), 0xdbe8ff, 1.4, .8);
+    const foguete = rastros(c.scene, [[-260, 0, -1100, .1]], c.o.dir[0], 0xd8f2ff);   // a última tentativa
+    c.scene.add(brilho, neve);
+    c.update = (t, e) => { u.uTime.value = t; u.uE.value = e; neve.material.uniforms.uTime.value = t; crescer(foguete, e); brilho.intensity = 300 * (.5 + .5 * Math.sign(Math.sin(t * 3))); };
+    pronto(c);
+  });
+}
+
+// ---------------------------------------------------------------- cidade (três cenas: parada, destroços subindo, céu vermelho)
+function cidade(low, pronto) {
+  const c = base({ fog: 0x40262a, near: 60, far: 7000, hemi: [0x4a5068, 0x0c0808, .7], top: 0x030308, red: 1.3, sol: .4,
+    dir: [dirN(0, .3, -1), dirN(0, .34, -1)], lookShift: 0 });
+  loader.load('assets/models/cidade.glb', (gltf) => {
+    c.scene.add(gltf.scene); fosco(gltf.scene);
+    // janelas: grade por andar (3,6 m) e coluna (3,2 m) na fachada dominante; filtradas pelo tamanho do pixel
+    // (de longe viram a média, sem tremer); quartos acesos sorteados por prédio/andar/coluna; manchas queimadas apagadas
+    const u = { uTime: { value: 0 }, uOcc: { value: .38 }, uLum: { value: 1.6 }, uFogo: { value: 0 } };
+    const predio = achar(gltf.scene, 'Predio');
+    injetar(predio.material, u, 'uniform float uTime, uOcc, uLum, uFogo;', `
+      vec3 n = normalize(vWn); float parede = 1. - smoothstep(.3, .6, abs(n.y));
+      vec2 fac = abs(n.x) > abs(n.z) ? vec2(vWp.z, vWp.y) : vec2(vWp.x, vWp.y), cel = fac / vec2(3.2, 3.6);
+      vec2 fw = fwidth(cel), g = fract(cel);
+      float jan = smoothstep(.2 - fw.x, .2 + fw.x, g.x) * (1. - smoothstep(.8 - fw.x, .8 + fw.x, g.x))
+                * smoothstep(.3 - fw.y, .3 + fw.y, g.y) * (1. - smoothstep(.85 - fw.y, .85 + fw.y, g.y));
+      float longe = clamp(max(fw.x, fw.y) * 1.5, 0., 1.);
+      vec2 bloco = floor(vWp.xz / 88.);
+      float aceso = mix(step(1. - uOcc, hs(floor(cel) + bloco * 7.31)), uOcc, longe);
+      jan = mix(jan, .3, longe);
+      float queimado = smoothstep(.55, .72, vn(vWp.xz * .012 + vec2(vWp.y * .006) + bloco * 3.1));
+      vec3 cor = mix(vec3(1., .7, .4), vec3(.7, .82, 1.), step(.7, hs(bloco)));
+      float acima = step(9.5, vWp.y);
+      totalEmissiveRadiance += cor * jan * aceso * parede * acima * (1. - queimado) * uLum;
+      totalEmissiveRadiance += vec3(1., .32, .06) * jan * parede * acima * queimado * uFogo * (.6 + .4 * sin(uTime * 6. + hs(floor(cel)) * 20.));`);
+    predio.material.needsUpdate = true;
+    const chao = medidor(gltf.scene), p = (x, z, alt) => chao(x, z, alt);
+    // destroços (cena 2): blocos que se soltam e sobem em direção à outra Terra
+    const N = low ? 120 : 320, ped = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), predio.material.clone(), N), m4 = new THREE.Matrix4();
+    const sem = Array.from({ length: N }, () => [Math.random() * 500 - 250, Math.random() * 900 - 700, 2 + Math.random() * 9, Math.random(), Math.random()]);
+    const q = new THREE.Quaternion(), eul = new THREE.Euler(), pos = v3(0, 0, 0), esc = v3(1, 1, 1);
+    ped.visible = false;
+    // brasas (cena 3)
+    const brasas = particulas(low ? 400 : 1000, v3(-300, 0, -500), v3(600, 260, 700), v3(4, 22, 0), 0xff8a3a, 2.2, .9, true);
+    brasas.visible = false;
+    c.scene.add(ped, brasas);
+    const variantes = {
+      cidade: { rails: { deitado: [p(-4, 372, 1.7), p(-3, 352, 1.7)], empe: [p(-2, 372, 1.7), p(-2, 352, 1.7)] }, look: v3(0, 120, -1000) },
+      'cidade-sobe': { rails: { deitado: [p(-30, 200, 2), p(-26, 180, 2)], empe: [p(-12, 200, 2), p(-10, 182, 2)] }, look: v3(30, 560, -700),
+        dir: [dirN(.1, .78, -1), dirN(.04, .85, -1)] },
+      'cidade-fogo': { rails: { deitado: [p(160, 340, 150), p(140, 300, 130)], empe: [p(60, 340, 150), p(50, 300, 130)] }, look: v3(-60, 230, -900),
+        dir: [dirN(-.22, .2, -1), dirN(-.06, .22, -1)], glow: 2.2 },
+    };
+    c.update = (t, e, nome) => {
+      u.uTime.value = t;
+      ped.visible = nome === 'cidade-sobe'; brasas.visible = nome === 'cidade-fogo';
+      u.uFogo.value = nome === 'cidade-fogo' ? 1.4 : 0;
+      u.uOcc.value = nome === 'cidade' ? .38 : .12;           // depois, a energia cai
+      c.skyU.uGlow.value = variantes[nome].glow ?? 1;
+      if (ped.visible) {
+        sem.forEach(([x, z, s, a, b], i) => {
+          pos.set(x, 2 + (e * 520 + t * 3) * (.3 + a), z);
+          q.setFromEuler(eul.set(t * (.2 + b) + a * 6, t * .3 + b * 6, 0)); esc.set(s, s * (.4 + a), s * (.6 + b));
+          ped.setMatrixAt(i, m4.compose(pos, q, esc));
+        });
+        ped.instanceMatrix.needsUpdate = true;
+      }
+      if (brasas.visible) brasas.material.uniforms.uTime.value = t;
+    };
+    pronto(c, variantes);
+  });
+}
+
+// ---------------------------------------------------------------- tudo junto
+export function criarChao(renderer, earth, low) {
+  earth.traverse((o) => {
+    if (!o.material) return;
+    o.material = o.material.clone(); o.material.fog = false;
+    // a Terra brilha com a própria textura: o chão fica escuro sem apagar o planeta
+    if (o.material.map) { o.material.emissive = new THREE.Color(0xffffff); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = .55; }
+  });
+  const cenas = {};
+  lago(low, (c) => { cenas.lago = c; });
+  deserto(low, (c) => { cenas.deserto = c; });
+  gelo(low, (c) => { cenas.gelo = c; });
+  cidade(low, (c, vs) => { for (const k in vs) cenas[k] = Object.assign(Object.create(c), vs[k], { o: { ...c.o, ...(vs[k].dir && { dir: vs[k].dir }) } }); });
+  let aspect = 1;
+  return {
+    resize(a) { aspect = a; },
+    // devolve false se a cena ainda não carregou (quem chama desenha a versão antiga)
+    render(nome, t, k, still) {
+      const c = cenas[nome];
+      if (!c) return false;
+      const e = still ? .5 : k * k * (3 - 2 * k), empe = aspect < 1;
+      if (c.cam.aspect !== aspect) { c.cam.aspect = aspect; c.cam.fov = empe ? 62 : 42; c.cam.updateProjectionMatrix(); }
+      const [a, b] = empe ? c.rails.empe : c.rails.deitado;
+      c.cam.position.lerpVectors(a, b, e);
+      c.cam.lookAt(c.look.x - (empe ? c.o.lookShift : 0), c.look.y, c.look.z);   // em pé, mira mais ao centro para a Terra caber
+      const dir = empe ? c.o.dir[1] : c.o.dir[0];
+      c.scene.add(earth);                                  // a mesma Terra passa de cena em cena
+      earth.position.copy(dir).multiplyScalar(3600).add(c.cam.position);
+      earth.scale.setScalar(480 + 90 * e);                 // chega mais perto durante a cena
+      earth.userData.model.rotation.y = t * .01 + 2;
+      c.skyU.uE.value = dir; c.skyU.uTime.value = t;
+      c.update(t, e, nome);
+      renderer.render(c.scene, c.cam);
+      return true;
+    },
+  };
+}
