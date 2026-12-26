@@ -1,5 +1,13 @@
 {
   "skills": {
+    "3d-harbour-water": {
+      "commit": "e822e1e038c94172ed35ecf986c81249795bb7a8",
+      "computedHash": "9e4c4dfd639c2f834b4fac455591df352b4a9e032e2ebf8d61be74b813875c1d",
+      "installMode": "copy",
+      "skillPath": "agent-skills/3d/3d-harbour-water/SKILL.md",
+      "source": "MengTo/Skills",
+      "sourceType": "github"
+    },
     "scroll-3d-world": {
       "commit": "9b8cd66379c9243fba7ad4f846e08f1dec3ff0b7",
       "computedHash": "6fc8ececccd108d4dbe76538f2ad3b55abf0caa946fefd38a284e872e02694fc",
