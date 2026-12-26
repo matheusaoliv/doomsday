@@ -223,6 +223,17 @@ function superficie(mat, surfU, quente) {
   };
   return m;
 }
+// nuvens por ruído (a camada de nuvens da NASA não está acessível): acesas pelo sol, escuras à noite,
+// laranja no terminador, e queimam à frente da lava no choque
+const CLOUD_FS = `precision highp float; uniform vec3 uSol, uImp; uniform float uMelt, uT, uSeed; varying vec3 vN; varying vec3 vV; varying vec3 vP; varying vec3 vW; ${NOISE}
+void main(){ vec3 p = normalize(vP);
+  float n = fbm3(p * 3.1 + uSeed + vec3(uT * .012, 0., 0.)) * .72 + fbm3(p * 8.3 + uSeed * 1.7) * .38;
+  float d = smoothstep(.6, .82, n) * (1. - smoothstep(.75, .98, abs(p.y)) * .5);
+  float sd = dot(vW, uSol), luz = smoothstep(-.22, .35, sd);
+  float ang = acos(clamp(dot(vW, uImp), -1., 1.)), queima = uMelt < .001 ? 1. : smoothstep(uMelt * 3.4, uMelt * 3.4 + .6, ang);
+  float a = d * queima * (.15 + .85 * luz) * .75;
+  vec3 c = mix(vec3(.04, .05, .07), vec3(1., .98, .95), luz) + vec3(1., .45, .18) * .35 * (1. - smoothstep(0., .3, abs(sd - .05)));
+  gl_FragColor = vec4(c * a, a); }`;
 function makeEarth(model, atmoColor, quente = false) {
   const g = new THREE.Group();
   g.add(model);
@@ -233,7 +244,10 @@ function makeEarth(model, atmoColor, quente = false) {
   const heatU = { uDir: { value: new THREE.Vector3(1, 0, 0) }, uHeat: { value: 0 }, uTime: { value: 0 } };
   const heat = new THREE.Mesh(new THREE.SphereGeometry(1.008, 96, 48), shaderMat(HEAT_FS, heatU, { vs: SPHERE_VS, ...additive }));
   model.add(heat); // gira junto com a Terra, as rachaduras ficam presas na crosta
-  g.userData = { atmoU, heatU, model, surfU };
+  const cloudU = { uSol: { value: SOL }, uImp: surfU.uImp, uMelt: surfU.uMelt, uT: { value: 0 }, uSeed: { value: quente ? 7.3 : 1.1 } };
+  const nuvens = new THREE.Mesh(new THREE.SphereGeometry(1.012, 96, 48), shaderMat(CLOUD_FS, cloudU, { vs: SPHERE_VS, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }));
+  model.add(nuvens);   // giram com a Terra; o ruído anda devagar por cima
+  g.userData = { atmoU, heatU, model, surfU, cloudU };
   return g;
 }
 
@@ -281,6 +295,18 @@ const fragData = Array.from({ length: FRAG_N }, () => ({
   delay: Math.random() ** 2 * .45,   // saem aos poucos: coisa enorme parece lenta
 }));
 frags.frustumCulled = false; space.add(frags);
+// cada pedaço esfria: branco quente → laranja → vermelho-escuro → rocha (~3 s); a cor vira emissão (e brilho no bloom)
+const fragCor = new THREE.Color();
+for (let j = 0; j < FRAG_N; j++) frags.setColorAt(j, fragCor.setRGB(1, 1, 1));
+frags.material.onBeforeCompile = (sh) => {
+  sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_COLOR\ntotalEmissiveRadiance = vColor.rgb;\n#endif');
+};
+const esfria = (tt) => {   // tt em segundos de voo
+  const q = Math.exp(-Math.max(0, tt) / 1.1);
+  return q > .6 ? fragCor.setRGB(3.2, 2.6, 1.9).lerp(fragCor.clone().setRGB(2.2, .9, .25), (1 - q) / .4)
+    : fragCor.setRGB(2.2, .9, .25).multiplyScalar(q / .6).lerp(fragCor.clone().setRGB(.1, .02, .012), 1 - q / .6);
+};
 const dummy = new THREE.Object3D();
 
 const magmaU = { uTime: { value: 0 }, uGlow: { value: 1 } };
@@ -500,7 +526,7 @@ function frame() {
     E.userData.heatU.uDir.value.copy(d);
     E.userData.heatU.uHeat.value = heat;
     E.userData.heatU.uTime.value = t;
-    E.userData.surfU.uImp.value.copy(d);
+    E.userData.surfU.uImp.value.copy(d); E.userData.cloudU.uT.value = t;
     E.userData.surfU.uMelt.value = i < 12 ? 0 : i < 14 ? ease(imp) * .4 : .4 + .6 * ease(k);   // a lava avança do contato até cobrir a Terra
   }
 
@@ -574,9 +600,9 @@ function frame() {
       dummy.position.copy(d.dir).multiplyScalar(Math.max(0, dist));
       dummy.rotation.set(d.spin.x * tt, d.spin.y * tt, d.spin.z * tt);
       dummy.scale.setScalar(tt > 0 ? d.size * Math.max(0, 1 - Math.max(0, fragT - 1.2)) : 0);
-      dummy.updateMatrix(); frags.setMatrixAt(j, dummy.matrix);
+      dummy.updateMatrix(); frags.setMatrixAt(j, dummy.matrix); frags.setColorAt(j, esfria(tt * 2.2 - fragData[j].delay));
     });
-    frags.instanceMatrix.needsUpdate = true;
+    frags.instanceMatrix.needsUpdate = true; frags.instanceColor.needsUpdate = true;
   }
 
   const sh = (i === 12 || i === 13) && ti > 4 ? (ti - 4) / 1.6 : 0;   // em segundos, não preso ao scroll: o anel sempre some
