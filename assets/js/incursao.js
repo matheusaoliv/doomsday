@@ -9,6 +9,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { calmo, botaoCalmo, criarSentir, criarRaios, criarGraos, criarTempestade, EROSAO_GLSL } from './incursao-fx.js';
 
 const $ = (id) => document.getElementById(id);
 const section = $('incursao');
@@ -19,6 +20,7 @@ const forcado = new URLSearchParams(location.search).get('nivel');
 const nivel = forcado !== null ? THREE.MathUtils.clamp(+forcado | 0, 0, 2) : estreito || cores <= 4 || mem <= 4 ? 0 : cores >= 8 && innerWidth >= 1200 ? 2 : 1;
 const low = nivel === 0;
 const RAZAO = [1.25, 1.5, 2];
+const E2 = new URLSearchParams(location.search).get('etapa2') === '1';   // etapa 2 em teste: sem o parâmetro, o site fica como está
 
 // ---------------------------------------------------------------- cenas
 // [início na rolagem (0-1), tipo, cenário do chão]
@@ -210,7 +212,8 @@ function superficie(mat, surfU, quente) {
     Object.assign(sh.uniforms, surfU);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWN;')
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvWN = mat3(modelMatrix) * objectNormal;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWN; uniform vec3 uSol, uImp; uniform float uMelt;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWN; uniform vec3 uSol, uImp; uniform float uMelt, uDis;\n' + EROSAO_GLSL)
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (uDis > 0. && erosao(normalize(vWN), uImp) < uDis * 1.2 - .08) discard;   // desfaz do choque para fora')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       vec3 wn = normalize(vWN);
       totalEmissiveRadiance *= smoothstep(.12, -.22, dot(wn, uSol)) * 1.8;
@@ -225,8 +228,9 @@ function superficie(mat, surfU, quente) {
 }
 // nuvens por ruído (a camada de nuvens da NASA não está acessível): acesas pelo sol, escuras à noite,
 // laranja no terminador, e queimam à frente da lava no choque
-const CLOUD_FS = `precision highp float; uniform vec3 uSol, uImp; uniform float uMelt, uT, uSeed; varying vec3 vN; varying vec3 vV; varying vec3 vP; varying vec3 vW; ${NOISE}
+const CLOUD_FS = `precision highp float; uniform vec3 uSol, uImp; uniform float uMelt, uT, uSeed, uDis; varying vec3 vN; varying vec3 vV; varying vec3 vP; varying vec3 vW; ${NOISE} ${EROSAO_GLSL}
 void main(){ vec3 p = normalize(vP);
+  if (uDis > 0. && erosao(normalize(vW), uImp) < uDis * 1.2 - .08) discard;
   float n = fbm3(p * 3.1 + uSeed + vec3(uT * .012, 0., 0.)) * .72 + fbm3(p * 8.3 + uSeed * 1.7) * .38;
   float d = smoothstep(.6, .82, n) * (1. - smoothstep(.75, .98, abs(p.y)) * .5);
   float sd = dot(vW, uSol), luz = smoothstep(-.22, .35, sd);
@@ -237,14 +241,14 @@ void main(){ vec3 p = normalize(vP);
 function makeEarth(model, atmoColor, quente = false) {
   const g = new THREE.Group();
   g.add(model);
-  const surfU = { uSol: { value: SOL }, uImp: { value: new THREE.Vector3(1, 0, 0) }, uMelt: { value: 0 } };
+  const surfU = { uSol: { value: SOL }, uImp: { value: new THREE.Vector3(1, 0, 0) }, uMelt: { value: 0 }, uDis: { value: 0 } };
   model.traverse((o) => { if (o.isMesh) o.material = superficie(o.material, surfU, quente); });
   const atmoU = { uColor: { value: new THREE.Color(atmoColor) }, uSun: { value: SOL }, uI: { value: 1.35 } };
   g.add(new THREE.Mesh(new THREE.SphereGeometry(1.035, 64, 32), shaderMat(ATMO_FS, atmoU, { vs: SPHERE_VS, ...additive })));
   const heatU = { uDir: { value: new THREE.Vector3(1, 0, 0) }, uHeat: { value: 0 }, uTime: { value: 0 } };
   const heat = new THREE.Mesh(new THREE.SphereGeometry(1.008, 96, 48), shaderMat(HEAT_FS, heatU, { vs: SPHERE_VS, ...additive }));
   model.add(heat); // gira junto com a Terra, as rachaduras ficam presas na crosta
-  const cloudU = { uSol: { value: SOL }, uImp: surfU.uImp, uMelt: surfU.uMelt, uT: { value: 0 }, uSeed: { value: quente ? 7.3 : 1.1 } };
+  const cloudU = { uSol: { value: SOL }, uImp: surfU.uImp, uMelt: surfU.uMelt, uDis: surfU.uDis, uT: { value: 0 }, uSeed: { value: quente ? 7.3 : 1.1 } };
   const nuvens = new THREE.Mesh(new THREE.SphereGeometry(1.012, 96, 48), shaderMat(CLOUD_FS, cloudU, { vs: SPHERE_VS, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }));
   model.add(nuvens);   // giram com a Terra; o ruído anda devagar por cima
   g.userData = { atmoU, heatU, model, surfU, cloudU };
@@ -295,6 +299,13 @@ const fragData = Array.from({ length: FRAG_N }, () => ({
   delay: Math.random() ** 2 * .45,   // saem aos poucos: coisa enorme parece lenta
 }));
 frags.frustumCulled = false; space.add(frags);
+if (E2) {   // destroços como lascas de rocha (blender-physics-sim: pedaços pré-cortados, soltos num quadro marcado), não bolinhas
+  const g = new THREE.DodecahedronGeometry(.045, 0).toNonIndexed(), a = g.attributes.position;
+  const desvio = new Map();
+  for (let q = 0; q < a.count; q++) { const key = [a.getX(q), a.getY(q), a.getZ(q)].map((x) => x.toFixed(4)).join(); if (!desvio.has(key)) desvio.set(key, .7 + Math.random() * .6); a.setXYZ(q, a.getX(q) * desvio.get(key), a.getY(q) * desvio.get(key) * .72, a.getZ(q) * desvio.get(key)); }
+  g.computeVertexNormals(); frags.geometry.dispose(); frags.geometry = g;
+  fragData.forEach((d) => { d.dims = new THREE.Vector3(.6 + Math.random() * .9, .4 + Math.random() * .6, .6 + Math.random() * .9); });
+}
 // cada pedaço esfria: branco quente → laranja → vermelho-escuro → rocha (~3 s); a cor vira emissão (e brilho no bloom)
 const fragCor = new THREE.Color();
 for (let j = 0; j < FRAG_N; j++) frags.setColorAt(j, fragCor.setRGB(1, 1, 1));
@@ -343,6 +354,8 @@ ground.add(gSun);
 
 // ---------------------------------------------------------------- estado
 const state = { p: 0, m: 0 };
+let fx2 = null;   // efeitos da etapa 2 (só com ?etapa2=1)
+const RITMO = { 0: 0, 1: .6, 2: .3, 3: .45, 4: .8, 5: 1 };   // relâmpagos por cenário: o lago fica calmo
 let earthA, earthB, earthSky, chao3d, mont, tImp = null, ready = false, axis = new THREE.Vector3(1, 0, 0), baseZ = 8.5, lastBeat = -1;
 const caps = [...document.querySelectorAll('#incCaps li')];
 let monCaps = [], lastStep = -1, mapa = null;
@@ -423,6 +436,13 @@ function medir(agora) {
 const somBtn = $('somBtn');
 somBtn?.addEventListener('click', () => { const on = som.alternar(); somBtn.setAttribute('aria-pressed', String(on)); somBtn.textContent = on ? 'Som: ligado' : 'Som: desligado'; });
 
+// relâmpagos do céu no chão (etapa 2); com "reduzidos", mais raros e fracos
+function ceuDe(t, gType) {
+  if (reduce) return { v: 0, lado: 0 };
+  const c = fx2.tempestade.passo(t, RITMO[gType] * (calmo.on ? .4 : 1));
+  if (calmo.on) c.v = Math.min(c.v, .35);
+  return c;
+}
 function frame() {
   const t = (performance.now() - t0) / 1000;
   medir(performance.now());
@@ -434,6 +454,7 @@ function frame() {
 
   if (i !== lastBeat) {
     caps.forEach((li) => li.classList.toggle('is-on', +li.dataset.b === i));
+    if (fx2 && lastBeat >= 0) fx2.corte = t;   // corte: separação de cor pela velocidade, some sozinha
     lastBeat = i;
   }
 
@@ -443,6 +464,7 @@ function frame() {
   // ----- mapa: o planeta pronto, girado pela pessoa
   if (mapa?.ativo()) {
     for (const o of [earthA, earthB, portal, contactGlow, ...trails, ...arcs, ...flashes]) o.visible = false;
+    fx2?.esconder();
     frags.visible = false; hud.classList.remove('is-on'); count.classList.remove('is-on');
     mapa.frame(t); som.atualizar(.12);
     bgU.uTime.value = t; bgU.uDark.value = 0;
@@ -454,6 +476,7 @@ function frame() {
   section.classList.toggle('is-done', state.m > 0);
   if (state.m > 0 && mont) {
     for (const o of [earthA, earthB, portal, contactGlow, ...trails, ...arcs, ...flashes]) o.visible = false;
+    fx2?.esconder();
     frags.visible = state.m < .06; frags.scale.setScalar(Math.max(.001, 1 - state.m / .06));   // destroços caem no núcleo
     hud.classList.remove('is-on'); count.classList.remove('is-on');
     const s = mont.render(state.m, t, baseZ);
@@ -465,7 +488,8 @@ function frame() {
   }
   mont?.esconder(); frags.scale.setScalar(1); lastStep = -1;
 
-  if (kind === 'ground' && CHAO_3D[gType] && chao3d.render(CHAO_3D[gType], t, k, reduce)) {
+  if (kind === 'ground' && CHAO_3D[gType] && chao3d.render(CHAO_3D[gType], t, k, reduce, fx2 && ceuDe(t, gType))) {
+    fx2?.esconder();
     hud.classList.remove('is-on');
     requestAnimationFrame(frame); return;
   }
@@ -487,11 +511,13 @@ function frame() {
   // contato (cenas 13 e 14) corre no relógio, não na rolagem: 3 s de contagem, 1 s parado, impacto com tremor curto.
   // Rolar para trás antes do contato zera; depois do impacto, a cena 15 volta a seguir a rolagem.
   if (i < 12) tImp = null; else if (tImp === null) tImp = i >= 14 ? t - 99 : t;
-  const ti = tImp === null ? 0 : t - tImp, imp = THREE.MathUtils.clamp((ti - 4) / 1.4, 0, 1);
+  const tiReal = tImp === null ? 0 : t - tImp;
+  // pausa no contato (game-feel, impacto grande: 0,12 s): tudo para junto, depois segue
+  const ti = fx2 && !reduce && tiReal > 4 ? Math.max(4, tiReal - .12) : tiReal, imp = THREE.MathUtils.clamp((ti - 4) / 1.4, 0, 1);
   const n = (i === 12 || i === 13) && ti < 3 ? 3 - Math.floor(ti) : 0;
   count.textContent = n || ''; count.classList.toggle('is-on', n > 0);
-  if (n && n !== ultimoN) som.tique();
-  if (tiAntes < 4 && ti >= 4 && i < 14) som.impacto();
+  if (n && n !== ultimoN) { som.tique(); fx2?.sentir.bater(.15); }
+  if (tiAntes < 4 && ti >= 4 && i < 14) { som.impacto(); fx2?.sentir.bater(1); fx2?.sentir.clarear(1); }
   ultimoN = n; tiAntes = ti;
   som.atualizar(Math.min(1, p / .7), ti >= 3 && ti < 4 && i < 14 ? 1 : 0);
   const sep = sepAt(p);
@@ -532,14 +558,22 @@ function frame() {
 
   // fusão final
   const merge = i === 14 ? ease(k) : 0;
-  earthA.scale.setScalar(1 - merge * .9);
-  earthB.scale.setScalar(bScale * (1 - merge * .9));
+  // etapa 2: em vez de encolher, as Terras se desfazem em grãos que caem no núcleo, pelo tempo da cena
+  const dis = fx2 && !reduce ? THREE.MathUtils.clamp(merge * 1.7, 0, 1) : 0;
+  const encolhe = dis ? .25 : .9;
+  earthA.scale.setScalar(1 - merge * encolhe);
+  earthB.scale.setScalar(bScale * (1 - merge * encolhe));
+  if (fx2) [earthA, earthB].forEach((E, j) => {
+    E.userData.surfU.uDis.value = dis; E.userData.atmoU.uI.value = 1.35 * (1 - dis);
+    const g = fx2.graos[j].u; g.uDis.value = dis; g.uImp.value.copy(E.userData.surfU.uImp.value); g.uCentro.value.copy(E.position); g.uRaio.value = E.scale.x;
+    fx2.graos[j].pts.visible = dis > 0;
+  });
   // a Terra que chega se estica na direção do choque nos últimos instantes (maré)
   const est = reduce ? 0 : i === 11 ? .16 * ease(k) : i === 12 || i === 13 ? .16 * (1 - ease(imp)) : 0;
   if (est) earthB.scale.multiply(estica.set(1, 1, 1).addScaledVector(eixoAbs.set(Math.abs(axis.x), Math.abs(axis.y), 0), est).addScaledVector(eixoAbs.set(1 - Math.abs(axis.x), 1 - Math.abs(axis.y), 1), -est * .45));
-  earthA.visible = merge < .97;
-  earthB.visible = earthB.visible && merge < .97;
-  const mScale = i < 12 ? 0 : i < 14 ? ease(imp) * .9 : (k < .7 ? .9 + merge * .9 : 1.7 - (k - .7) / .3 * 1.1);
+  earthA.visible = merge < .97 && dis < .99;
+  earthB.visible = earthB.visible && merge < .97 && dis < .99;
+  const mScale = i < 12 ? 0 : i < 14 ? ease(imp) * .9 : (k < .7 ? .9 + merge * (dis ? .45 : .9) : (dis ? 1.215 : 1.7) - (k - .7) / .3 * (dis ? .615 : 1.1));   // etapa 2: o núcleo cresce devagar para os grãos aparecerem
   magma.visible = fireRing.visible = mScale > .01;
   magma.scale.setScalar(Math.max(mScale, .001));
   // o corpo fundido balança (achatado ↔ esticado) e acalma em ~5 s
@@ -566,9 +600,19 @@ function frame() {
 
   // arcos (cenas 8, 10, 12)
   const arcI = i === 7 ? .5 * k : i === 9 ? .5 + .5 * k : i === 11 ? 1 - k * .5 : 0;
+  let liga = 0;
+  if (fx2) {   // raios em árvore: 1 a 3 canais entre as superfícies, forma presa por alguns ticks
+    const pares = [];
+    for (let q = 0; q < 1 + Math.round(arcI * 2); q++) {
+      const off = new THREE.Vector3().randomDirection().multiplyScalar(.35);
+      pares.push([posA.clone().addScaledVector(axis, .97).add(off), posB.clone().addScaledVector(axis, -.97).add(off.clone().multiplyScalar(.8))]);
+    }
+    liga = fx2.raios.passo(t, pares, arcI * (calmo.on ? .6 : 1)) || 0;
+    if (liga && arcI > .3) fx2.sentir.bater(.12);
+  }
   arcs.forEach((l) => {
     l.material.opacity = arcI * (.4 + Math.random() * .6);
-    l.visible = arcI > 0;
+    l.visible = arcI > 0 && !fx2;
     if (!l.visible) return;
     const a = posA.clone().addScaledVector(axis, .98), b = posB.clone().addScaledVector(axis, -.98);
     const off = new THREE.Vector3().randomDirection().multiplyScalar(.5);
@@ -584,7 +628,7 @@ function frame() {
   });
 
   // brilho no ponto de contato
-  const cg = Math.max(heat * 1.6, arcI * .5) * (i >= 14 ? 1 - merge : 1);
+  const cg = Math.max(heat * 1.6, arcI * (.5 + liga * .6)) * (i >= 14 ? 1 - merge : 1);
   contactGlow.visible = cg > .01;
   contactGlow.position.set(0, 0, .3);
   contactGlow.scale.setScalar(cg * 2.2 * (.9 + .1 * Math.sin(t * 20)));
@@ -600,6 +644,7 @@ function frame() {
       dummy.position.copy(d.dir).multiplyScalar(Math.max(0, dist));
       dummy.rotation.set(d.spin.x * tt, d.spin.y * tt, d.spin.z * tt);
       dummy.scale.setScalar(tt > 0 ? d.size * Math.max(0, 1 - Math.max(0, fragT - 1.2)) : 0);
+      if (d.dims) dummy.scale.multiply(d.dims);
       dummy.updateMatrix(); frags.setMatrixAt(j, dummy.matrix); frags.setColorAt(j, esfria(tt * 2.2 - fragData[j].delay));
     });
     frags.instanceMatrix.needsUpdate = true; frags.instanceColor.needsUpdate = true;
@@ -627,7 +672,13 @@ function frame() {
   cam.position.set(0, (i === 12 || i === 13) && imp === 0 ? .4 * ease(Math.min(1, ti / 3)) : 0, z);
   // tremor: chega 0,2 s depois do clarão (como o som) e morre aos poucos, em vez de sacudida aleatória
   const ts = ti - 4.2, shake = reduce ? 0 : i === 11 ? .04 * k : ts > 0 && ts < 1.6 && i < 14 ? .16 * Math.exp(-ts * 2.6) : 0;
-  cam.position.x += Math.sin(t * 41) * shake; cam.position.y += Math.cos(t * 33) * shake * .8;
+  let abalo = shake * 5;
+  if (fx2) {   // tremor por trauma (game-feel) no lugar do tremor fixo; o corte soma uma separação de cor que some em ~0,3 s
+    const o = fx2.sentir.passo(t), corte = reduce ? 0 : Math.exp(-(t - fx2.corte) * 9) * (calmo.on ? .4 : 1);
+    cam.position.x += o.x + (i === 11 ? Math.sin(t * 41) * shake : 0); cam.position.y += o.y;
+    cam.fov = 35 * (1 - (calmo.on ? 0 : .05) * corte); cam.updateProjectionMatrix();   // pequeno empurrão no corte
+    abalo = o.forca * 3 + corte * 2.5;
+  } else { cam.position.x += Math.sin(t * 41) * shake; cam.position.y += Math.cos(t * 33) * shake * .8; }
   cam.lookAt(0, 0, 0);
 
   // HUD da distância
@@ -635,7 +686,7 @@ function frame() {
   hud.classList.toggle('is-on', showHud);
   if (showHud) km.textContent = fmt.format(Math.round(Math.max(0, (sep - 2) / 2.4) * 384400)) + ' km';
 
-  desenhar(t, shake * 5);   // a aberração cresce com o tremor
+  desenhar(t, abalo);   // a aberração cresce com o tremor
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -709,6 +760,13 @@ new GLTFLoader().load(`assets/models/terra-${low ? 1024 : 2048}.glb`, (gltf) => 
   earthSky.renderOrder = 1;
   space.add(earthA, earthB);
   ground.add(earthSky);
+  if (E2) {
+    const N = reduce ? 0 : low ? 6000 : 16000;
+    fx2 = { sentir: criarSentir($('incCanvas')), raios: criarRaios(space), tempestade: criarTempestade(), corte: -9,
+      graos: [criarGraos(N), criarGraos(N)], esconder() { this.raios.linhas.visible = false; this.graos.forEach((g) => (g.pts.visible = false)); } };
+    fx2.graos.forEach((g) => { g.u.uPx.value = low ? 3 : 2.2; space.add(g.pts); });
+    botaoCalmo(somBtn);
+  }
   chao3d = criarChao(renderer, makeEarth(wrap(), 0xff7a5a), low);
   chao3d.resize(innerWidth / innerHeight);
   ready = true;

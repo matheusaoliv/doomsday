@@ -5,14 +5,15 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import './harbour-water.js';   // água com reflexo pela profundidade e ondas em camadas (skill 3d-harbour-water)
+import './harbour-water.js';
+import { margem } from './margem.js';   // água com reflexo pela profundidade e ondas em camadas (skill 3d-harbour-water)
 
 const AGUA = 9;                       // altura da água do lago (tools/blender/lago/montar.py: AGUA)
 const EARTH_DIR = new THREE.Vector3(.38, .44, -1).normalize();   // de onde vem a outra Terra (alto, à direita)
 const EARTH_DIR_EMPE = new THREE.Vector3(.18, .44, -1).normalize(); // em pé a tela é estreita: mais perto do centro
 
 const SKY_VS = `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); gl_Position.z = gl_Position.w; }`;
-const SKY_FS = `uniform vec3 uE, uFog, uTop; uniform float uTime, uGlow; varying vec3 vDir;
+const SKY_FS = `uniform vec3 uE, uFog, uTop; uniform float uTime, uGlow, uRaio; varying vec3 vDir;
   float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
   void main(){ vec3 d = normalize(vDir);
     float up = clamp(d.y, 0., 1.), g = max(dot(d, uE), 0.);
@@ -21,6 +22,7 @@ const SKY_FS = `uniform vec3 uE, uFog, uTop; uniform float uTime, uGlow; varying
     vec2 q = floor(vec2(atan(d.x, d.z), d.y) * 420.);
     float s = step(.9975, h(q)) * smoothstep(.05, .4, up) * (1. - pow(g, 4.));
     c += s * (.6 + .4 * sin(uTime * 2. + h(q) * 40.));
+    c *= 1. + uRaio * .8;   // relâmpago: multiplica o céu
     gl_FragColor = vec4(c, 1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -95,7 +97,7 @@ function base(o) {
   scene.fog = new THREE.Fog(o.fog, o.near, o.far);
   const cam = new THREE.PerspectiveCamera(42, 1, 1, 14000);
   const skyU = { uE: { value: o.dir[0] }, uFog: { value: new THREE.Color(o.fog) }, uTop: { value: new THREE.Color(o.top ?? 0x030409) },
-    uTime: { value: 0 }, uGlow: { value: o.glow ?? 1 } };
+    uTime: { value: 0 }, uGlow: { value: o.glow ?? 1 }, uRaio: { value: 0 } };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(12000, 32, 16),
     new THREE.ShaderMaterial({ vertexShader: SKY_VS, fragmentShader: SKY_FS, uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false }));
   sky.renderOrder = -1;
@@ -104,8 +106,9 @@ function base(o) {
   red.position.copy(o.dir[0]).multiplyScalar(500);
   const sol = new THREE.DirectionalLight(0xffd8b0, o.sol ?? .6);
   sol.position.copy(o.solPos ?? v3(-900, 100, 180));
-  scene.add(red, sol);
-  return { scene, cam, skyU, o, rails: {}, look: v3(0, 0, 0), update() {} };
+  const raio = new THREE.DirectionalLight(0xe8eeff, 0);   // luz só do relâmpago (threejs-weather): não mexe na luz da cena
+  scene.add(red, sol, raio);
+  return { scene, cam, skyU, raio, o, rails: {}, look: v3(0, 0, 0), update() {} };
 }
 
 // altura do chão de um modelo (raio de cima para baixo)
@@ -127,7 +130,7 @@ function lago(low, pronto) {
   agua.setWeather(.6, 0);                       // vento médio, sem chuva: o lago é parado
   c.scene.add(agua.mesh);
   loader.load('assets/models/lago.glb', (gltf) => {
-    c.scene.add(gltf.scene); fosco(gltf.scene);
+    c.scene.add(gltf.scene); fosco(gltf.scene); margem(gltf.scene, AGUA);   // lama molhada → cascalho → grama
     const janela = achar(gltf.scene, 'Janela'), cabana = centro(achar(gltf.scene, 'Cabana'));
     const chao = medidor(gltf.scene, AGUA), p = (dx, dz, alt) => chao(cabana.x + dx, cabana.z + dz, alt);
     // deitado, a cabana fica no terço esquerdo; em pé, perto do centro (a tela é estreita)
@@ -279,7 +282,7 @@ export function criarChao(renderer, earth, low) {
   return {
     resize(a) { aspect = a; },
     // devolve false se a cena ainda não carregou (quem chama desenha a versão antiga)
-    render(nome, t, k, still) {
+    render(nome, t, k, still, ceu) {
       const c = cenas[nome];
       if (!c) return false;
       const e = still ? .5 : k * k * (3 - 2 * k), empe = aspect < 1;
@@ -293,6 +296,9 @@ export function criarChao(renderer, earth, low) {
       earth.scale.setScalar(480 + 90 * e);                 // chega mais perto durante a cena
       earth.userData.model.rotation.y = t * .01 + 2;
       c.skyU.uE.value = dir; c.skyU.uTime.value = t;
+      const rv = ceu ? ceu.v : 0;   // relâmpago (etapa 2)
+      c.skyU.uRaio.value = rv; c.raio.intensity = rv * 3.2;
+      if (ceu) c.raio.position.set(ceu.lado * 600, 900, -400).add(c.cam.position);
       c.update(t, e, nome);
       renderer.render(c.scene, c.cam);
       return true;
