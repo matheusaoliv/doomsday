@@ -126,6 +126,8 @@ function medidor(root, minimo = -1e9) {
   const ray = new THREE.Raycaster(), down = v3(0, -1, 0);
   return (x, z, alt) => { ray.set(v3(x, 3000, z), down); const h = ray.intersectObject(root, true)[0]; return v3(x, Math.max(h ? h.point.y : 0, minimo) + alt, z); };
 }
+// o GLTFLoader pode clonar um material por malha (UV, cor por vértice): todos os clones com esse nome
+const todos = (root, nome) => { const r = new Set(); root.traverse((o) => { if (o.isMesh && o.material.name === nome) r.add(o.material); }); return [...r]; };
 const achar = (root, nome) => { let r; root.traverse((o) => { if (o.isMesh && o.material.name === nome) r = o; }); return r; };
 const centro = (o) => new THREE.Box3().setFromObject(o).getCenter(v3());
 
@@ -260,17 +262,14 @@ function cidade(low, pronto) {
       // chão de rua: asfalto com remendos, calçada com juntas a cada 1,5 m e a poça de luz de cada poste (x ±12,6, a cada 30 m)
       const poca = `float fz = vWp.z - 340., kz = fz - 30. * floor(fz / 30. + .5), ax = abs(vWp.x) - 12.6;
         totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .7, .42) * 3.5 * exp(-(ax * ax + kz * kz) / 45.) * step(-545., vWp.z) * step(vWp.z, 355.);`;
-      const rua = achar(gltf.scene, 'Rua');
-      if (rua) injetar(rua.material, {}, '', `diffuseColor.rgb *= (.85 + .3 * vn(vWp.xz * .15)) * (.85 + .3 * vn(vWp.xz * 5.)); roughnessFactor = .94; /* fosco: brilhando, o asfalto virava espelho vermelho do céu */ ${poca}`);
-      for (const nome of ['Calcada', 'MeioFio']) {
-        const m = achar(gltf.scene, nome); if (!m) continue;
-        injetar(m.material, {}, '', `vec2 lj = abs(fract(vWp.xz / 1.5) - .5); float fw = fwidth(vWp.x) * 3.;
+      for (const m of todos(gltf.scene, 'Rua')) injetar(m, {}, '', `diffuseColor.rgb *= (.85 + .3 * vn(vWp.xz * .15)) * (.85 + .3 * vn(vWp.xz * 5.)); roughnessFactor = .94; /* fosco: brilhando, o asfalto virava espelho vermelho do céu */ ${poca}`);
+      for (const m of [...todos(gltf.scene, 'Calcada'), ...todos(gltf.scene, 'MeioFio')]) {
+        injetar(m, {}, '', `vec2 lj = abs(fract(vWp.xz / 1.5) - .5); float fw = fwidth(vWp.x) * 3.;
           float junta = mix(smoothstep(.44, .47, max(lj.x, lj.y)), .1, clamp(fw, 0., 1.));
           diffuseColor.rgb *= (1. - .45 * junta) * (.8 + .4 * vn(vWp.xz * .5)); ${poca}`);
       }
       // vitrines: algumas lojas ainda acesas, com caixilho a cada 3 m e a faixa do letreiro escura em cima
-      const vit = achar(gltf.scene, 'Vitrine');
-      if (vit) injetar(vit.material, {}, '', `vec3 n = normalize(vWn); float lado = abs(n.x) > abs(n.z) ? vWp.z : vWp.x;
+      for (const m of todos(gltf.scene, 'Vitrine')) injetar(m, {}, '', `vec3 n = normalize(vWn); float lado = abs(n.x) > abs(n.z) ? vWp.z : vWp.x;
         float loja = step(.4, hs(floor(vWp.xz / 9.))), caix = step(.08, fract(lado / 3.)) * step(.5, vWp.y) * step(vWp.y, 3.);
         totalEmissiveRadiance += mix(vec3(1., .78, .5), vec3(.75, .88, 1.), step(.75, hs(floor(vWp.xz / 9.) + 2.))) * .55 * loja * caix * (1. - step(.5, abs(n.y)));`);
     }
@@ -285,14 +284,17 @@ function cidade(low, pronto) {
     brasas.visible = false;
     c.scene.add(ped, brasas);
     let gente = null;
+    const L = low ? 360 : 560;   // trecho de calçada perto da câmera (no celular, mais curto: mais gente à vista)
     const corpo = E9 && gltf.scene.getObjectByName('Pessoa'), perna = E9 && gltf.scene.getObjectByName('Perna');   // pelo nome do objeto: o otimizador junta os dois materiais iguais
     if (corpo && perna) {
       corpo.visible = perna.visible = false; gltf.scene.updateMatrixWorld(true);
       const geo = (o) => o.geometry.clone().applyMatrix4(o.matrixWorld);   // o meshopt guarda a escala de quantização no nó, não na malha
       const N = low ? 50 : 150, mat = new THREE.MeshStandardMaterial({ roughness: .9 });
+      // luz das vitrines e dos postes nas roupas: sem ela, a luz vermelha da noite deixa todo mundo preto
+      mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .86, .7) * .55;'); };
       const ic = new THREE.InstancedMesh(geo(corpo), mat, N), ip = new THREE.InstancedMesh(geo(perna), mat, 2 * N);
-      const ROUPA = [0x2a2f3a, 0x5a2a24, 0x6b6656, 0x1c1c1e, 0x3d4a5c, 0x7a6a50, 0x9a9890, 0x2e3b2a, 0x7c3a2a], CALCA = [0x1a1c22, 0x2b3447, 0x3a3328, 0x111111];
-      const P = Array.from({ length: N }, (_, i) => ({ x: (i % 2 ? 1 : -1) * (14.2 + Math.random() * 5.2), z0: Math.random() * 560, v: .9 + Math.random() * .7,
+      const ROUPA = [0x3b5b8c, 0xa8342a, 0xc9b98f, 0x2a2a2e, 0x5f7f5a, 0xd9d4c7, 0x8a5a9a, 0xd08a2e, 0x4a7fa8, 0x9c3e5c], CALCA = [0x2b3447, 0x1e1e22, 0x4a4036, 0x5a6470];
+      const P = Array.from({ length: N }, (_, i) => ({ x: (i % 2 ? 1 : -1) * (14.2 + Math.random() * 5.2), z0: Math.random() * L, v: .9 + Math.random() * .7,
         d: Math.random() < .5 ? 1 : -1, f: Math.random() * 6.3, s: .9 + Math.random() * .2 }));
       P.forEach((_, i) => { ic.setColorAt(i, new THREE.Color(ROUPA[i % ROUPA.length])); const k = new THREE.Color(CALCA[(i * 7) % CALCA.length]); ip.setColorAt(2 * i, k); ip.setColorAt(2 * i + 1, k); });
       ic.frustumCulled = ip.frustumCulled = false;   // a esfera de corte seria calculada com todas na origem
@@ -301,7 +303,7 @@ function cidade(low, pronto) {
     const andar = (t) => {   // passo de ~0,75 m: as pernas giram no quadril, o corpo sobe um pouco a cada passada
       const { ic, ip, P, q, qy, qz, eixoY, eixoZ, o } = gente;
       P.forEach((p, i) => {
-        const z = -200 + (((p.z0 + p.d * p.v * t) % 560) + 560) % 560, ph = p.f + t * p.v * 4.2, sw = Math.sin(ph) * .45;
+        const z = 360 - L + (((p.z0 + p.d * p.v * t) % L) + L) % L, ph = p.f + t * p.v * 4.2, sw = Math.sin(ph) * .45;
         qy.setFromAxisAngle(eixoY, -p.d * Math.PI / 2);
         pos.set(p.x, .16 + .85 * p.s + .025 * Math.abs(Math.cos(ph)), z); esc.set(p.s, p.s, p.s);
         ic.setMatrixAt(i, m4.compose(pos, qy, esc));
@@ -314,7 +316,7 @@ function cidade(low, pronto) {
       ic.instanceMatrix.needsUpdate = ip.instanceMatrix.needsUpdate = true;
     };
     const variantes = {
-      cidade: E9 ? { rails: { deitado: [p(-8, 372, 1.6), p(-7, 350, 1.6)], empe: [p(-6, 372, 1.6), p(-6, 350, 1.6)] }, look: v3(10, 110, -1000) }   // na faixa da esquerda: vê a calçada, as lojas e quem passa
+      cidade: E9 ? { rails: { deitado: [p(-8, 372, 1.6), p(-7, 350, 1.6)], empe: [p(-11.6, 372, 1.6), p(-11.2, 350, 1.6)] }, look: v3(10, 110, -1000) }   // em pé: junto ao meio-fio, a calçada e quem anda nela entram na tela estreita   // na faixa da esquerda: vê a calçada, as lojas e quem passa
         : { rails: { deitado: [p(-4, 372, 1.7), p(-3, 352, 1.7)], empe: [p(-2, 372, 1.7), p(-2, 352, 1.7)] }, look: v3(0, 120, -1000) },
       'cidade-sobe': { rails: { deitado: [p(-30, 200, 2), p(-26, 180, 2)], empe: [p(-12, 200, 2), p(-10, 182, 2)] }, look: v3(30, 560, -700),
         dir: [dirN(.1, .78, -1), dirN(.04, .85, -1)] },

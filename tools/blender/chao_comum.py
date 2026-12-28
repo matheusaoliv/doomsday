@@ -59,12 +59,12 @@ def chao_em(ob, x, y):
     return loc.z + ob.location.z if hit else 0.0
 
 
-def exportar(caminho, salvar_blend=None):
+def exportar(caminho, salvar_blend=None, uv=False):   # uv=True para modelos com textura (carros do Car Kit)
     if salvar_blend:
         bpy.ops.wm.save_as_mainfile(filepath=salvar_blend, copy=True)
     for ob in bpy.data.objects:
         ob.select_set(ob.type == "MESH" and ob.visible_get() and not ob.name.startswith("Proto"))
     bpy.ops.export_scene.gltf(filepath=caminho, export_format="GLB", use_selection=True, export_apply=True,
                               export_attributes=False, export_vertex_color="ACTIVE", export_normals=True,
-                              export_texcoords=False, export_materials="EXPORT", export_cameras=False, export_lights=False)
+                              export_texcoords=uv, export_materials="EXPORT", export_cameras=False, export_lights=False)
     print("EXPORTADO", caminho)

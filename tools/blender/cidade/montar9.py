@@ -2,7 +2,8 @@
 faixas pintadas, faixas de pedestre, semáforos, térreo com vitrine e marquise, cornija no alto e caixas e caixas d'água nos telhados.
 Também: quarteirões da avenida colados na calçada, meio-fio de granito, carros em 3D (desenho próprio, sem marca)
 e as peças de uma pessoa genérica sem rosto (Pessoa e Perna), que o navegador repete andando nas calçadas.
-Uso: blender -b tools/blender/cidade/cidade.blend -P tools/blender/cidade/montar9.py -- saida.glb [cel]
+Carros: modelos do Kenney Car Kit 3.1 (CC0, kenney.nl), passados com --kit <pasta "GLB format" do pacote>.
+Uso: blender -b tools/blender/cidade/cidade.blend -P tools/blender/cidade/montar9.py -- saida.glb [cel] --kit PASTA
 
 Cidade: quarteirões com prédios em volumes (base, torre e recuo), topos quebrados, avenida com carros parados e postes.
 As janelas acesas e as marcas de queimado são desenhadas no navegador (assets/js/chao.js). Comandos em README.md."""
@@ -13,6 +14,7 @@ from chao_comum import material, caixa, pintar, exportar
 
 args = sys.argv[sys.argv.index("--") + 1:]
 out, CEL = args[0], "cel" in args[1:]
+KIT = args[args.index("--kit") + 1]
 PERTO = 5 if CEL else 14   # até que quarteirão vão os detalhes de rua e telhado
 rnd = random.Random(8)
 morros = bpy.data.objects["Morros"]
@@ -126,40 +128,49 @@ for gy in range(-4, 6):
         caixa(f"SinalCaixa{gy}{sx}", (sx * 14.2, yy - .2, 5.0), (.45, .3, 1.2), poste)
         caixa(f"SinalLuz{gy}{sx}", (sx * 14.2, yy - .37, 5.35), (.28, .05, .28), verm)
 
-# carros parados tortos na avenida: carroceria, cabine inclinada com vidro, rodas, faróis e lanternas (desenho próprio)
-CORES = [(.5, .52, .55, 1), (.08, .08, .09, 1), (.6, .07, .05, 1), (.75, .74, .7, 1), (.06, .14, .3, 1), (.25, .27, .2, 1)]
-bcar = {i: bmesh.new() for i in range(len(CORES))}
-bvid, broda, bfar, blan = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+# carros parados tortos na avenida: modelos do Car Kit (CC0, sem marca), mais faróis e lanternas acesos
+TIPOS = ("sedan", "suv", "hatchback-sports", "taxi", "van", "sedan-sports", "police", "suv-luxury", "delivery", "ambulance")
+protos = []
+for nome in TIPOS:
+    antes = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(KIT, nome + ".glb"))
+    novos = [o for o in bpy.data.objects if o not in antes]
+    nomes = [o.name for o in novos]                     # o join apaga objetos: guardar os nomes antes
+    malhas = [o for o in novos if o.type == "MESH"]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in malhas:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = malhas[0]
+    bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
+    bpy.ops.object.join()
+    base = bpy.context.object
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)   # frente do carro em -Y, rodas no chão
+    for n in nomes:                                    # sobram os vazios do glTF
+        o = bpy.data.objects.get(n)
+        if o is not None and o is not base:
+            bpy.data.objects.remove(o)
+    base.name = "Proto" + nome                         # "Proto": exportar() deixa de fora; só as cópias vão
+    protos.append(base)
+ESC = 1.45                                             # Car Kit tem 2,6 m de comprimento; 1,45x dá um carro compacto de 3,7 m
+bfar, blan = bmesh.new(), bmesh.new()
 
 def carro(cx, cy, rot, ci, aceso):
+    o = protos[ci].copy()                              # mesma malha, outro lugar
+    bpy.context.scene.collection.objects.link(o)
+    o.name = f"Carro{len(bpy.data.objects)}"
+    o.location, o.rotation_euler, o.scale = (cx, cy, 0), (0, 0, rot + math.pi / 2), (ESC, ESC, ESC)   # gira a frente (-Y) para a direção do carro
     M = Matrix.Translation((cx, cy, 0)) @ Matrix.Rotation(rot, 4, 'Z')
-    long, larg = rnd.uniform(4.1, 4.7), rnd.uniform(1.75, 1.9)
-    r = bmesh.ops.create_cube(bcar[ci], size=1.0, matrix=M @ Matrix.Translation((0, 0, .62)) @ Matrix.Diagonal((long, larg, .62, 1)))
-    for v in r["verts"]:                               # capô e porta-malas mais baixos nas pontas
-        if v.co.z > .8:
-            loc = M.inverted() @ v.co
-            v.co.z -= .12 * (abs(loc.x) / (long / 2)) ** 2
-    c = bmesh.ops.create_cube(bvid, size=1.0, matrix=M @ Matrix.Translation((-.2, 0, 1.17)) @ Matrix.Diagonal((long * .5, larg * .92, .5, 1)))
-    for v in c["verts"]:                               # para-brisa e vidro de trás inclinados
-        loc = M.inverted() @ v.co
-        if loc.z > 1.2:
-            v.co = M @ Vector((loc.x * .62 - .1, loc.y * .94, loc.z))
     for sx in (-1, 1):
         for sy in (-1, 1):
-            bmesh.ops.create_cone(broda, cap_ends=True, segments=10, radius1=.34, radius2=.34, depth=.24,
-                                  matrix=M @ Matrix.Translation((sx * long * .33, sy * (larg / 2 - .08), .34)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
-            alvo = bfar if (sx > 0 and aceso) else blan
             if sx < 0 or aceso:
-                caixa_bm(alvo, *(M @ Vector((sx * (long / 2 + .01), sy * (larg / 2 - .3), .78)))[:3], .04, .35, .14, rot)
+                caixa_bm(bfar if sx > 0 else blan, *(M @ Vector((sx * 1.86, sy * .55, .62)))[:3], .04, .3, .12, rot)
 
 for i in range(26):
     cy = -320 + i * 13 + rnd.uniform(-3, 3)
     cx = rnd.choice((-7, -3.5, 3.5, 7)) + rnd.uniform(-.8, .8)
     rot = math.pi / 2 + rnd.uniform(-.35, .35)
-    carro(cx, cy, rot, rnd.randrange(len(CORES)), rnd.random() < .5)
-mats = [(f"Lata{i}", bcar[i], material(f"Lata{i}", CORES[i], rug=.3)) for i in range(len(CORES))]
-mats += [("Vidros", bvid, material("VidroCarro", (.015, .02, .025, 1), rug=.08)), ("Rodas", broda, material("Pneu", (.02, .02, .02, 1), rug=.9)),
-         ("Farois", bfar, material("Farol", (1, .85, .6, 1), emissao=6)), ("Lanternas", blan, material("Lanterna", (.9, .05, .03, 1), emissao=2))]
+    carro(cx, cy, rot, rnd.randrange(len(TIPOS)), rnd.random() < .5)
+mats = [("Farois", bfar, material("Farol", (1, .85, .6, 1), emissao=6)), ("Lanternas", blan, material("Lanterna", (.9, .05, .03, 1), emissao=2))]
 for nome, b, mt in mats:
     m4 = bpy.data.meshes.new(nome); b.to_mesh(m4); b.free()
     o4 = bpy.data.objects.new(nome, m4); bpy.context.scene.collection.objects.link(o4); m4.materials.append(mt)
@@ -189,4 +200,4 @@ for i in range(30):
         caixa(f"Poste{i}{sx}", (sx, y, 4.5), (.25, .25, 9), poste)
         caixa(f"Lamp{i}{sx}", (sx * .9, y, 9), (1.4, .5, .25), lampada)
 print("PREDIOS", len(me.polygons), "QUEBRADOS", quebrados)
-exportar(out)   # não salva o .blend: a cena original fica como está
+exportar(out, uv=True)   # uv: a textura de cores do Car Kit; não salva o .blend: a cena original fica como está
