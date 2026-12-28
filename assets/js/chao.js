@@ -31,8 +31,8 @@ const SKY_FS = `uniform vec3 uE, uFog, uTop; uniform float uTime, uGlow, uRaio; 
 
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-// etapa 5 (em teste: ?etapa5=1): no celular, cenários simplificados (cerca de 30% dos triângulos, metade do peso)
-const E5 = new URLSearchParams(location.search).get('etapa5') === '1';
+// etapa 5: no celular, cenários simplificados (cerca de 30% dos triângulos, metade do peso)
+const E5 = new URLSearchParams(location.search).get('etapa5') !== '0';   // etapa 5 ligada
 const modelo = (n, low) => `assets/models/${n}${E5 && low ? '-cel' : ''}.glb`;
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const dirN = (x, y, z) => v3(x, y, z).normalize();

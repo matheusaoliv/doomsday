@@ -168,7 +168,7 @@ export function criarGraos(N) {
 // ---------------------------------------------------------------- relâmpagos no céu do chão (threejs-weather)
 // luz própria, vários pulsos por descarga (líder + 2–3 retornos), cada um com queda exponencial; muda de lado a cada uma
 export function criarTempestade() {
-  let pulsos = [], idade = 0, proxima = 1.5, lado = 1, antes = 0;
+  let pulsos = [], idade = 0, proxima = 1.5, lado = 1, antes = 0, novo = 0, perto0 = 0;
   return {
     passo(t, ritmo) {   // ritmo 0 = nada, 1 = tempestade
       const dt = Math.min(.1, Math.max(0, t - antes)); antes = t; idade += dt;
@@ -176,11 +176,12 @@ export function criarTempestade() {
         const perto = Math.random(), s = .42 + perto * .58;
         pulsos = [{ t: 0, a: s }]; let tt = 0;
         for (let q = 0, n = 1 + (Math.random() * 2.6 | 0); q < n; q++) { tt += .05 + Math.random() * .14; pulsos.push({ t: tt, a: s * (.3 + Math.random() * .65) }); }
-        idade = 0; lado = (Math.random() - .5) * 2; proxima = 1.2 + Math.random() * 3.5;
+        idade = 0; lado = (Math.random() - .5) * 2; proxima = 1.2 + Math.random() * 3.5; novo = s; perto0 = perto;
       }
       let v = 0;
       for (const p of pulsos) if (idade >= p.t) v += p.a * Math.exp(-(idade - p.t) / .085);
-      return { v: Math.min(1.4, v), lado };
+      const n = novo; novo = 0;   // novo: força do relâmpago que nasceu neste quadro (para o trovão)
+      return { v: Math.min(1.4, v), lado, novo: n, perto: perto0 };
     },
   };
 }

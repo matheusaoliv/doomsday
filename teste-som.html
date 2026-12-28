@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste — som do Battleworld (etapa 6)</title>
+<style>
+  body { margin: 0; padding: 16px; background: #0b0f0d; color: #e8efe9; font: 14px/1.4 system-ui, sans-serif; }
+  h1 { font-size: 18px; margin: 0 0 4px; } p { margin: 0 0 12px; color: #9fb0a6; }
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+  figure { margin: 0; padding: 10px; border-radius: 10px; background: #141b18; }
+  figcaption { display: flex; justify-content: space-between; gap: 8px; font: 600 13px/1.2 ui-monospace, monospace; margin-bottom: 6px; }
+  figcaption span { color: #9fb0a6; font-weight: 400; } canvas { display: block; width: 100%; height: auto; border-radius: 6px; }
+  button { margin-top: 6px; min-height: 36px; padding: 0 12px; border: 1px solid #3a4a42; border-radius: 8px; background: #1c2622; color: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Som do Battleworld — etapa 6</h1>
+<p>Cada som é gravado fora do tempo real com as mesmas receitas do site. Em cima, a forma da onda; embaixo, o espectro (grave embaixo, agudo em cima). Nada é baixado: tudo é feito pelo navegador.</p>
+<div class="grade" id="grade"></div>
+<script type="module">
+import { SONS, ESTADOS, montarAmbiente } from './assets/js/som.js';
+const SR = 22050;
+const limitador = (c) => { const l = c.createDynamicsCompressor(); l.threshold.value = -10; l.knee.value = 6; l.ratio.value = 12; l.attack.value = .003; l.release.value = .25; l.connect(c.destination); const m = c.createGain(); m.gain.value = .5; m.connect(l); return m; };
+
+async function gravar(seg, monta) { const c = new OfflineAudioContext(1, Math.ceil(SR * seg), SR); monta(c, limitador(c)); return (await c.startRendering()).getChannelData(0); }
+
+function wav(d) {   // PCM 16 bits, mono
+  const b = new ArrayBuffer(44 + d.length * 2), v = new DataView(b), s = (o, t) => [...t].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)));
+  s(0, 'RIFF'); v.setUint32(4, 36 + d.length * 2, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, SR, true); v.setUint32(28, SR * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, d.length * 2, true);
+  for (let i = 0; i < d.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true);
+  return new Blob([b], { type: 'audio/wav' });
+}
+
+function desenhar(cv, d) {   // onda (topo) + espectro por FFT simples (base)
+  const W = cv.width = 640, H = cv.height = 260, g = cv.getContext('2d'), h1 = 90;
+  g.fillStyle = '#0b0f0d'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#5dffa8'; g.beginPath();
+  for (let x = 0; x < W; x++) { const a = Math.floor(x * d.length / W), b = Math.floor((x + 1) * d.length / W); let mn = 0, mx = 0; for (let i = a; i < b; i++) { mn = Math.min(mn, d[i]); mx = Math.max(mx, d[i]); } g.moveTo(x + .5, h1 / 2 - mx * h1 / 2); g.lineTo(x + .5, h1 / 2 - mn * h1 / 2 + .5); }
+  g.stroke();
+  const N = 512, colunas = W, alto = H - h1 - 4, ini = h1 + 4;
+  for (let x = 0; x < colunas; x++) {
+    const p0 = Math.floor(x * (d.length - N) / colunas), re = new Float32Array(N), im = new Float32Array(N);
+    for (let i = 0; i < N; i++) re[i] = (d[p0 + i] || 0) * (.5 - .5 * Math.cos(2 * Math.PI * i / N));
+    for (let s = 1, j = 0; s < N; s++) { let bit = N >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (s < j) { [re[s], re[j]] = [re[j], re[s]]; } }
+    for (let len = 2; len <= N; len <<= 1) { const ang = -2 * Math.PI / len; for (let i = 0; i < N; i += len) for (let k = 0; k < len / 2; k++) {
+      const wr = Math.cos(ang * k), wi = Math.sin(ang * k), a = i + k, b = a + len / 2, tr = re[b] * wr - im[b] * wi, ti = re[b] * wi + im[b] * wr;
+      re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti; } }
+    for (let y = 0; y < alto; y++) {   // eixo em escala logarítmica de 40 Hz a 8 kHz
+      const f = 40 * Math.pow(200, 1 - y / alto), bin = Math.min(N / 2 - 1, Math.round(f / (SR / N))), m = Math.hypot(re[bin], im[bin]);
+      const db = Math.max(0, Math.min(1, (20 * Math.log10(m + 1e-9) + 60) / 60));
+      g.fillStyle = `rgb(${db * 255 | 0},${db * db * 200 | 0},${db * db * db * 120 + 20 | 0})`; g.fillRect(x, ini + y, 1, 1);
+    }
+  }
+}
+
+const medida = (d) => { let pk = 0, s = 0; for (const x of d) { pk = Math.max(pk, Math.abs(x)); s += x * x; } return { pico: 20 * Math.log10(pk + 1e-9), rms: 10 * Math.log10(s / d.length + 1e-12) }; };
+window.resultados = [];
+async function cartao(nome, desc, seg, monta) {
+  const d = await gravar(seg, monta), m = medida(d), f = document.createElement('figure');
+  f.innerHTML = `<figcaption>${nome}<span>${desc} · pico ${m.pico.toFixed(1)} dB · média ${m.rms.toFixed(1)} dB</span></figcaption><canvas></canvas>`;
+  desenhar(f.querySelector('canvas'), d);
+  const url = URL.createObjectURL(wav(d)), bt = document.createElement('button'); bt.textContent = 'Ouvir';
+  bt.onclick = () => new Audio(url).play(); f.append(bt); document.getElementById('grade').append(f);
+  window.resultados.push({ nome, pico: +m.pico.toFixed(1), rms: +m.rms.toFixed(1), wav: url });
+}
+
+const DESC = { tique: 'contagem', impacto: 'encontro das Terras', baque: 'peça encaixa', trovao: 'relâmpago (perto)', estalo: 'raio entre as Terras', escolher: 'toque num domínio', capitulo: 'capítulo do passeio', corte: 'corte de cena' };
+for (const [n, s] of Object.entries(DESC)) await cartao(n, s, n === 'impacto' ? 3.2 : n === 'trovao' ? 3.6 : 1.4, (c, out) => SONS[n](c, out, .05, { perto: .85, forca: 1 }));
+await cartao('trovao-longe', 'relâmpago longe', 5, (c, out) => SONS.trovao(c, out, .05, { perto: .15, forca: .7 }));
+await cartao('trovao-calmo', 'com “Clarões: reduzidos”', 3.6, (c, out) => SONS.trovao(c, out, .05, { perto: .85, forca: 1, calmo: true }));
+for (const nome of Object.keys(ESTADOS)) await cartao('ambiente-' + nome, 'ambiente', 5, (c, out) => {
+  const a = montarAmbiente(c, out), e = ESTADOS[nome]; a.bus.gain.value = .62;
+  for (const k of ['zumbido', 'vento', 'agua', 'coro']) a.L[k].gain.value = e[k];
+  a.L.filtro.frequency.value = e.ventoF + 200; a.L.filtro.Q.value = e.ventoQ;
+});
+// passeio sonoro: o ambiente trocando de cena com transição suave, e os sons de cada momento por cima
+await cartao('passeio-sonoro', 'espaço → lago → deserto → gelo → montagem → mapa', 30, (c, out) => {
+  const a = montarAmbiente(c, out); a.bus.gain.value = .62;
+  ['espaco', 'lago', 'deserto', 'gelo', 'montagem', 'mapa'].forEach((nome, i) => { const e = ESTADOS[nome], t = i * 5;
+    for (const k of ['zumbido', 'vento', 'agua', 'coro']) a.L[k].gain.setTargetAtTime(e[k], t, i ? .8 : .01);
+    a.L.filtro.frequency.setTargetAtTime(e.ventoF + 200, t, i ? .8 : .01); a.L.filtro.Q.setTargetAtTime(e.ventoQ, t, i ? .8 : .01);
+    if (i) SONS.corte(c, out, t); });
+  SONS.trovao(c, out, 11.5, { perto: .7 }); SONS.estalo(c, out, 3.2); SONS.estalo(c, out, 3.5, { forca: .6 });
+  for (let k = 0; k < 6; k++) SONS.baque(c, out, 20.5 + k * .35);
+  SONS.escolher(c, out, 26); SONS.capitulo(c, out, 28);
+});
+window.pronto = true;
+</script>
+</body>
+</html>

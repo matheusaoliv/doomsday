@@ -2,6 +2,7 @@
 // Duas camadas: "HQ de 2015" (o arquivo de dados) e "Confirmado no filme" (só itens com fonte oficial ou duas boas fontes).
 import * as THREE from 'three';
 import { calmo } from './incursao-fx.js';
+import * as som from './som.js';
 
 // camada do filme: vazia de propósito. Entra aqui só o que tiver fonte oficial ou duas boas fontes, com o link de cada uma.
 // Formato: { id: 'doomstadt', nota: 'o que foi confirmado', fontes: ['https://...'] }
@@ -53,7 +54,7 @@ const PASSEIO = [
   { id: null, dist: 4, t: 'O planeta inteiro', p: 'São 41 domínios com mares entre eles. Toque num nome, ou escolha na lista, para abrir a ficha.' },
 ];
 
-export function iniciarMapa({ mont, cam, reduce, e4 = false }) {
+export function iniciarMapa({ mont, cam, reduce, e4 = false, e6 = false }) {
   const $ = (id) => document.getElementById(id);
   const sec = $('mapa'), palco = $('mapaPalco'), marcas = $('mapaMarcas'), ficha = $('mapaFicha');
   const porId = new Map(mont.pecas.map((p) => [p.id, p]));
@@ -86,9 +87,10 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false }) {
   }
 
   // voar: gira o planeta até o domínio ficar de frente e aproxima
-  function voar(id, d = 2.3, inc = 0) {
+  function voar(id, d = 2.3, inc = 0, somEscolher = true) {
     const p = porId.get(id); if (!p) return;
     const c = p.centro;
+    if (e6 && somEscolher) som.tocar('escolher');   // etapa 6: duas notas confirmam a escolha
     escolhido = id; if (e4) mont.onda(id, tAgora, calmo.on ? .35 : 1);   // "Clarões: reduzidos" deixa a onda fraca
     alvo = { yaw: -Math.atan2(c.x, c.z), pitch: Math.asin(THREE.MathUtils.clamp(c.y, -1, 1)), dist: d };
     inclAlvo = inc;   // inc: a câmera olha o domínio de lado, não de cima
@@ -141,7 +143,8 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false }) {
     const ir = (i) => {
       cap = (i + PASSEIO.length) % PASSEIO.length; const c = PASSEIO[cap];
       trilho.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-current', String(j === cap)));
-      if (c.id) voar(c.id, c.dist, c.inc || 0); else { alvo = { yaw: 0, pitch: .35, dist: c.dist }; inclAlvo = 0; escolhido = null; }
+      if (e6) som.tocar('capitulo');
+      if (c.id) voar(c.id, c.dist, c.inc || 0, false); else { alvo = { yaw: 0, pitch: .35, dist: c.dist }; inclAlvo = 0; escolhido = null; }
       const d = c.id && porId.get(c.id)?.dado;
       ficha.innerHTML = `<p class="mapa__cap">Capítulo ${cap + 1} de ${PASSEIO.length}</p><h3>${esc(c.t)}</h3><p>${esc(c.p)}</p>${d ? `<p><b>${esc(d.nome_pt)}</b> (nº ${d.numero_no_mapa}): ${esc(d.resumo)}</p>` : ''}`;
     };

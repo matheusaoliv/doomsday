@@ -20,8 +20,9 @@ const forcado = new URLSearchParams(location.search).get('nivel');
 const nivel = forcado !== null ? THREE.MathUtils.clamp(+forcado | 0, 0, 2) : estreito || cores <= 4 || mem <= 4 ? 0 : cores >= 8 && innerWidth >= 1200 ? 2 : 1;
 const low = nivel === 0;
 const RAZAO = [1.25, 1.5, 2];
-const E5 = new URLSearchParams(location.search).get('etapa5') === '1';   // etapa 5 (celular) em teste
+const E5 = new URLSearchParams(location.search).get('etapa5') !== '0';   // etapa 5 ligada; ?etapa5=0 mostra a anterior
 document.documentElement.classList.toggle('e5', E5);   // CSS da etapa 5 (bordas seguras, celular deitado)
+const E6 = new URLSearchParams(location.search).get('etapa6') === '1';   // etapa 6 (som) em teste
 const E4 = new URLSearchParams(location.search).get('etapa4') !== '0';   // etapa 4 ligada; ?etapa4=0 mostra a anterior
 const E3 = new URLSearchParams(location.search).get('etapa3') !== '0';   // etapa 3 ligada; ?etapa3=0 mostra a anterior
 const E2 = new URLSearchParams(location.search).get('etapa2') !== '0';   // etapa 2 ligada; ?etapa2=0 mostra a versão anterior para comparar
@@ -445,6 +446,7 @@ somBtn?.addEventListener('click', () => { const on = som.alternar(); somBtn.setA
 function ceuDe(t, gType) {
   if (reduce) return { v: 0, lado: 0 };
   const c = fx2.tempestade.passo(t, RITMO[gType] * (calmo.on ? .4 : 1));
+  if (E6 && c.novo) som.tocar('trovao', { forca: Math.min(1, c.novo), perto: c.perto, calmo: calmo.on });
   if (calmo.on) c.v = Math.min(c.v, .35);
   return c;
 }
@@ -471,7 +473,8 @@ function frame() {
 
   if (i !== lastBeat) {
     caps.forEach((li) => li.classList.toggle('is-on', +li.dataset.b === i));
-    if (fx2 && lastBeat >= 0) fx2.corte = t;   // corte: separação de cor pela velocidade, some sozinha
+    if (fx2 && lastBeat >= 0) fx2.corte = t;
+    if (E6 && lastBeat >= 0) som.tocar('corte');   // corte: separação de cor pela velocidade, some sozinha
     lastBeat = i;
   }
 
@@ -483,7 +486,7 @@ function frame() {
     for (const o of [earthA, earthB, portal, contactGlow, ...trails, ...arcs, ...flashes]) o.visible = false;
     fx2?.esconder();
     frags.visible = false; hud.classList.remove('is-on'); count.classList.remove('is-on');
-    mapa.frame(t); som.atualizar(.12);
+    mapa.frame(t); if (E6) som.estado('mapa'); som.atualizar(.12);
     bgU.uTime.value = t; bgU.uDark.value = 0;
     desenhar(t);
     requestAnimationFrame(frame); return;
@@ -497,13 +500,14 @@ function frame() {
     frags.visible = state.m < .06; frags.scale.setScalar(Math.max(.001, 1 - state.m / .06));   // destroços caem no núcleo
     hud.classList.remove('is-on'); count.classList.remove('is-on');
     const s = mont.render(state.m, t, baseZ);
-    som.atualizar(.3); if (mont.novos()) som.baque();
+    if (E6) som.estado('montagem'); som.atualizar(.3); if (mont.novos()) som.baque();
     if (s !== lastStep) { monCaps.forEach((li) => li.classList.toggle('is-on', +li.dataset.s === s)); lastStep = s; }
     bgU.uTime.value = t; bgU.uDark.value = 0;
     desenhar(t);
     requestAnimationFrame(frame); return;
   }
   mont?.esconder(); frags.scale.setScalar(1); lastStep = -1;
+  if (E6) som.estado(kind === 'ground' ? CHAO_3D[gType] : 'espaco');
 
   if (kind === 'ground' && CHAO_3D[gType] && chao3d.render(CHAO_3D[gType], t, k, reduce, fx2 && ceuDe(t, gType))) {
     fx2?.esconder();
@@ -534,7 +538,7 @@ function frame() {
   const n = (i === 12 || i === 13) && ti < 3 ? 3 - Math.floor(ti) : 0;
   count.textContent = n || ''; count.classList.toggle('is-on', n > 0);
   if (n && n !== ultimoN) { som.tique(); fx2?.sentir.bater(.15); }
-  if (tiAntes < 4 && ti >= 4 && i < 14) { som.impacto(); fx2?.sentir.bater(1); fx2?.sentir.clarear(1); }
+  if (tiAntes < 4 && ti >= 4 && i < 14) { som.impacto(E6 ? { calmo: calmo.on } : undefined); fx2?.sentir.bater(1); fx2?.sentir.clarear(1); }
   ultimoN = n; tiAntes = ti;
   som.atualizar(Math.min(1, p / .7), ti >= 3 && ti < 4 && i < 14 ? 1 : 0);
   const sep = sepAt(p);
@@ -626,6 +630,7 @@ function frame() {
     }
     liga = fx2.raios.passo(t, pares, arcI * (calmo.on ? .6 : 1)) || 0;
     if (liga && arcI > .3) fx2.sentir.bater(.12);
+    if (E6 && liga) som.tocar('estalo', { forca: .4 + arcI * .6, calmo: calmo.on });
   }
   arcs.forEach((l) => {
     l.material.opacity = arcI * (.4 + Math.random() * .6);
@@ -756,7 +761,7 @@ criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel, reduce, e3: E3,
   for (const { s: n, html } of m.legendas) { const li = document.createElement('li'); li.dataset.s = n; li.innerHTML = html; ol.append(li); }
   monCaps = [...ol.children];
   mont = m;
-  mapa = iniciarMapa({ mont: m, cam, reduce, e4: E4 });
+  mapa = iniciarMapa({ mont: m, cam, reduce, e4: E4, e6: E6 });
   const ir = $('mapaIr');
   [...m.pecas].sort((a, b) => a.dado.numero_no_mapa - b.dado.numero_no_mapa).forEach((p) => ir.add(new Option(`${p.dado.numero_no_mapa}. ${p.dado.nome_pt}`, p.id)));
   ir.addEventListener('change', () => ir.value && mapa.voar(ir.value));
