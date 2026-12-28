@@ -38,7 +38,9 @@ const E5 = new URLSearchParams(location.search).get('etapa5') !== '0';   // etap
 const E8 = new URLSearchParams(location.search).get('etapa8') !== '0', NOVAS = ['lago', 'deserto', 'gelo'];
 // etapa 9 em teste: prédios e ruas (calçadas, faixas, semáforos, vitrines, telhados; fachadas variadas)
 const E9 = new URLSearchParams(location.search).get('etapa9') !== '0';
-const modelo = (n, low) => `assets/models/${n}${E8 && NOVAS.includes(n) ? '-e8' : ''}${E9 && n === 'cidade' ? '-e9' : ''}${E5 && low ? '-cel' : ''}.glb`;
+// etapa 10 em teste: casas (vila do deserto, bairros da cidade, beira do lago, base de pesquisa no gelo)
+const E10 = new URLSearchParams(location.search).get('etapa10') === '1';
+const modelo = (n, low) => `assets/models/${n}${E8 && NOVAS.includes(n) ? '-e8' : ''}${E9 && n === 'cidade' ? (E10 ? '-e10' : '-e9') : ''}${E5 && low ? '-cel' : ''}.glb`;
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const dirN = (x, y, z) => v3(x, y, z).normalize();
 
@@ -129,6 +131,21 @@ function medidor(root, minimo = -1e9) {
 // o GLTFLoader pode clonar um material por malha (UV, cor por vértice): todos os clones com esse nome
 const todos = (root, nome) => { const r = new Set(); root.traverse((o) => { if (o.isMesh && o.material.name === nome) r.add(o.material); }); return [...r]; };
 const achar = (root, nome) => { let r; root.traverse((o) => { if (o.isMesh && o.material.name === nome) r = o; }); return r; };
+// casas.glb: um protótipo por objeto, todos na origem (tools/blender/casas.py). Cada cena copia, gira e põe no chão.
+let casasGLB;
+function casas(c, lista, chao) {
+  casasGLB ??= loader.loadAsync('assets/models/casas.glb');
+  casasGLB.then((g) => {
+    const grupo = new THREE.Group();
+    for (const [nome, x, z, rot] of lista) {
+      const proto = g.scene.getObjectByName(nome); if (!proto) continue;
+      const casa = new THREE.Group(), copia = proto.clone();   // o grupo leva posição e giro; a cópia guarda a escala do meshopt
+      copia.traverse((o) => { if (o.isMesh) o.material = o.material.clone(); });   // névoa própria de cada cena
+      casa.add(copia); casa.position.copy(chao(x, z, -.35)); casa.rotation.y = rot; grupo.add(casa);
+    }
+    c.scene.add(grupo); terreno8(grupo, 0, c.skyU, { praia: false });
+  }, () => {});   // sem casas a cena continua como antes
+}
 const centro = (o) => new THREE.Box3().setFromObject(o).getCenter(v3());
 
 // ---------------------------------------------------------------- lago
@@ -156,6 +173,14 @@ function lago(low, pronto) {
       agua.setWeather(.22, 0);
       lamp.intensity = 70; lamp.distance = 40; lamp.position.x -= 2; lamp.position.z += 1.4;
     }
+    if (E10) {
+      const seco = medidor(gltf.scene), alto = (x, z) => seco(x, z, 0).y, lista = [];
+      for (const [dx, dz] of [[-44, -8], [-34, -34], [-58, -28], [-50, -56], [-62, -82]]) {   // margem plana a 10,5 m (amostrada no Blender)
+        const x = cabana.x + dx, z = cabana.z + dz, h = [alto(x - 4, z - 4), alto(x + 4, z - 4), alto(x - 4, z + 4), alto(x + 4, z + 4)];
+        if (Math.min(...h) > AGUA + .6 && Math.max(...h) - Math.min(...h) < 2.5 && lista.length < 6) lista.push([`Madeira${1 + lista.length % 4}`, x, z, .5 + (lista.length % 3 - 1) * .25]);   // entre a câmera e o lago: meio de frente
+      }
+      casas(c, lista, seco);
+    }
     agua.setLights([{ position: lamp.position, color: 0xffa24a, power: 22, radius: .6 }]);   // brilho da janela na água
     c.update = (t) => agua.setTime(t);
     pronto(c);
@@ -182,6 +207,12 @@ function deserto(low, pronto) {
     // os governos respondem: três foguetes saem de trás das dunas em direção à outra Terra
     const foguetes = rastros(c.scene, [[-900, 0, -1700, 0], [-300, 0, -2100, .12], [400, 0, -1500, .24]], c.o.dir[0], 0xffe6c8);
     c.scene.add(farol, areia);
+    if (E10) {   // vila: uma fileira de casas térreas atrás do carro e outra mais rala atrás, de frente para a estrada
+      const vila = [];
+      [-70, -52, -34, -16, 2, 20, 38, 56, 74, 92, 110].forEach((dx, i) => vila.push([`Terrea${1 + i % 5}`, carro.x + dx, carro.z - 40 - (i % 2) * 3, (i % 3 - 1) * .04]));   // no campo de visão (a câmera olha para a esquerda)
+      [-60, -25, 15, 50, 85].forEach((dx, i) => vila.push([`Terrea${1 + (i + 2) % 5}`, carro.x + dx, carro.z - 66, .05]));
+      casas(c, vila, chao);
+    }
     c.update = (t, e) => { areia.material.uniforms.uTime.value = t; crescer(foguetes, e); };
     pronto(c);
   });
@@ -196,6 +227,10 @@ function gelo(low, pronto) {
     c.scene.add(gltf.scene); fosco(gltf.scene);
     const est = centro(achar(gltf.scene, 'Estacao'));
     const chao = medidor(gltf.scene), p = (dx, dz, alt) => chao(est.x + dx, est.z + dz, alt);
+    if (E10) {   // base de pesquisa: some com as caixas vermelhas (o mastro com a luz fica)
+      gltf.scene.traverse((o) => { if (o.isMesh && /^(Modulo|Janela|Piloti)/.test(o.name)) o.visible = false; });
+      casas(c, [['BasePolar1', est.x - 20, est.z - 26, .5]], chao);   // mais à esquerda e ao fundo: entra inteira no quadro
+    }
     c.rails = { deitado: [p(-28, 62, 3.5), p(-24, 44, 2.6)], empe: [p(-9, 66, 3.5), p(-8, 50, 2.6)] };
     c.look.set(est.x - 40, 300, est.z - 1000);
     // rachaduras: bordas de células de Voronoi no gelo plano, com brilho por dentro; avançam do norte até a câmera

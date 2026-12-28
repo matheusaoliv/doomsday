@@ -24,3 +24,10 @@ Use `--join false` nos dois: as peças Pessoa e Perna precisam continuar separad
 
 Carros: Kenney Car Kit 3.1 (CC0), baixado de opengameart.org/content/car-kit (kenney_car-kit_3.1.zip, sem scripts).
 O pacote não vai para o repositório: só os carros usados, já dentro do cidade-e9.glb. O celular usa o mesmo `--kit`.
+
+## Etapa 10 (teste, ?etapa10=1): casas
+`tools/blender/casas.py` gera as casas (desenho próprio). Na cidade, `montar9.py ... casas` troca alguns quarteirões por
+bairros de casas e sobrados e grava `cidade-e10.glb` / `cidade-e10-cel.glb` (mesmos comandos, saída -e10).
+Para as outras cenas: `blender -b --factory-startup -P tools/blender/casas.py -- /tmp/casas-bruto.glb` e depois
+`optimize ... assets/models/casas.glb --compress meshopt --join false`. O navegador põe cada casa no chão
+(vila no deserto, casas de madeira no lago, base de pesquisa no gelo).

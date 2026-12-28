@@ -11,6 +11,8 @@ import bpy, bmesh, sys, math, os, random
 from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from chao_comum import material, caixa, pintar, exportar
+from casas import Construtor, terrea, sobrado
+E10 = "casas" in sys.argv   # etapa 10: alguns quarteirões viram bairro de casas e sobrados
 
 args = sys.argv[sys.argv.index("--") + 1:]
 out, CEL = args[0], "cel" in args[1:]
@@ -27,6 +29,7 @@ bv = bmesh.new()      # vitrines do térreo (material próprio)
 bx = bmesh.new()      # cornijas, marquises e telhados
 bc = bmesh.new()      # calçadas dos quarteirões
 quebrados = 0
+CASA = Construtor()
 
 def caixa_bm(b, cx, cy, cz, w, d, h, rz=0.0):
     bmesh.ops.create_cube(b, size=1.0, matrix=Matrix.Translation((cx, cy, cz)) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Diagonal((w, d, h, 1)))
@@ -57,6 +60,16 @@ for gx in range(-10, 11):
         if gy > 22 and rnd.random() < .45:                  # longe, mais esparso
             continue
         perto = gy <= PERTO
+        rr = random.Random(gx * 1000 + gy)                 # sorteio próprio: não muda os prédios dos outros quarteirões
+        if E10 and perto and abs(gx) <= 3 and ((gx, gy) in ((1, -3), (-1, -3), (1, -1)) or (gy >= 1 and rr.random() < .35)):   # bairros à vista da avenida
+            caixa_bm(bc, x, y, .08, BLOCO + 6, BLOCO + 6, .16)
+            lotes = [((-sg * 22, -26.25 + i * 17.5), -sg * math.pi / 2) for i in range(4)] + [((sg * 22, -26.25 + i * 17.5), sg * math.pi / 2) for i in range(4)] \
+                if abs(gx) == 1 else [((-26.25 + i * 17.5, lin * 22), 0.0 if lin < 0 else math.pi) for i in range(4) for lin in (-1, 1)]
+            for (ox, oy), rot in lotes:                    # duas fileiras de 4 lotes; perto da avenida, a fachada dá para ela
+                if True:
+                    M = Matrix.Translation((x + ox, y + oy, .16)) @ Matrix.Rotation(rot, 4, 'Z')
+                    (sobrado(CASA, M, rr) if rr.random() < .45 else terrea(CASA, M, rr))
+            continue
         if perto:   # calçada do quarteirão (70 m + 3 m de cada lado), 16 cm acima da rua
             caixa_bm(bc, x, y, .08, BLOCO + 6, BLOCO + 6, .16)
         for k in range(rnd.choice((1, 1, 2, 3))):
@@ -200,4 +213,5 @@ for i in range(30):
         caixa(f"Poste{i}{sx}", (sx, y, 4.5), (.25, .25, 9), poste)
         caixa(f"Lamp{i}{sx}", (sx * .9, y, 9), (1.4, .5, .25), lampada)
 print("PREDIOS", len(me.polygons), "QUEBRADOS", quebrados)
+CASA.objeto("Casas")
 exportar(out, uv=True)   # uv: a textura de cores do Car Kit; não salva o .blend: a cena original fica como está
