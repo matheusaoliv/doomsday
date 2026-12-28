@@ -13,3 +13,11 @@ $B --blend $PWD/$O/lago.blend --tool scatter -- --target Vale --collection Trees
 blender -b $O/lago.blend -P $O/montar.py -- $PWD/$O/lago-bruto.glb
 npx -y @gltf-transform/cli@4.5.1 optimize $O/lago-bruto.glb assets/models/lago.glb --compress meshopt --simplify false --texture-compress false --palette false --join false
 ```
+
+## Etapa 8 (teste, ?etapa8=1): montanhas refeitas
+```bash
+blender -b tools/blender/lago/lago-montado.blend -P tools/blender/montanhas.py -- Picos /tmp/lago-e8-bruto.glb neve
+npx -y @gltf-transform/cli@4.5.1 optimize /tmp/lago-e8-bruto.glb assets/models/lago-e8.glb --compress meshopt --simplify false --texture-compress false --palette false --join false
+npx -y @gltf-transform/cli@4.5.1 optimize /tmp/lago-e8-bruto.glb assets/models/lago-e8-cel.glb --compress meshopt --simplify true --simplify-ratio 0.3 --simplify-error 0.002 --texture-compress false --palette false --join false
+```
+O script não salva o .blend: só lê a cena montada e exporta.
