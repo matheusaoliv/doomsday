@@ -37,7 +37,7 @@ const E5 = new URLSearchParams(location.search).get('etapa5') !== '0';   // etap
 // etapa 8 em teste: montanhas refeitas no Blender (grade 2x mais fina, erosão por chuva, cor por rocha, sulco e neve)
 const E8 = new URLSearchParams(location.search).get('etapa8') !== '0', NOVAS = ['lago', 'deserto', 'gelo'];
 // etapa 9 em teste: prédios e ruas (calçadas, faixas, semáforos, vitrines, telhados; fachadas variadas)
-const E9 = new URLSearchParams(location.search).get('etapa9') === '1';
+const E9 = new URLSearchParams(location.search).get('etapa9') !== '0';
 const modelo = (n, low) => `assets/models/${n}${E8 && NOVAS.includes(n) ? '-e8' : ''}${E9 && n === 'cidade' ? '-e9' : ''}${E5 && low ? '-cel' : ''}.glb`;
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const dirN = (x, y, z) => v3(x, y, z).normalize();
