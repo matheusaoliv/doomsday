@@ -1,0 +1,7 @@
+Revisão das etapas 1 a 3 (regra do PDF: 3 problemas que mais denunciam o computador, corrigir o pior primeiro)
+1. Pior: as Terras no espaço pareciam bolas pretas e brilhantes, com nuvens de ruído. Corrigido em teste (?etapa7=1)
+   com os mapas de dia e de nuvens do terra.zip (Solar System Scope, CC BY 4.0).
+2. Próximo: um pedaço bege de borda reta no polo sul de cada Terra (aparece antes e depois; vem do modelo).
+3. Depois: montanhas das cenas do chão em facetas retas (baixo polígono) e prédios com janelas em grade igual.
+Arquivo terra.zip: T59.blend (cena com 3 esferas e 2 sóis, sem scripts embutidos) e 4 mapas 8k.
+Usei só os mapas de dia e de nuvens, reduzidos. O .blend não entra no site.

@@ -25,6 +25,7 @@ document.documentElement.classList.toggle('e5', E5);   // CSS da etapa 5 (bordas
 const E6 = new URLSearchParams(location.search).get('etapa6') !== '0';   // etapa 6 ligada; ?etapa6=0 mostra o som anterior
 const E4 = new URLSearchParams(location.search).get('etapa4') !== '0';   // etapa 4 ligada; ?etapa4=0 mostra a anterior
 const E3 = new URLSearchParams(location.search).get('etapa3') !== '0';   // etapa 3 ligada; ?etapa3=0 mostra a anterior
+const E7 = new URLSearchParams(location.search).get('etapa7') === '1';   // revisão das etapas 1–3 em teste: mapas da Terra (Solar System Scope, CC BY 4.0)
 const E2 = new URLSearchParams(location.search).get('etapa2') !== '0';   // etapa 2 ligada; ?etapa2=0 mostra a versão anterior para comparar
 
 // ---------------------------------------------------------------- cenas
@@ -210,8 +211,13 @@ const SOL = new THREE.Vector3(-6, 3, 6).normalize(), estica = new THREE.Vector3(
 // e a frente de lava que se espalha a partir do ponto do choque (uMelt 0 → 1)
 const texNASA = (url, srgb) => { const t = new THREE.TextureLoader().load(url); t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 const NOITE = texNASA('assets/img/battleworld/terra-noite.webp', true), ASPEREZA = texNASA('assets/img/battleworld/terra-aspereza.webp');
+// etapa 7: dia com mar azul (o mapa antigo deixava o oceano quase preto no espaço) e nuvens de verdade no lugar do ruído
+const TAM7 = nivel === 2 ? 2048 : 1024;
+const DIA = E7 ? texNASA(`assets/img/battleworld/terra-dia-${TAM7}.webp`, true) : null;
+const NUVENS = E7 ? (() => { const t = new THREE.TextureLoader().load(`assets/img/battleworld/terra-nuvens-${TAM7}.webp`); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t; })() : null;
 function superficie(mat, surfU, quente) {
   const m = mat.clone();
+  if (DIA) m.map = DIA;
   m.emissiveMap = NOITE; m.emissive.set(quente ? 0xffa060 : 0xffd9a0); m.roughnessMap = ASPEREZA; m.roughness = 1; m.metalness = 0;
   if (quente) m.color.setRGB(1.06, .92, .84);
   m.onBeforeCompile = (sh) => {
@@ -234,11 +240,15 @@ function superficie(mat, surfU, quente) {
 }
 // nuvens por ruído (a camada de nuvens da NASA não está acessível): acesas pelo sol, escuras à noite,
 // laranja no terminador, e queimam à frente da lava no choque
-const CLOUD_FS = `precision highp float; uniform vec3 uSol, uImp; uniform float uMelt, uT, uSeed, uDis; varying vec3 vN; varying vec3 vV; varying vec3 vP; varying vec3 vW; ${NOISE} ${EROSAO_GLSL}
+const CLOUD_FS = `precision highp float; uniform vec3 uSol, uImp; uniform float uMelt, uT, uSeed, uDis; uniform sampler2D uNuv; uniform float uTemNuv; varying vec3 vN; varying vec3 vV; varying vec3 vP; varying vec3 vW; ${NOISE} ${EROSAO_GLSL}
 void main(){ vec3 p = normalize(vP);
   if (uDis > 0. && erosao(normalize(vW), uImp) < uDis * 1.2 - .08) discard;
   float n = fbm3(p * 3.1 + uSeed + vec3(uT * .012, 0., 0.)) * .72 + fbm3(p * 8.3 + uSeed * 1.7) * .38;
   float d = smoothstep(.6, .82, n) * (1. - smoothstep(.75, .98, abs(p.y)) * .5);
+  if (uTemNuv > .5) {   // mapa de nuvens: u pela longitude, sem costura (escolhe a coordenada que não salta)
+    float u = atan(p.z, -p.x) / 6.2831853 + uSeed * .21 + uT * .0015, v = 1. - acos(clamp(p.y, -1., 1.)) / 3.1415927;
+    float ua = fract(u), ub = fract(u + .5) - .5; u = fwidth(ua) < fwidth(ub) - .001 ? ua : ub;
+    d = smoothstep(.18, .75, texture2D(uNuv, vec2(u, v)).r) * (.85 + .3 * n); }
   float sd = dot(vW, uSol), luz = smoothstep(-.22, .35, sd);
   float ang = acos(clamp(dot(vW, uImp), -1., 1.)), queima = uMelt < .001 ? 1. : smoothstep(uMelt * 3.4, uMelt * 3.4 + .6, ang);
   float a = d * queima * (.15 + .85 * luz) * .75;
@@ -254,7 +264,7 @@ function makeEarth(model, atmoColor, quente = false) {
   const heatU = { uDir: { value: new THREE.Vector3(1, 0, 0) }, uHeat: { value: 0 }, uTime: { value: 0 } };
   const heat = new THREE.Mesh(new THREE.SphereGeometry(1.008, 96, 48), shaderMat(HEAT_FS, heatU, { vs: SPHERE_VS, ...additive }));
   model.add(heat); // gira junto com a Terra, as rachaduras ficam presas na crosta
-  const cloudU = { uSol: { value: SOL }, uImp: surfU.uImp, uMelt: surfU.uMelt, uDis: surfU.uDis, uT: { value: 0 }, uSeed: { value: quente ? 7.3 : 1.1 } };
+  const cloudU = { uSol: { value: SOL }, uImp: surfU.uImp, uMelt: surfU.uMelt, uDis: surfU.uDis, uT: { value: 0 }, uSeed: { value: quente ? 7.3 : 1.1 }, uNuv: { value: NUVENS }, uTemNuv: { value: NUVENS ? 1 : 0 } };
   const nuvens = new THREE.Mesh(new THREE.SphereGeometry(1.012, 96, 48), shaderMat(CLOUD_FS, cloudU, { vs: SPHERE_VS, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }));
   model.add(nuvens);   // giram com a Terra; o ruído anda devagar por cima
   g.userData = { atmoU, heatU, model, surfU, cloudU };
