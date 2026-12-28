@@ -22,7 +22,7 @@ const low = nivel === 0;
 const RAZAO = [1.25, 1.5, 2];
 const E5 = new URLSearchParams(location.search).get('etapa5') !== '0';   // etapa 5 ligada; ?etapa5=0 mostra a anterior
 document.documentElement.classList.toggle('e5', E5);   // CSS da etapa 5 (bordas seguras, celular deitado)
-const E6 = new URLSearchParams(location.search).get('etapa6') === '1';   // etapa 6 (som) em teste
+const E6 = new URLSearchParams(location.search).get('etapa6') !== '0';   // etapa 6 ligada; ?etapa6=0 mostra o som anterior
 const E4 = new URLSearchParams(location.search).get('etapa4') !== '0';   // etapa 4 ligada; ?etapa4=0 mostra a anterior
 const E3 = new URLSearchParams(location.search).get('etapa3') !== '0';   // etapa 3 ligada; ?etapa3=0 mostra a anterior
 const E2 = new URLSearchParams(location.search).get('etapa2') !== '0';   // etapa 2 ligada; ?etapa2=0 mostra a versão anterior para comparar
