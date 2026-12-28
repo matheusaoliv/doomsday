@@ -16,8 +16,10 @@ npx -y @gltf-transform/cli@4.5.1 optimize $O/lago-bruto.glb assets/models/lago.g
 
 ## Etapa 8 (teste, ?etapa8=1): montanhas refeitas
 ```bash
-blender -b tools/blender/lago/lago-montado.blend -P tools/blender/montanhas.py -- Picos /tmp/lago-e8-bruto.glb neve
+blender -b tools/blender/lago/lago-montado.blend -P tools/blender/cabana.py -- /tmp/lago-cabana.blend
+blender -b /tmp/lago-cabana.blend -P tools/blender/montanhas.py -- Picos /tmp/lago-e8-bruto.glb neve
 npx -y @gltf-transform/cli@4.5.1 optimize /tmp/lago-e8-bruto.glb assets/models/lago-e8.glb --compress meshopt --simplify false --texture-compress false --palette false --join false
 npx -y @gltf-transform/cli@4.5.1 optimize /tmp/lago-e8-bruto.glb assets/models/lago-e8-cel.glb --compress meshopt --simplify true --simplify-ratio 0.3 --simplify-error 0.002 --texture-compress false --palette false --join false
 ```
-O script não salva o .blend: só lê a cena montada e exporta.
+Os scripts não mexem no .blend original: a cabana sai numa cópia e as montanhas só exportam.
+No site, `assets/js/terreno8.js` põe rocha, areia e neve do Poly Haven (CC0), luz do céu e névoa da cor do céu.

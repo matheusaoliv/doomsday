@@ -84,6 +84,12 @@ for _ in range(6):
 # mantém a silhueta: mesma faixa de alturas de antes (a outra Terra aparece atrás dos cumes)
 h = np.clip(h, hmin - 5, hmax)
 
+# a borda do quadrado cortava as encostas no meio e deixava o céu aparecer embaixo (o "fantasma" sob a névoa):
+# perto das bordas a serra desce até o pé, como uma serra de verdade que termina na planície
+u = np.linspace(0, 1, RES)
+pe = np.minimum.outer(np.minimum(u, 1 - u), np.minimum(u, 1 - u))      # distância até a borda mais perto (0 a .5)
+desce = np.clip(pe / .14, 0, 1); desce = desce * desce * (3 - 2 * desce)
+h = hmin + (h - hmin) * desce
 # 4) nova malha
 import bmesh
 bm = bmesh.new()

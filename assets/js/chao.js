@@ -6,7 +6,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import './harbour-water.js';
-import { margem } from './margem.js';   // água com reflexo pela profundidade e ondas em camadas (skill 3d-harbour-water)
+import { margem } from './margem.js';
+import { terreno8 } from './terreno8.js';   // água com reflexo pela profundidade e ondas em camadas (skill 3d-harbour-water)
 
 const AGUA = 9;                       // altura da água do lago (tools/blender/lago/montar.py: AGUA)
 const EARTH_DIR = new THREE.Vector3(.38, .44, -1).normalize();   // de onde vem a outra Terra (alto, à direita)
@@ -136,6 +137,7 @@ function lago(low, pronto) {
   c.scene.add(agua.mesh);
   loader.load(modelo('lago', low), (gltf) => {
     c.scene.add(gltf.scene); fosco(gltf.scene); margem(gltf.scene, AGUA);   // lama molhada → cascalho → grama
+    if (E8) terreno8(gltf.scene, AGUA, c.skyU);   // rocha, areia, luz do céu e névoa da cor do céu
     const janela = achar(gltf.scene, 'Janela'), cabana = centro(achar(gltf.scene, 'Cabana'));
     const chao = medidor(gltf.scene, AGUA), p = (dx, dz, alt) => chao(cabana.x + dx, cabana.z + dz, alt);
     // deitado, a cabana fica no terço esquerdo; em pé, perto do centro (a tela é estreita)
@@ -144,6 +146,10 @@ function lago(low, pronto) {
     const lamp = new THREE.PointLight(0xffa24a, 260, 60);
     janela.getWorldPosition(lamp.position); lamp.position.x += 2;
     c.scene.add(lamp);
+    if (E8) {   // lago calmo espelha melhor; a luz sai da janela da frente e não doura o telhado
+      agua.setWeather(.22, 0);
+      lamp.intensity = 70; lamp.distance = 40; lamp.position.x -= 2; lamp.position.z += 1.4;
+    }
     agua.setLights([{ position: lamp.position, color: 0xffa24a, power: 22, radius: .6 }]);   // brilho da janela na água
     c.update = (t) => agua.setTime(t);
     pronto(c);
