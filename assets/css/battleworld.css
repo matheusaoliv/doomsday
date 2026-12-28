@@ -204,3 +204,18 @@ main:has(.inc--static) #incCanvas, .inc--static .inc__hud, .inc--static .inc__ba
   .mapa__passeio .mapa__trilho, .mapa__longo { display: none; }
   .mapa__passeio button { padding: 0 10px; }
 }
+/* etapa 5 (em teste, classe .e5): bordas seguras do entalhe e da barra de gestos; em tela sem entalhe elas valem 0 */
+.e5 .bw-top { padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 12px calc(16px + env(safe-area-inset-left)); }
+@media (max-width: 640px) { .e5 .bw-top { padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 8px calc(8px + env(safe-area-inset-left)); } }
+.e5 .inc__skip, .e5 .mapa__ctl, .e5 .mapa__ficha { translate: calc(-1 * env(safe-area-inset-right)) calc(-1 * env(safe-area-inset-bottom)); }
+.e5 .mapa__passeio { translate: env(safe-area-inset-left) calc(-1 * env(safe-area-inset-bottom)); }
+.e5 .mon__ctl { translate: 0 calc(-1 * env(safe-area-inset-bottom)); }
+.e5 .mapa__topo, .e5 .inc__hud { translate: 0 env(safe-area-inset-top); }
+/* celular deitado: painel do mapa compacto e a ficha só depois de escolher, para o planeta aparecer */
+@media (orientation: landscape) and (max-height: 500px) {
+  .e5 .mapa__topo { top: 52px; left: 8px; right: auto; max-width: 240px; padding: 8px 10px; font-size: 12px; }
+  .e5 .mapa__topo h2 { font-size: 16px; }
+  .e5 .mapa__topo p { display: none; }
+  .e5 .mapa__ficha { left: auto; right: 8px; width: 270px; bottom: 64px; max-height: calc(100% - 128px); font-size: 12px; }
+  .e5 .mapa__ficha:not(:has(h3)) { display: none; }
+}

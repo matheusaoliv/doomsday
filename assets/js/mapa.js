@@ -57,7 +57,7 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false }) {
   const $ = (id) => document.getElementById(id);
   const sec = $('mapa'), palco = $('mapaPalco'), marcas = $('mapaMarcas'), ficha = $('mapaFicha');
   const porId = new Map(mont.pecas.map((p) => [p.id, p]));
-  let ativo = false, yaw = 0, pitch = .35, dist = 4, alvo = null, camada = 'hq', spoilerOk = false, tAgora = 0, tAntes = 0, incl = 0, inclAlvo = 0, passar = null, escolhido = null, foco = null, cap = -1;
+  let ativo = false, yaw = 0, pitch = .35, dist = 4, alvo = null, camada = 'hq', spoilerOk = false, tAgora = 0, tAntes = 0, incl = 0, inclAlvo = 0, quadro = 0, ultimoNome = '', passar = null, escolhido = null, foco = null, cap = -1;
   const PERTO = e4 ? 1.3 : 1.7;   // etapa 4: chega perto o bastante para ver a Doomstadt
   const q = new THREE.Quaternion(), qx = new THREE.Quaternion(), qy = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();
 
@@ -119,6 +119,8 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false }) {
     e.preventDefault(); alvo = null; inclAlvo = 0; yaw += k[0]; pitch = THREE.MathUtils.clamp(pitch + k[1], -1.3, 1.3);
   });
   ficha.dataset.vazio = ficha.innerHTML;
+  // o escolhido ou o de baixo do dedo mudou: refaz os nomes na hora
+  const mudouNome = () => { const k = `${escolhido}|${foco || passar}`; if (k === ultimoNome) return false; ultimoNome = k; return true; };
 
   // etapa 4: passar o dedo ou o mouse acende o domínio de baixo (raio contra as peças)
   const raio = new THREE.Raycaster(), ptr = new THREE.Vector2();
@@ -322,7 +324,7 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false }) {
         if (e4) vis.push({ b, p, x, y, pri: p.id === escolhido ? 3 : p.id === (foco || passar) ? 2 : fz });
       });
       // etapa 4: nomes por extenso sem encavalar (o escolhido e o de baixo do dedo primeiro, depois os mais de frente)
-      if (e4) {
+      if (e4 && (quadro++ % 6 === 0 || mudouNome())) {   // quem mostra o nome: 10 vezes por segundo basta
         const caixas = [], fonte = w < 600 ? 7.4 : 7;
         vis.sort((a, b) => b.pri - a.pri);
         for (const o of vis) {

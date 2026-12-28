@@ -10,7 +10,8 @@ const temGL = (() => { try { const c = document.createElement('canvas'); return 
 if (!temGL) document.body.classList.add('sem-3d');
 else import('./incursao.js');   // o 3D só carrega onde funciona
 
-const { dominios } = await (await fetch('data/dominios.json')).json();
+import { dominiosP } from './dados.js';
+const { dominios } = await dominiosP;
 const porId = new Map(dominios.map((d) => [d.id, d]));
 const lista = $('fichasLista'), busca = $('fichasBusca'), fTipo = $('fichasTipo'), fConf = $('fichasConf'), fMapa = $('fichasMapa'), total = $('fichasTotal');
 

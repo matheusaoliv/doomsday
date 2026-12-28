@@ -1,0 +1,22 @@
+Celular simulado: 390x844, densidade 3, toque, processador 4x mais lento, sem placa de vídeo (SwiftShader).
+qps = quadros por segundo da página; quadros 3D = desenhos do 3D em 3 s.
+
+== antes
+incursão 5%      qps  29.9 · quadros 3D 180 · chamadas    4 · triângulos   25088 · razão 1
+incursão 35%     qps  19.2 · quadros 3D  58 · chamadas   14 · triângulos  192954 · razão 1
+incursão 65%     qps  17.1 · quadros 3D 104 · chamadas   10 · triângulos   50178 · razão 1
+incursão 90%     qps  12.8 · quadros 3D  78 · chamadas   14 · triângulos   79766 · razão 1
+montagem 50%     qps  35.8 · quadros 3D 216 · chamadas   60 · triângulos   16309 · razão 1
+mapa             qps   4.6 · quadros 3D  28 · chamadas  167 · triângulos   55516 · razão 1
+fichas (sem 3D)  qps  23.1 · quadros 3D 140 · chamadas  146 · triângulos   49948 · razão 1
+baixado no total: 4.73 MB · memória JS 48.1 MB · erros: nenhum
+
+== final
+incursão 5%      qps  28.0 · quadros 3D 168 · chamadas    4 · triângulos   25088 · razão 1
+incursão 35%     qps  20.8 · quadros 3D  63 · chamadas   14 · triângulos   78265 · razão 1
+incursão 65%     qps  16.1 · quadros 3D  98 · chamadas   10 · triângulos   50178 · razão 1
+incursão 90%     qps  12.1 · quadros 3D  74 · chamadas   14 · triângulos   79766 · razão 1
+montagem 50%     qps  32.1 · quadros 3D 194 · chamadas   61 · triângulos   16389 · razão 1
+mapa             qps  14.4 · quadros 3D  88 · chamadas  170 · triângulos   55756 · razão 1
+fichas (sem 3D)  qps  60.2 · quadros 3D   0 · chamadas  175 · triângulos   52268 · razão 1
+baixado no total: 3.61 MB · memória JS 26.3 MB · erros: nenhum

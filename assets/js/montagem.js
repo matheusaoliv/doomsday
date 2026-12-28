@@ -4,6 +4,7 @@
 // Mesma regra de tools/textura_mundo.py: mar longe dos centros e o Escudo (nº 41) como muralha no sul.
 import * as THREE from 'three';
 import { criarCastelo } from './castelo.js';
+import { dominiosP } from './dados.js';
 
 const R = 1;                          // raio do planeta montado (o núcleo fica um pouco abaixo)
 const PRIMEIROS = ['doomstadt', 'isle-of-agamotto', 'doomgard'];   // chegam um de cada vez, com ficha
@@ -125,6 +126,7 @@ const SOLO = { doomstadt: [1, 0, 0, 0, 0], doomgard: [0, 1, 0, 0, 0], shield: [0
   'planície de retalhos': [.8, 0, 0, .2, 0], 'torres de vidro e neon': [0, .3, 0, .2, 0], 'ilhas e mar': [.4, 0, .6, 0, 0],
   'dunas ocre': [0, 0, 1, 0, 0], 'cânions vermelhos': [0, 1, 0, 0, 0], 'fendas de lava': [0, 0, 0, 0, 1], 'terra morta cinzenta': [0, 0, 0, 1, 0] };
 const solo = (d) => (/guerra/.test(d.clima || '') ? [.3, 0, 0, .7, 0] : SOLO[d.id] || SOLO[d.visual] || SOLO['planície de retalhos']);
+const soloUm = (w) => w.map((x) => (x === Math.max(...w) && x > 0 ? 1 : 0));   // celular: só o terreno de maior peso
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, flatShading: true, side: THREE.DoubleSide });
 function peca(meus, fn, sol = SOLO_NADA) {
   const top = [], col = [], sl = [], k = (v) => `${Math.round(v.x * 1e5)},${Math.round(v.y * 1e5)},${Math.round(v.z * 1e5)}`;
@@ -220,8 +222,8 @@ const listar = (nomes) => nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e
 const ESFRIA = .07, SOZINHAS = [[.08, .18], [.19, .29], [.3, .4]], ONDAS = [[.43, .53], [.54, .64], [.65, .75], [.76, .86]], ESCUDO = [.87, .91], MAR = [.9, .95];
 const ONDA_NOME = ['No norte', 'Na faixa de cima do meio', 'Na faixa de baixo do meio', 'No sul'];
 
-export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel = low ? 0 : 2, reduce, e3 = false, e4 = false }) {
-  const dados = (await (await fetch('data/dominios.json')).json()).dominios.filter((d) => d.numero_no_mapa);
+export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel = low ? 0 : 2, reduce, e3 = false, e4 = false, e5 = false }) {
+  const dados = (await dominiosP).dominios.filter((d) => d.numero_no_mapa);
   const seeds = [];
   dados.forEach((d) => { if (d.id !== 'shield') [[d.posicao.lat, d.posicao.lon], ...(d.posicao.extra || [])].forEach(([la, lo]) => seeds.push({ id: d.id, d: dirLL(la, lo) })); });
   MARES.forEach((d) => seeds.push({ id: null, d }));
@@ -233,13 +235,14 @@ export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, 
   // etapa 4 (interactive-topography): no modo mapa, curvas de nível tiradas da altura do terreno; relevo de fotografias
   // aéreas do Poly Haven (CC0) e basalto do hypbr (MIT), nos três eixos, só como luz e sombra (as cores seguem as do site);
   // e uma onda que corre pelas curvas a partir do domínio escolhido
-  const tx = (f) => new THREE.TextureLoader().load(new URL(f, import.meta.url).href, (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; });
+  const tx = (f) => new THREE.TextureLoader().load(new URL(f, import.meta.url).href, (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = e5 && low ? 1 : 4; });
   const topoU = { uMapa: { value: 0 }, uOndaDir: { value: new THREE.Vector3(0, 0, 1) }, uOndaT: { value: -1 }, uOndaF: { value: 1 }, uRocha: { value: null },
     uG: { value: null }, uR: { value: null }, uS: { value: null }, uT: { value: null }, uN: { value: null } };
   if (e4) {
     if (new URLSearchParams(location.search).has('depurar')) window.bwTopo = { topoU, MAT };   // só para o script de prova
     topoU.uRocha.value = tx('../tex/doomstadt/volcanic_basalt_rock_albedo_delit.webp');
     for (const [u, f] of [['uG', 'grama'], ['uR', 'rocha'], ['uS', 'areia'], ['uT', 'terra'], ['uN', 'neve']]) topoU[u].value = tx(`../tex/solo/${f}.webp`);
+    if (e5 && low) MAT.defines = { TOPO_BAIXO: '' };   // celular: uma leitura por textura, pelo eixo mais de frente
     MAT.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, topoU);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; attribute vec4 aSolo; attribute float aLava; varying vec4 vSolo; varying float vLava;')
@@ -251,8 +254,15 @@ float topoLinha(float lv) { float d = abs(fract(lv + .5) - .5); return 1. - smoo
       .replace('#include <color_fragment>', `#include <color_fragment>
 vec3 dirP = normalize(vOP), w = pow(abs(dirP), vec3(4.)); w /= w.x + w.y + w.z;
 vec2 ua = vOP.yz * 6., ub = vOP.xz * 6., uc = vOP.xy * 6.;
+#ifdef TOPO_BAIXO
+bool eX = w.x >= w.y && w.x >= w.z, eY = !eX && w.y >= w.z;
+vec3 px = dFdx(vOP) * 6., py = dFdy(vOP) * 6.;
+vec2 u1 = eX ? ua : eY ? ub : uc, g1 = eX ? px.yz : eY ? px.xz : px.xy, g2 = eX ? py.yz : eY ? py.xz : py.xy;
+#define TRI(T) textureGrad(T, u1, g1, g2).r
+#else
 vec2 ax = dFdx(ua), ay = dFdy(ua), bx = dFdx(ub), by = dFdy(ub), cx = dFdx(uc), cy = dFdy(uc);
 #define TRI(T) (textureGrad(T, ua, ax, ay).r * w.x + textureGrad(T, ub, bx, by).r * w.y + textureGrad(T, uc, cx, cy).r * w.z)
+#endif
 float det = .5;
 if (uMapa > 0.) {
   float sn = smoothstep(.72, .86, abs(dirP.y)) * (1. - vLava);
@@ -268,16 +278,18 @@ if (uMapa > 0.) {
 diffuseColor.rgb *= mix(1., det * 2., uMapa * .85);
 float alt = (length(vOP) - 1.) / .004, linha = topoLinha(alt), mestra = topoLinha(alt / 5.);
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.95, .86, .62), uMapa * (linha * .18 + mestra * .34));
-float ang = acos(clamp(dot(dirP, uOndaDir), -1., 1.)), frente = uOndaT * .32;
-float onda = uOndaT < 0. ? 0. : exp(-pow((ang - frente) / .09, 2.)) * (1. - clamp(uOndaT / 4., 0., 1.)) * uOndaF;
+float onda = 0.;
+if (uOndaT >= 0.) { float ang = acos(clamp(dot(dirP, uOndaDir), -1., 1.)); onda = exp(-pow((ang - uOndaT * .32) / .09, 2.)) * (1. - clamp(uOndaT / 4., 0., 1.)) * uOndaF; }
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.45, 1., .7), onda * .35 * uMapa);`)
       // relevo: a mesma imagem vira altura e inclina a normal (bump pelas derivadas da tela)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+#ifndef TOPO_BAIXO
 if (uMapa > 0.) {
   vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition), r1 = cross(dpy, normal), r2 = cross(normal, dpx);
   float dt = dot(dpx, r1);
   normal = normalize(abs(dt) * normal - sign(dt) * (dFdx(det) * r1 + dFdy(det) * r2) * .004);
-}`)
+}
+#endif`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(.25, 1., .6) * onda * (.4 + linha * 1.1 + mestra * 1.2) * uMapa;');
     };
   }
@@ -304,7 +316,7 @@ if (uMapa > 0.) {
     const meus = tris.filter((t) => t[3] === d.id);
     if (!meus.length) { console.warn('domínio sem área', d.id); continue; }
     const centro = d.id === 'shield' ? new THREE.Vector3(0, -.73, .68).normalize() : dirLL(d.posicao.lat, d.posicao.lon);
-    const g = new THREE.Group(); g.add(peca(meus, terreno(d), solo(d)), clima(d, centro, e3)); grupo.add(g);
+    const g = new THREE.Group(); g.add(peca(meus, terreno(d), e5 && low ? soloUm(solo(d)) : solo(d)), clima(d, centro, e3)); grupo.add(g);
     // etapa 3: contorno que chega primeiro, já na posição final (3d-construction-sequence); fica fora do grupo que voa
     let fio = null;
     if (e3) {

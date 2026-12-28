@@ -31,6 +31,9 @@ const SKY_FS = `uniform vec3 uE, uFog, uTop; uniform float uTime, uGlow, uRaio; 
 
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+// etapa 5 (em teste: ?etapa5=1): no celular, cenários simplificados (cerca de 30% dos triângulos, metade do peso)
+const E5 = new URLSearchParams(location.search).get('etapa5') === '1';
+const modelo = (n, low) => `assets/models/${n}${E5 && low ? '-cel' : ''}.glb`;
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const dirN = (x, y, z) => v3(x, y, z).normalize();
 
@@ -129,7 +132,7 @@ function lago(low, pronto) {
   agua.mesh.material.uniforms.fogRange.value.set(c.scene.fog.near, c.scene.fog.far);
   agua.setWeather(.6, 0);                       // vento médio, sem chuva: o lago é parado
   c.scene.add(agua.mesh);
-  loader.load('assets/models/lago.glb', (gltf) => {
+  loader.load(modelo('lago', low), (gltf) => {
     c.scene.add(gltf.scene); fosco(gltf.scene); margem(gltf.scene, AGUA);   // lama molhada → cascalho → grama
     const janela = achar(gltf.scene, 'Janela'), cabana = centro(achar(gltf.scene, 'Cabana'));
     const chao = medidor(gltf.scene, AGUA), p = (dx, dz, alt) => chao(cabana.x + dx, cabana.z + dz, alt);
@@ -150,7 +153,7 @@ function deserto(low, pronto) {
   // a outra Terra à esquerda desta vez; poeira alaranjada no ar
   const c = base({ fog: 0x7a4426, near: 150, far: 6500, hemi: [0x6a5a6a, 0x2a1408, 1.1], top: 0x07060c, red: 1.4, sol: 1.3,
     solPos: v3(900, 70, 150), dir: [dirN(-.42, .36, -1), dirN(-.16, .4, -1)], lookShift: -110 });
-  loader.load('assets/models/deserto.glb', (gltf) => {
+  loader.load(modelo('deserto', low), (gltf) => {
     c.scene.add(gltf.scene); fosco(gltf.scene);
     const carro = centro(achar(gltf.scene, 'Carro'));
     const chao = medidor(gltf.scene), p = (dx, dz, alt) => chao(carro.x + dx, carro.z + dz, alt);
@@ -174,7 +177,7 @@ function gelo(low, pronto) {
   // a outra Terra baixa e no centro, quase encostando nas montanhas; luz fria, névoa azulada
   const c = base({ fog: 0x3a4660, near: 120, far: 9500, hemi: [0x7088b0, 0x101420, .9], top: 0x020309, red: 1.2, sol: .7, glow: .8,
     solPos: v3(-700, 90, 400), dir: [dirN(-.04, .3, -1), dirN(0, .32, -1)], lookShift: 20 });
-  loader.load('assets/models/gelo.glb', (gltf) => {
+  loader.load(modelo('gelo', low), (gltf) => {
     c.scene.add(gltf.scene); fosco(gltf.scene);
     const est = centro(achar(gltf.scene, 'Estacao'));
     const chao = medidor(gltf.scene), p = (dx, dz, alt) => chao(est.x + dx, est.z + dz, alt);
@@ -206,7 +209,7 @@ function gelo(low, pronto) {
 function cidade(low, pronto) {
   const c = base({ fog: 0x40262a, near: 60, far: 7000, hemi: [0x4a5068, 0x0c0808, .7], top: 0x030308, red: 1.3, sol: .4,
     dir: [dirN(0, .3, -1), dirN(0, .34, -1)], lookShift: 0 });
-  loader.load('assets/models/cidade.glb', (gltf) => {
+  loader.load(modelo('cidade', low), (gltf) => {
     c.scene.add(gltf.scene); fosco(gltf.scene);
     // janelas: grade por andar (3,6 m) e coluna (3,2 m) na fachada dominante; filtradas pelo tamanho do pixel
     // (de longe viram a média, sem tremer); quartos acesos sorteados por prédio/andar/coluna; manchas queimadas apagadas

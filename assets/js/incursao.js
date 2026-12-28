@@ -20,7 +20,9 @@ const forcado = new URLSearchParams(location.search).get('nivel');
 const nivel = forcado !== null ? THREE.MathUtils.clamp(+forcado | 0, 0, 2) : estreito || cores <= 4 || mem <= 4 ? 0 : cores >= 8 && innerWidth >= 1200 ? 2 : 1;
 const low = nivel === 0;
 const RAZAO = [1.25, 1.5, 2];
-const E4 = new URLSearchParams(location.search).get('etapa4') === '1';   // etapa 4 (mapa) em teste
+const E5 = new URLSearchParams(location.search).get('etapa5') === '1';   // etapa 5 (celular) em teste
+document.documentElement.classList.toggle('e5', E5);   // CSS da etapa 5 (bordas seguras, celular deitado)
+const E4 = new URLSearchParams(location.search).get('etapa4') !== '0';   // etapa 4 ligada; ?etapa4=0 mostra a anterior
 const E3 = new URLSearchParams(location.search).get('etapa3') !== '0';   // etapa 3 ligada; ?etapa3=0 mostra a anterior
 const E2 = new URLSearchParams(location.search).get('etapa2') !== '0';   // etapa 2 ligada; ?etapa2=0 mostra a versão anterior para comparar
 
@@ -181,6 +183,7 @@ try {
   throw e;
 }
 let razao = RAZAO[nivel];
+if (new URLSearchParams(location.search).has('depurar')) window.bwR = renderer;   // só para o script de medida
 renderer.setPixelRatio(Math.min(devicePixelRatio, razao));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.autoClear = false;
@@ -445,7 +448,19 @@ function ceuDe(t, gType) {
   if (calmo.on) c.v = Math.min(c.v, .35);
   return c;
 }
+// etapa 5: com as fichas cobrindo a tela, nenhuma seção 3D aparece; o laço para e volta quando uma delas entra na tela
+let vis3d = true, parado = false;
+if (E5) {
+  const vistos = {};
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) vistos[e.target.id] = e.isIntersecting;
+    vis3d = Object.values(vistos).some(Boolean);
+    if (vis3d && parado) { parado = false; qT = performance.now(); qN = 0; requestAnimationFrame(frame); }
+  });
+  for (const id of ['incursao', 'montagem', 'mapa']) io.observe($(id));
+}
 function frame() {
+  if (E5 && !vis3d) { parado = true; return; }
   const t = (performance.now() - t0) / 1000;
   medir(performance.now());
   const p = state.p;
@@ -735,7 +750,7 @@ addEventListener('touchstart', () => tocando && parar(), { passive: true });
 
 // legendas da montagem: nome, governante, origem e confiança vêm do arquivo de dados (nada inventado aqui)
 if (E3) renderer.localClippingEnabled = true;   // castelo: obra cortada pelo plano que sobe
-criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel, reduce, e3: E3, e4: E4 }).then((m) => {
+criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel, reduce, e3: E3, e4: E4, e5: E5 }).then((m) => {
   if (E3) window.bwMont = m;   // só no teste: a conferência de 100% é chamada pelo script de prova
   const ol = $('monCaps');
   for (const { s: n, html } of m.legendas) { const li = document.createElement('li'); li.dataset.s = n; li.innerHTML = html; ol.append(li); }
