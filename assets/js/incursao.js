@@ -25,7 +25,7 @@ document.documentElement.classList.toggle('e5', E5);   // CSS da etapa 5 (bordas
 const E6 = new URLSearchParams(location.search).get('etapa6') !== '0';   // etapa 6 ligada; ?etapa6=0 mostra o som anterior
 const E4 = new URLSearchParams(location.search).get('etapa4') !== '0';   // etapa 4 ligada; ?etapa4=0 mostra a anterior
 const E3 = new URLSearchParams(location.search).get('etapa3') !== '0';   // etapa 3 ligada; ?etapa3=0 mostra a anterior
-const E7 = new URLSearchParams(location.search).get('etapa7') === '1';   // revisão das etapas 1–3 em teste: mapas da Terra (Solar System Scope, CC BY 4.0)
+const E7 = new URLSearchParams(location.search).get('etapa7') !== '0';   // etapa 7 ligada (Terra em esfera com mapas Solar System Scope, CC BY 4.0); ?etapa7=0 mostra a anterior
 const E2 = new URLSearchParams(location.search).get('etapa2') !== '0';   // etapa 2 ligada; ?etapa2=0 mostra a versão anterior para comparar
 
 // ---------------------------------------------------------------- cenas
@@ -209,7 +209,8 @@ space.add(sun);
 const SOL = new THREE.Vector3(-6, 3, 6).normalize(), estica = new THREE.Vector3(), eixoAbs = new THREE.Vector3();   // mesma direção da luz do sol
 // superfície: luzes das cidades só no lado da noite (NASA Black Marble), mar liso que reflete o sol,
 // e a frente de lava que se espalha a partir do ponto do choque (uMelt 0 → 1)
-const texNASA = (url, srgb) => { const t = new THREE.TextureLoader().load(url); t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+// o modelo antigo tem UV em cruz de cubo; a esfera da etapa 7 usa UV retangular, igual aos mapas (sem o pedaço bege nos polos)
+const texNASA = (url, srgb) => { const t = new THREE.TextureLoader().load(url); t.flipY = E7; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 const NOITE = texNASA('assets/img/battleworld/terra-noite.webp', true), ASPEREZA = texNASA('assets/img/battleworld/terra-aspereza.webp');
 // etapa 7: dia com mar azul (o mapa antigo deixava o oceano quase preto no espaço) e nuvens de verdade no lugar do ruído
 const TAM7 = nivel === 2 ? 2048 : 1024;
@@ -778,8 +779,7 @@ criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel, reduce, e3: E3,
 }).catch((e) => console.error('montagem', e));
 
 // ---------------------------------------------------------------- Terra da NASA
-new GLTFLoader().load(`assets/models/terra-${low ? 1024 : 2048}.glb`, (gltf) => {
-  const src = gltf.scene;
+function iniciarTerra(src) {
   // normaliza para raio 1, centrado
   const box = new THREE.Box3().setFromObject(src), c = box.getCenter(new THREE.Vector3());
   const r = box.getSize(new THREE.Vector3()).length() / (2 * Math.sqrt(3));
@@ -805,7 +805,13 @@ new GLTFLoader().load(`assets/models/terra-${low ? 1024 : 2048}.glb`, (gltf) => 
   chao3d.resize(innerWidth / innerHeight);
   ready = true;
   document.body.classList.add('is-ready');
-}, undefined, () => {
+}
+const semTerra = () => {
   section.classList.add('inc--static');
   $('incLoad').textContent = 'Não foi possível carregar a Terra 3D.';
-});
+};
+if (E7) {   // esfera com dia, relevo, noite e brilho do mar no mesmo formato
+  const g = new THREE.Group(), seg = low ? 96 : 160;
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(1, seg, seg / 2), new THREE.MeshStandardMaterial({ map: DIA, normalMap: texNASA(`assets/img/battleworld/terra-relevo-${TAM7}.webp`) })));
+  new THREE.ImageLoader().load(`assets/img/battleworld/terra-dia-${TAM7}.webp`, () => iniciarTerra(g), undefined, semTerra);   // mesma URL do mapa: só espera o dia chegar (cache)
+} else new GLTFLoader().load(`assets/models/terra-${low ? 1024 : 2048}.glb`, (gltf) => iniciarTerra(gltf.scene), undefined, semTerra);
