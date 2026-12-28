@@ -167,7 +167,7 @@ function clima(d, centro, semTorre = false) {
     const facho = new THREE.Mesh(new THREE.CylinderGeometry(.004, .03, .5, 12, 1, true),
       new THREE.MeshBasicMaterial({ color: 0x2dff8a, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false }));
     facho.position.copy(base).addScaledVector(up, .3); facho.quaternion.copy(q);
-    g.add(facho); if (!semTorre) g.add(torre);   // etapa 3: o castelo toma o lugar da torre
+    if (!semTorre) g.add(torre, facho);   // etapa 3: o castelo novo, com a fenda verde, toma o lugar da torre e do facho
     ticks.push((t) => { facho.material.opacity = .22 + .14 * Math.sin(t * 1.6); });
   } else if (d.id === 'doomgard') {
     // tempestade parada sobre o planalto: nuvens escuras e um brilho azul por baixo
@@ -247,11 +247,11 @@ export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, 
     }
     let castelo = null;
     if (e3 && d.id === 'doomstadt') {
-      castelo = criarCastelo();
+      castelo = criarCastelo({ morro: false });
       const h = terreno(d)(centro).h;
-      castelo.grupo.position.copy(centro).multiplyScalar(R + h - .003);
+      castelo.grupo.position.copy(centro).multiplyScalar(R + h - .8 * .024);   // a base (y = .8) encosta no chão do domínio
       castelo.grupo.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), centro);
-      castelo.grupo.scale.setScalar(.03);
+      castelo.grupo.scale.setScalar(.024);
       g.add(castelo.grupo); castelo.construir(0);
     }
     const n = pecas.length;

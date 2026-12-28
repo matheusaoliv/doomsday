@@ -1,25 +1,52 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Teste: castelo de Doomstadt</title>
-<style>html,body{margin:0;height:100%;background:#0b0d12;color:#ddd;font:14px system-ui}canvas{display:block}label{position:fixed;left:12px;bottom:12px}</style>
+<title>Teste: Doomstadt</title>
+<style>html,body{margin:0;height:100%;background:#0a1210;color:#ddd;font:14px system-ui;overflow:hidden}canvas{display:block}label{position:fixed;left:12px;bottom:12px}</style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
 </head><body>
 <label>Obra <input id="b" type="range" min="0" max="1" step="0.01" value="1"></label>
 <script type="module">
-// cena de teste da etapa 3: o castelo sozinho, com ?b= (0 a 1) e ?ang= (graus) para os prints
+// cena de teste da etapa 3: Doomstadt sozinha. ?b= obra (0 a 1), ?ang= lado (graus), ?t= hora das brasas, ?perto=1 plano fechado
 import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { criarCastelo } from './assets/js/castelo.js';
-const q = new URLSearchParams(location.search), r = new THREE.WebGLRenderer({ antialias: true });
-r.setSize(innerWidth, innerHeight); r.localClippingEnabled = true; r.shadowMap.enabled = true; document.body.prepend(r.domElement);
-const s = new THREE.Scene(); s.background = new THREE.Color(0x0b0d12); s.fog = new THREE.Fog(0x0b0d12, 14, 30);
-const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, .1, 100);
-const a = (+q.get('ang') || 35) * Math.PI / 180; cam.position.set(Math.sin(a) * 9, 4.5, Math.cos(a) * 9); cam.lookAt(0, 1.6, 0);
-s.add(new THREE.HemisphereLight(0x9fb4c8, 0x2a1a14, 1.1));
-const sol = new THREE.DirectionalLight(0xffe2b8, 2.2); sol.position.set(6, 9, 4); sol.castShadow = true; s.add(sol);
-const chao = new THREE.Mesh(new THREE.CircleGeometry(8, 48), new THREE.MeshStandardMaterial({ color: 0x223018, roughness: 1 }));
+const q = new URLSearchParams(location.search);
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(innerWidth, innerHeight);
+r.localClippingEnabled = true; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.35;
+document.body.prepend(r.domElement);
+const s = new THREE.Scene(), NEVOA = new THREE.Color(0x1f3a33); s.fog = new THREE.FogExp2(NEVOA, .026);
+// céu: degradê de fim de tarde (âmbar no horizonte, verde-escuro em cima), a mesma cor da névoa embaixo
+const ceu = new THREE.Mesh(new THREE.SphereGeometry(80, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uN: { value: NEVOA } },
+  vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: 'uniform vec3 uN; varying vec3 v; void main(){ float y = v.y; vec3 c = mix(uN, vec3(.55,.36,.16), exp(-max(y,0.)*9.)); c = mix(c, vec3(.03,.07,.07), smoothstep(.15,.7,y)); c = mix(uN, c, smoothstep(-.02,.22,y)); gl_FragColor = vec4(c,1.); }' }));
+s.add(ceu);
+const perto = q.get('perto') === '1', a = (+(q.get('ang') ?? 20)) * Math.PI / 180;
+const cam = new THREE.PerspectiveCamera(perto ? 34 : 38, innerWidth / innerHeight, .1, 200);
+const dist = (perto ? 12 : 24) / Math.min(1, innerWidth / innerHeight * 1.25);
+cam.position.set(Math.sin(a) * dist, perto ? 3.2 : 7, Math.cos(a) * dist); cam.lookAt(0, perto ? 5 : 4.4, 0);
+s.add(new THREE.HemisphereLight(0x9fb8ae, 0x2a2018, .9));
+const sol = new THREE.DirectionalLight(0xffc27a, 2.6); sol.position.set(-8, 6, 7); sol.castShadow = true;             // sol baixo de lado, rasante na pedra
+Object.assign(sol.shadow.camera, { left: -8, right: 8, top: 10, bottom: -4 }); sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -.0005; s.add(sol);
+const recorte = new THREE.DirectionalLight(0xa9c2e6, .8); recorte.position.set(6, 5, -9); s.add(recorte);           // contorno frio por trás
+const chao = new THREE.Mesh(new THREE.CircleGeometry(160, 48), new THREE.MeshStandardMaterial({ color: 0x1b2420, roughness: 1 }));
 chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; s.add(chao);
-const c = criarCastelo(); s.add(c.grupo); c.grupo.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+const c = criarCastelo(); s.add(c.grupo);
+const luz = new THREE.PointLight(0x39ff9c, 1.2, 3.5, 2); luz.position.set(0, 7.4, 2.4); s.add(luz);                        // o núcleo verde ilumina a pedra em volta
+// brasas: pontos que sobem e derivam, posição só pela hora (sem sorteio por quadro)
+const N = 420, pos = new Float32Array(N * 3), sem = new Float32Array(N * 3);
+for (let i = 0; i < N; i++) sem.set([Math.sin(i * 12.9898) * 43758.5453 % 1, Math.sin(i * 78.233) * 12543.123 % 1, Math.sin(i * 39.425) * 8241.77 % 1].map(Math.abs), i * 3);
+const brasaGeo = new THREE.BufferGeometry(); brasaGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+const brasas = new THREE.Points(brasaGeo, new THREE.PointsMaterial({ color: 0xff9a5c, size: .11, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false }));
+s.add(brasas);
+const mover = (t) => { for (let i = 0; i < N; i++) { const [u, v, w] = sem.subarray(i * 3, i * 3 + 3), f = (t * (.05 + w * .06) + v) % 1;
+  pos.set([(u - .5) * 16 + Math.sin(t * .7 + i) * .4 + f * 3, f * 10, (w - .5) * 12 + Math.cos(t * .5 + i) * .4], i * 3); } brasaGeo.attributes.position.needsUpdate = true; };
+const comp = new EffectComposer(r); comp.addPass(new RenderPass(s, cam));
+comp.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .32, .25, .9));                             // só o que emite passa do limiar
+comp.addPass(new OutputPass());
 const inp = document.getElementById('b'); inp.value = q.get('b') ?? 1;
-const go = () => { c.construir(+inp.value); r.render(s, cam); }; inp.oninput = go; go();
+const go = () => { c.construir(+inp.value); mover(+(q.get('t') ?? 3)); comp.render(); }; inp.oninput = go; go();
 window.pronto = true;
 </script></body></html>
