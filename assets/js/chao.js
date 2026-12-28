@@ -36,7 +36,9 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const E5 = new URLSearchParams(location.search).get('etapa5') !== '0';   // etapa 5 ligada
 // etapa 8 em teste: montanhas refeitas no Blender (grade 2x mais fina, erosão por chuva, cor por rocha, sulco e neve)
 const E8 = new URLSearchParams(location.search).get('etapa8') !== '0', NOVAS = ['lago', 'deserto', 'gelo'];
-const modelo = (n, low) => `assets/models/${n}${E8 && NOVAS.includes(n) ? '-e8' : ''}${E5 && low ? '-cel' : ''}.glb`;
+// etapa 9 em teste: prédios e ruas (calçadas, faixas, semáforos, vitrines, telhados; fachadas variadas)
+const E9 = new URLSearchParams(location.search).get('etapa9') === '1';   // no celular só as fachadas: ruas de perto não aparecem e o modelo triplicaria
+const modelo = (n, low) => `assets/models/${n}${E8 && NOVAS.includes(n) ? '-e8' : ''}${E9 && n === 'cidade' && !low ? '-e9' : ''}${E5 && low ? '-cel' : ''}.glb`;
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const dirN = (x, y, z) => v3(x, y, z).normalize();
 
@@ -223,19 +225,28 @@ function cidade(low, pronto) {
     dir: [dirN(0, .3, -1), dirN(0, .34, -1)], lookShift: 0 });
   loader.load(modelo('cidade', low), (gltf) => {
     c.scene.add(gltf.scene); fosco(gltf.scene);
+    if (E9) terreno8(gltf.scene, 0, c.skyU, { mont: [60, 200], praia: false });   // névoa da cor do céu em tudo; rocha nos morros
     // janelas: grade por andar (3,6 m) e coluna (3,2 m) na fachada dominante; filtradas pelo tamanho do pixel
     // (de longe viram a média, sem tremer); quartos acesos sorteados por prédio/andar/coluna; manchas queimadas apagadas
     const u = { uTime: { value: 0 }, uOcc: { value: .38 }, uLum: { value: 1.6 }, uFogo: { value: 0 } };
     const predio = achar(gltf.scene, 'Predio');
     injetar(predio.material, u, 'uniform float uTime, uOcc, uLum, uFogo;', `
       vec3 n = normalize(vWn); float parede = 1. - smoothstep(.3, .6, abs(n.y));
-      vec2 fac = abs(n.x) > abs(n.z) ? vec2(vWp.z, vWp.y) : vec2(vWp.x, vWp.y), cel = fac / vec2(3.2, 3.6);
-      vec2 fw = fwidth(cel), g = fract(cel);
-      float jan = smoothstep(.2 - fw.x, .2 + fw.x, g.x) * (1. - smoothstep(.8 - fw.x, .8 + fw.x, g.x))
-                * smoothstep(.3 - fw.y, .3 + fw.y, g.y) * (1. - smoothstep(.85 - fw.y, .85 + fw.y, g.y));
-      float longe = clamp(max(fw.x, fw.y) * 1.5, 0., 1.);
       vec2 bloco = floor(vWp.xz / 88.);
+      ${E9 ? `// etapa 9: cada quarteirão com o seu módulo de janela, cor de fachada e alguns prédios de vidro
+      float hb = hs(bloco + 3.), vidro = step(.74, hs(bloco + 9.));
+      vec2 modulo = vec2(2.4 + 1.6 * hb, 3.3 + .8 * hs(bloco + 5.));
+      vec3 tinta = hb < .33 ? vec3(1.25, 1.1, .95) : hb < .66 ? vec3(1.35, .8, .62) : vec3(.85, .9, 1.05);   // concreto, tijolo, cinza
+      diffuseColor.rgb *= mix(tinta, vec3(.35, .42, .5), vidro);
+      roughnessFactor = mix(roughnessFactor, .18, vidro * parede);` : 'vec2 modulo = vec2(3.2, 3.6); float vidro = 0.;'}
+      vec2 fac = abs(n.x) > abs(n.z) ? vec2(vWp.z, vWp.y) : vec2(vWp.x, vWp.y), cel = fac / modulo;
+      vec2 fw = fwidth(cel), g = fract(cel);
+      float mx = mix(.2, .04, vidro), my = mix(.3, .1, vidro);   // vidro: janela de parede a parede, só a esquadria fina
+      float jan = smoothstep(mx - fw.x, mx + fw.x, g.x) * (1. - smoothstep(1. - mx - fw.x, 1. - mx + fw.x, g.x))
+                * smoothstep(my - fw.y, my + fw.y, g.y) * (1. - smoothstep(.85 + my * .5 - fw.y, .85 + my * .5 + fw.y, g.y));
+      float longe = clamp(max(fw.x, fw.y) * 1.5, 0., 1.);
       float aceso = mix(step(1. - uOcc, hs(floor(cel) + bloco * 7.31)), uOcc, longe);
+      ${E9 ? 'aceso *= mix(.4 + .6 * hs(floor(cel) + 3.7), 1., longe);   // cada janela com a sua lâmpada: tira o tabuleiro de xadrez' : ''}
       jan = mix(jan, .3, longe);
       float queimado = smoothstep(.55, .72, vn(vWp.xz * .012 + vec2(vWp.y * .006) + bloco * 3.1));
       vec3 cor = mix(vec3(1., .7, .4), vec3(.7, .82, 1.), step(.7, hs(bloco)));

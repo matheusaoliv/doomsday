@@ -10,3 +10,12 @@ $B --empty --tool terrain -- --size 9000 --res 129 --height 420 --type hills --s
 blender -b $O/cidade.blend -P $O/montar.py -- $PWD/$O/cidade-bruto.glb
 npx -y @gltf-transform/cli@4.5.1 optimize $O/cidade-bruto.glb assets/models/cidade.glb --compress meshopt --simplify false --texture-compress false --palette false
 ```
+
+## Etapa 9 (teste, ?etapa9=1): prédios e ruas
+`montar9.py` é o `montar.py` com calçada e meio-fio, faixas pintadas, faixas de pedestre, semáforos,
+vitrine e marquise no térreo, cornija e caixas no telhado (só nos quarteirões perto da câmera). Não salva o .blend.
+```bash
+blender -b tools/blender/cidade/cidade.blend -P tools/blender/cidade/montar9.py -- /tmp/cidade-e9-bruto.glb
+npx -y @gltf-transform/cli@4.5.1 optimize /tmp/cidade-e9-bruto.glb assets/models/cidade-e9.glb --compress meshopt --simplify false --texture-compress false --palette false
+```
+No celular a cena usa o `cidade-cel.glb` de antes, só com as fachadas novas do shader.
