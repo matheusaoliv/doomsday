@@ -18,4 +18,6 @@ vitrine e marquise no térreo, cornija e caixas no telhado (só nos quarteirões
 blender -b tools/blender/cidade/cidade.blend -P tools/blender/cidade/montar9.py -- /tmp/cidade-e9-bruto.glb
 npx -y @gltf-transform/cli@4.5.1 optimize /tmp/cidade-e9-bruto.glb assets/models/cidade-e9.glb --compress meshopt --simplify false --texture-compress false --palette false
 ```
-No celular a cena usa o `cidade-cel.glb` de antes, só com as fachadas novas do shader.
+Celular: `montar9.py -- /tmp/cidade-e9-cel-bruto.glb cel` (detalhes só nos 6 quarteirões mais perto), depois o mesmo optimize
+com `--simplify true --simplify-ratio 0.3 --simplify-error 0.002` para `assets/models/cidade-e9-cel.glb`.
+Use `--join false` nos dois: as peças Pessoa e Perna precisam continuar separadas (o navegador repete e anima).

@@ -37,8 +37,8 @@ const E5 = new URLSearchParams(location.search).get('etapa5') !== '0';   // etap
 // etapa 8 em teste: montanhas refeitas no Blender (grade 2x mais fina, erosão por chuva, cor por rocha, sulco e neve)
 const E8 = new URLSearchParams(location.search).get('etapa8') !== '0', NOVAS = ['lago', 'deserto', 'gelo'];
 // etapa 9 em teste: prédios e ruas (calçadas, faixas, semáforos, vitrines, telhados; fachadas variadas)
-const E9 = new URLSearchParams(location.search).get('etapa9') === '1';   // no celular só as fachadas: ruas de perto não aparecem e o modelo triplicaria
-const modelo = (n, low) => `assets/models/${n}${E8 && NOVAS.includes(n) ? '-e8' : ''}${E9 && n === 'cidade' && !low ? '-e9' : ''}${E5 && low ? '-cel' : ''}.glb`;
+const E9 = new URLSearchParams(location.search).get('etapa9') === '1';
+const modelo = (n, low) => `assets/models/${n}${E8 && NOVAS.includes(n) ? '-e8' : ''}${E9 && n === 'cidade' ? '-e9' : ''}${E5 && low ? '-cel' : ''}.glb`;
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const dirN = (x, y, z) => v3(x, y, z).normalize();
 
@@ -225,7 +225,6 @@ function cidade(low, pronto) {
     dir: [dirN(0, .3, -1), dirN(0, .34, -1)], lookShift: 0 });
   loader.load(modelo('cidade', low), (gltf) => {
     c.scene.add(gltf.scene); fosco(gltf.scene);
-    if (E9) terreno8(gltf.scene, 0, c.skyU, { mont: [60, 200], praia: false });   // névoa da cor do céu em tudo; rocha nos morros
     // janelas: grade por andar (3,6 m) e coluna (3,2 m) na fachada dominante; filtradas pelo tamanho do pixel
     // (de longe viram a média, sem tremer); quartos acesos sorteados por prédio/andar/coluna; manchas queimadas apagadas
     const u = { uTime: { value: 0 }, uOcc: { value: .38 }, uLum: { value: 1.6 }, uFogo: { value: 0 } };
@@ -238,7 +237,8 @@ function cidade(low, pronto) {
       vec2 modulo = vec2(2.4 + 1.6 * hb, 3.3 + .8 * hs(bloco + 5.));
       vec3 tinta = hb < .33 ? vec3(1.25, 1.1, .95) : hb < .66 ? vec3(1.35, .8, .62) : vec3(.85, .9, 1.05);   // concreto, tijolo, cinza
       diffuseColor.rgb *= mix(tinta, vec3(.35, .42, .5), vidro);
-      roughnessFactor = mix(roughnessFactor, .18, vidro * parede);` : 'vec2 modulo = vec2(3.2, 3.6); float vidro = 0.;'}
+      roughnessFactor = mix(roughnessFactor, .18, vidro * parede);
+      diffuseColor.rgb *= .75 + .5 * vn(vec2((vWp.x + vWp.z) * .35, vWp.y * .03 + bloco.x));   // escorrido de chuva e sujeira` : 'vec2 modulo = vec2(3.2, 3.6); float vidro = 0.;'}
       vec2 fac = abs(n.x) > abs(n.z) ? vec2(vWp.z, vWp.y) : vec2(vWp.x, vWp.y), cel = fac / modulo;
       vec2 fw = fwidth(cel), g = fract(cel);
       float mx = mix(.2, .04, vidro), my = mix(.3, .1, vidro);   // vidro: janela de parede a parede, só a esquadria fina
@@ -252,8 +252,28 @@ function cidade(low, pronto) {
       vec3 cor = mix(vec3(1., .7, .4), vec3(.7, .82, 1.), step(.7, hs(bloco)));
       float acima = step(9.5, vWp.y);
       totalEmissiveRadiance += cor * jan * aceso * parede * acima * (1. - queimado) * uLum;
-      totalEmissiveRadiance += vec3(1., .32, .06) * jan * parede * acima * queimado * uFogo * (.6 + .4 * sin(uTime * 6. + hs(floor(cel)) * 20.));`);
+      totalEmissiveRadiance += vec3(1., .32, .06) * jan * parede * acima * queimado * uFogo * (.6 + .4 * sin(uTime * 6. + hs(floor(cel)) * 20.));
+      ${E9 ? `totalEmissiveRadiance += vec3(.32, .16, .13) * .2 * jan * (1. - aceso) * parede * acima * (1. - longe);   // vidro apagado reflete o céu
+      roughnessFactor = mix(roughnessFactor, .1, jan * parede * (1. - longe));` : ''}`);
     predio.material.needsUpdate = true;
+    if (E9) {
+      // chão de rua: asfalto com remendos, calçada com juntas a cada 1,5 m e a poça de luz de cada poste (x ±12,6, a cada 30 m)
+      const poca = `float fz = vWp.z - 340., kz = fz - 30. * floor(fz / 30. + .5), ax = abs(vWp.x) - 12.6;
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .7, .42) * 3.5 * exp(-(ax * ax + kz * kz) / 45.) * step(-545., vWp.z) * step(vWp.z, 355.);`;
+      const rua = achar(gltf.scene, 'Rua');
+      if (rua) injetar(rua.material, {}, '', `diffuseColor.rgb *= (.85 + .3 * vn(vWp.xz * .15)) * (.85 + .3 * vn(vWp.xz * 5.)); roughnessFactor = .94; /* fosco: brilhando, o asfalto virava espelho vermelho do céu */ ${poca}`);
+      for (const nome of ['Calcada', 'MeioFio']) {
+        const m = achar(gltf.scene, nome); if (!m) continue;
+        injetar(m.material, {}, '', `vec2 lj = abs(fract(vWp.xz / 1.5) - .5); float fw = fwidth(vWp.x) * 3.;
+          float junta = mix(smoothstep(.44, .47, max(lj.x, lj.y)), .1, clamp(fw, 0., 1.));
+          diffuseColor.rgb *= (1. - .45 * junta) * (.8 + .4 * vn(vWp.xz * .5)); ${poca}`);
+      }
+      // vitrines: algumas lojas ainda acesas, com caixilho a cada 3 m e a faixa do letreiro escura em cima
+      const vit = achar(gltf.scene, 'Vitrine');
+      if (vit) injetar(vit.material, {}, '', `vec3 n = normalize(vWn); float lado = abs(n.x) > abs(n.z) ? vWp.z : vWp.x;
+        float loja = step(.4, hs(floor(vWp.xz / 9.))), caix = step(.08, fract(lado / 3.)) * step(.5, vWp.y) * step(vWp.y, 3.);
+        totalEmissiveRadiance += mix(vec3(1., .78, .5), vec3(.75, .88, 1.), step(.75, hs(floor(vWp.xz / 9.) + 2.))) * .55 * loja * caix * (1. - step(.5, abs(n.y)));`);
+    }
     const chao = medidor(gltf.scene), p = (x, z, alt) => chao(x, z, alt);
     // destroços (cena 2): blocos que se soltam e sobem em direção à outra Terra
     const N = low ? 120 : 320, ped = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), predio.material.clone(), N), m4 = new THREE.Matrix4();
@@ -264,8 +284,38 @@ function cidade(low, pronto) {
     const brasas = particulas(low ? 400 : 1000, v3(-300, 0, -500), v3(600, 260, 700), v3(4, 22, 0), 0xff8a3a, 2.2, .9, true);
     brasas.visible = false;
     c.scene.add(ped, brasas);
+    let gente = null;
+    const corpo = E9 && gltf.scene.getObjectByName('Pessoa'), perna = E9 && gltf.scene.getObjectByName('Perna');   // pelo nome do objeto: o otimizador junta os dois materiais iguais
+    if (corpo && perna) {
+      corpo.visible = perna.visible = false; gltf.scene.updateMatrixWorld(true);
+      const geo = (o) => o.geometry.clone().applyMatrix4(o.matrixWorld);   // o meshopt guarda a escala de quantização no nó, não na malha
+      const N = low ? 50 : 150, mat = new THREE.MeshStandardMaterial({ roughness: .9 });
+      const ic = new THREE.InstancedMesh(geo(corpo), mat, N), ip = new THREE.InstancedMesh(geo(perna), mat, 2 * N);
+      const ROUPA = [0x2a2f3a, 0x5a2a24, 0x6b6656, 0x1c1c1e, 0x3d4a5c, 0x7a6a50, 0x9a9890, 0x2e3b2a, 0x7c3a2a], CALCA = [0x1a1c22, 0x2b3447, 0x3a3328, 0x111111];
+      const P = Array.from({ length: N }, (_, i) => ({ x: (i % 2 ? 1 : -1) * (14.2 + Math.random() * 5.2), z0: Math.random() * 560, v: .9 + Math.random() * .7,
+        d: Math.random() < .5 ? 1 : -1, f: Math.random() * 6.3, s: .9 + Math.random() * .2 }));
+      P.forEach((_, i) => { ic.setColorAt(i, new THREE.Color(ROUPA[i % ROUPA.length])); const k = new THREE.Color(CALCA[(i * 7) % CALCA.length]); ip.setColorAt(2 * i, k); ip.setColorAt(2 * i + 1, k); });
+      ic.frustumCulled = ip.frustumCulled = false;   // a esfera de corte seria calculada com todas na origem
+      c.scene.add(ic, ip); gente = { ic, ip, P, q: new THREE.Quaternion(), qy: new THREE.Quaternion(), qz: new THREE.Quaternion(), eixoY: v3(0, 1, 0), eixoZ: v3(0, 0, 1), o: v3(0, 0, 0) };
+    }
+    const andar = (t) => {   // passo de ~0,75 m: as pernas giram no quadril, o corpo sobe um pouco a cada passada
+      const { ic, ip, P, q, qy, qz, eixoY, eixoZ, o } = gente;
+      P.forEach((p, i) => {
+        const z = -200 + (((p.z0 + p.d * p.v * t) % 560) + 560) % 560, ph = p.f + t * p.v * 4.2, sw = Math.sin(ph) * .45;
+        qy.setFromAxisAngle(eixoY, -p.d * Math.PI / 2);
+        pos.set(p.x, .16 + .85 * p.s + .025 * Math.abs(Math.cos(ph)), z); esc.set(p.s, p.s, p.s);
+        ic.setMatrixAt(i, m4.compose(pos, qy, esc));
+        for (const [j, lado] of [[0, 1], [1, -1]]) {
+          o.set(0, 0, lado * .1 * p.s).applyQuaternion(qy);
+          q.copy(qy).multiply(qz.setFromAxisAngle(eixoZ, sw * lado));
+          ip.setMatrixAt(2 * i + j, m4.compose(v3(p.x + o.x, pos.y, z + o.z), q, esc));
+        }
+      });
+      ic.instanceMatrix.needsUpdate = ip.instanceMatrix.needsUpdate = true;
+    };
     const variantes = {
-      cidade: { rails: { deitado: [p(-4, 372, 1.7), p(-3, 352, 1.7)], empe: [p(-2, 372, 1.7), p(-2, 352, 1.7)] }, look: v3(0, 120, -1000) },
+      cidade: E9 ? { rails: { deitado: [p(-8, 372, 1.6), p(-7, 350, 1.6)], empe: [p(-6, 372, 1.6), p(-6, 350, 1.6)] }, look: v3(10, 110, -1000) }   // na faixa da esquerda: vê a calçada, as lojas e quem passa
+        : { rails: { deitado: [p(-4, 372, 1.7), p(-3, 352, 1.7)], empe: [p(-2, 372, 1.7), p(-2, 352, 1.7)] }, look: v3(0, 120, -1000) },
       'cidade-sobe': { rails: { deitado: [p(-30, 200, 2), p(-26, 180, 2)], empe: [p(-12, 200, 2), p(-10, 182, 2)] }, look: v3(30, 560, -700),
         dir: [dirN(.1, .78, -1), dirN(.04, .85, -1)] },
       'cidade-fogo': { rails: { deitado: [p(160, 340, 150), p(140, 300, 130)], empe: [p(60, 340, 150), p(50, 300, 130)] }, look: v3(-60, 230, -900),
@@ -274,6 +324,7 @@ function cidade(low, pronto) {
     c.update = (t, e, nome) => {
       u.uTime.value = t;
       ped.visible = nome === 'cidade-sobe'; brasas.visible = nome === 'cidade-fogo';
+      if (gente) { gente.ic.visible = gente.ip.visible = nome === 'cidade'; if (nome === 'cidade') andar(t); }
       u.uFogo.value = nome === 'cidade-fogo' ? 1.4 : 0;
       u.uOcc.value = nome === 'cidade' ? .38 : .12;           // depois, a energia cai
       c.skyU.uGlow.value = variantes[nome].glow ?? 1;
@@ -287,6 +338,7 @@ function cidade(low, pronto) {
       }
       if (brasas.visible) brasas.material.uniforms.uTime.value = t;
     };
+    if (E9) terreno8(gltf.scene, 0, c.skyU, { mont: [60, 200], praia: false });   // depois dos shaders acima: encadeia a névoa da cor do céu neles
     pronto(c, variantes);
   });
 }
