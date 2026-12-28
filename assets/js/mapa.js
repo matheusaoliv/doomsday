@@ -1,6 +1,7 @@
 // O planeta montado vira o mapa: arrastar gira, botões dão zoom, cada número é um botão que voa até o domínio.
 // Duas camadas: "HQ de 2015" (o arquivo de dados) e "Confirmado no filme" (só itens com fonte oficial ou duas boas fontes).
 import * as THREE from 'three';
+import { calmo } from './incursao-fx.js';
 
 // camada do filme: vazia de propósito. Entra aqui só o que tiver fonte oficial ou duas boas fontes, com o link de cada uma.
 // Formato: { id: 'doomstadt', nota: 'o que foi confirmado', fontes: ['https://...'] }
@@ -44,7 +45,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 // passeio do mapa (scroll-3d-scene-tour adaptado: capítulos com câmera própria, trilho e cartão). Textos do site.
 const PASSEIO = [
-  { id: 'doomstadt', dist: 1.42, t: 'A capital', p: 'Doomstadt fica no meio do planeta: o castelo antigo e, no centro, a torre de Destino. Aproxime para ver as torres.' },
+  { id: 'doomstadt', dist: 1.5, inc: .95, t: 'A capital', p: 'Doomstadt fica no meio do planeta: o castelo antigo e, no centro, a torre de Destino. Aproxime para ver as torres.' },
   { id: 'greenland', dist: 2.3, t: 'O norte', p: 'Gamamundo e Distopia ocupam o alto do mapa. Perto do polo, o desenho do site cobre o chão de neve.' },
   { id: 'valley-of-doom', dist: 2.4, t: 'O oeste', p: 'Vale de Destino, Tecnópolis e a Ilha-Aranha dividem as terras a oeste.' },
   { id: 'mutopia', dist: 2.4, t: 'O leste', p: 'Mutopia, Westchester e os Territórios Sentinela ficam do outro lado do planeta.' },
@@ -56,7 +57,7 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false }) {
   const $ = (id) => document.getElementById(id);
   const sec = $('mapa'), palco = $('mapaPalco'), marcas = $('mapaMarcas'), ficha = $('mapaFicha');
   const porId = new Map(mont.pecas.map((p) => [p.id, p]));
-  let ativo = false, yaw = 0, pitch = .35, dist = 4, alvo = null, camada = 'hq', spoilerOk = false, tAgora = 0, tAntes = 0, passar = null, escolhido = null, foco = null, cap = -1;
+  let ativo = false, yaw = 0, pitch = .35, dist = 4, alvo = null, camada = 'hq', spoilerOk = false, tAgora = 0, tAntes = 0, incl = 0, inclAlvo = 0, passar = null, escolhido = null, foco = null, cap = -1;
   const PERTO = e4 ? 1.3 : 1.7;   // etapa 4: chega perto o bastante para ver a Doomstadt
   const q = new THREE.Quaternion(), qx = new THREE.Quaternion(), qy = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();
 
@@ -88,8 +89,9 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false }) {
   function voar(id, d = 2.3, inc = 0) {
     const p = porId.get(id); if (!p) return;
     const c = p.centro;
-    escolhido = id; if (e4) mont.onda(id, tAgora);
-    alvo = { yaw: -Math.atan2(c.x, c.z), pitch: Math.asin(THREE.MathUtils.clamp(c.y, -1, 1)) + inc, dist: d };   // inc: olha o domínio de lado, não de cima
+    escolhido = id; if (e4) mont.onda(id, tAgora, calmo.on ? .35 : 1);   // "Clarões: reduzidos" deixa a onda fraca
+    alvo = { yaw: -Math.atan2(c.x, c.z), pitch: Math.asin(THREE.MathUtils.clamp(c.y, -1, 1)), dist: d };
+    inclAlvo = inc;   // inc: a câmera olha o domínio de lado, não de cima
     // o caminho curto: yaw atual e alvo na mesma volta
     while (alvo.yaw - yaw > Math.PI) alvo.yaw -= 2 * Math.PI;
     while (alvo.yaw - yaw < -Math.PI) alvo.yaw += 2 * Math.PI;
@@ -99,7 +101,7 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false }) {
 
   // arrastar gira (no toque, o arraste vertical continua rolando a página: touch-action pan-y)
   let arr = null;
-  palco.addEventListener('pointerdown', (e) => { if (e.target.closest('button,a,input,label')) return; arr = { x: e.clientX, y: e.clientY, id: e.pointerId }; alvo = null; });
+  palco.addEventListener('pointerdown', (e) => { if (e.target.closest('button,a,input,label')) return; arr = { x: e.clientX, y: e.clientY, id: e.pointerId }; alvo = null; inclAlvo = 0; });
   addEventListener('pointermove', (e) => {
     if (!arr || e.pointerId !== arr.id) return;
     yaw += (e.clientX - arr.x) * .006; if (e.pointerType === 'mouse') pitch += (e.clientY - arr.y) * .006;
@@ -107,14 +109,14 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false }) {
   });
   addEventListener('pointerup', () => { arr = null; });
   addEventListener('pointercancel', () => { arr = null; });
-  const zoom = (f) => { alvo = null; dist = THREE.MathUtils.clamp(dist * f, PERTO, 5); };
+  const zoom = (f) => { alvo = null; inclAlvo = 0; dist = THREE.MathUtils.clamp(dist * f, PERTO, 5); };
   $('mapaMais').addEventListener('click', () => zoom(.8));
   $('mapaMenos').addEventListener('click', () => zoom(1.25));
-  $('mapaInicio').addEventListener('click', () => { alvo = { yaw: 0, pitch: .35, dist: 4 }; escolhido = null; ficha.innerHTML = ficha.dataset.vazio; });
+  $('mapaInicio').addEventListener('click', () => { alvo = { yaw: 0, pitch: .35, dist: 4 }; inclAlvo = 0; escolhido = null; ficha.innerHTML = ficha.dataset.vazio; });
   palco.addEventListener('keydown', (e) => {
     const k = { ArrowLeft: [.15, 0], ArrowRight: [-.15, 0], ArrowUp: [0, .15], ArrowDown: [0, -.15] }[e.key];
     if (!k || e.target.closest('input')) return;
-    e.preventDefault(); alvo = null; yaw += k[0]; pitch = THREE.MathUtils.clamp(pitch + k[1], -1.3, 1.3);
+    e.preventDefault(); alvo = null; inclAlvo = 0; yaw += k[0]; pitch = THREE.MathUtils.clamp(pitch + k[1], -1.3, 1.3);
   });
   ficha.dataset.vazio = ficha.innerHTML;
 
@@ -137,14 +139,14 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false }) {
     const ir = (i) => {
       cap = (i + PASSEIO.length) % PASSEIO.length; const c = PASSEIO[cap];
       trilho.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-current', String(j === cap)));
-      if (c.id) voar(c.id, c.dist, c.inc || 0); else { alvo = { yaw: 0, pitch: .35, dist: c.dist }; escolhido = null; }
+      if (c.id) voar(c.id, c.dist, c.inc || 0); else { alvo = { yaw: 0, pitch: .35, dist: c.dist }; inclAlvo = 0; escolhido = null; }
       const d = c.id && porId.get(c.id)?.dado;
       ficha.innerHTML = `<p class="mapa__cap">Capítulo ${cap + 1} de ${PASSEIO.length}</p><h3>${esc(c.t)}</h3><p>${esc(c.p)}</p>${d ? `<p><b>${esc(d.nome_pt)}</b> (nº ${d.numero_no_mapa}): ${esc(d.resumo)}</p>` : ''}`;
     };
     const parar = () => { cap = -1; liga.setAttribute('aria-pressed', 'false'); liga.textContent = 'Passeio'; extras.forEach((x) => (x.hidden = true)); ficha.innerHTML = ficha.dataset.vazio; };
     caixa.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.a === 'liga') { if (cap < 0) { liga.setAttribute('aria-pressed', 'true'); liga.textContent = 'Sair do passeio'; extras.forEach((x) => (x.hidden = false)); ir(0); } else parar(); }
+      if (b.dataset.a === 'liga') { if (cap < 0) { liga.setAttribute('aria-pressed', 'true'); liga.innerHTML = 'Sair<span class="mapa__longo"> do passeio</span>'; extras.forEach((x) => (x.hidden = false)); ir(0); } else parar(); }
       else if (b.dataset.a === 'ant') ir(cap - 1); else if (b.dataset.a === 'prox') ir(cap + 1); else if (b.dataset.c) ir(+b.dataset.c);
     });
     palco.addEventListener('keydown', (e) => { if (cap < 0) return; if (e.key === 'PageDown') { e.preventDefault(); ir(cap + 1); } if (e.key === 'PageUp') { e.preventDefault(); ir(cap - 1); } if (e.key === 'Escape') parar(); });
@@ -298,10 +300,12 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false }) {
         yaw += (alvo.yaw - yaw) * k; pitch += (alvo.pitch - pitch) * k; dist += (alvo.dist - dist) * k;
         if (Math.abs(alvo.yaw - yaw) + Math.abs(alvo.pitch - pitch) + Math.abs(alvo.dist - dist) < .002) alvo = null;
       } else if (!arr && !reduce && !ficha.querySelector('dl')) yaw += .0008;   // parado, gira bem devagar
-      const caber = 1 / Math.min(1, cam.aspect * 1.3);
+      incl = reduce ? inclAlvo : incl + (inclAlvo - incl) * (1 - Math.exp(-dt * 3));
+      // de perto e inclinada, a câmera não recua para caber o planeta inteiro na tela estreita
+      const cabe = 1 / Math.min(1, cam.aspect * 1.3), caber = THREE.MathUtils.lerp(cabe, Math.sqrt(cabe), Math.min(1, incl / .9));
       q.copy(qx.setFromAxisAngle(X, pitch)).multiply(qy.setFromAxisAngle(Y, yaw));
       if (e4) mont.realcar(foco || passar, escolhido);
-      mont.mapa(t, q, dist * caber);
+      mont.mapa(t, q, dist * caber, incl);
       cam.updateMatrixWorld();
       // posiciona os números; esconde os do outro lado do planeta e, na camada do filme, os não confirmados
       const w = palco.clientWidth, h = palco.clientHeight, conf = new Set(FILME.map((f) => f.id));

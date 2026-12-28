@@ -198,3 +198,9 @@ main:has(.inc--static) #incCanvas, .inc--static .inc__hud, .inc--static .inc__ba
 .mapa__cap { margin: 0 0 2px; font: 600 11px var(--ff-mono); color: var(--muted); text-transform: none; }
 .is-hq .mapa__passeio { display: none; }
 .mapa__n[hidden] { display: none; }
+/* celular: o passeio cabe numa linha, ao lado dos botões de zoom e abaixo da ficha */
+@media (max-width: 640px) {
+  .mapa__passeio { left: 8px; bottom: 8px; gap: 4px; flex-wrap: nowrap; }
+  .mapa__passeio .mapa__trilho, .mapa__longo { display: none; }
+  .mapa__passeio button { padding: 0 10px; }
+}

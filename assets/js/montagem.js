@@ -119,13 +119,19 @@ function dividir(seeds, detalhe) {
 }
 
 // uma peça: o topo com relevo e cor, mais a parede lateral até o núcleo (para ter espessura quando voa)
+// etapa 4: que fotografia aérea (Poly Haven, CC0) dá o relevo de cada terreno: [grama, rocha, areia, terra, lava]
+const SOLO_NADA = [0, 0, 0, 0, 0];
+const SOLO = { doomstadt: [1, 0, 0, 0, 0], doomgard: [0, 1, 0, 0, 0], shield: [0, 1, 0, 0, 0],
+  'planície de retalhos': [.8, 0, 0, .2, 0], 'torres de vidro e neon': [0, .3, 0, .2, 0], 'ilhas e mar': [.4, 0, .6, 0, 0],
+  'dunas ocre': [0, 0, 1, 0, 0], 'cânions vermelhos': [0, 1, 0, 0, 0], 'fendas de lava': [0, 0, 0, 0, 1], 'terra morta cinzenta': [0, 0, 0, 1, 0] };
+const solo = (d) => (/guerra/.test(d.clima || '') ? [.3, 0, 0, .7, 0] : SOLO[d.id] || SOLO[d.visual] || SOLO['planície de retalhos']);
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, flatShading: true, side: THREE.DoubleSide });
-function peca(meus, fn) {
-  const top = [], col = [], k = (v) => `${Math.round(v.x * 1e5)},${Math.round(v.y * 1e5)},${Math.round(v.z * 1e5)}`;
+function peca(meus, fn, sol = SOLO_NADA) {
+  const top = [], col = [], sl = [], k = (v) => `${Math.round(v.x * 1e5)},${Math.round(v.y * 1e5)},${Math.round(v.z * 1e5)}`;
   const alto = new Map(), cont = new Map();
   const up = (v) => { const key = k(v); if (!alto.has(key)) { const s = fn(v); alto.set(key, [v.clone().multiplyScalar(R + s.h), s.c]); } return alto.get(key); };
   for (const [a, b, c] of meus) {
-    for (const v of [a, b, c]) { const [p, cor] = up(v); top.push(p.x, p.y, p.z); col.push(cor.r, cor.g, cor.b); }
+    for (const v of [a, b, c]) { const [p, cor] = up(v); top.push(p.x, p.y, p.z); col.push(cor.r, cor.g, cor.b); sl.push(...sol); }
     for (const [u, v] of [[a, b], [b, c], [c, a]]) { const e = [k(u), k(v)].sort().join('|'); cont.set(e, (cont.get(e) || 0) + 1); }
   }
   // arestas de borda aparecem uma só vez dentro da peça
@@ -134,12 +140,15 @@ function peca(meus, fn) {
     for (const [u, v] of [[a, b], [b, c], [c, a]]) {
       if (cont.get([k(u), k(v)].sort().join('|')) !== 1) continue;
       const [ut] = up(u), [vt] = up(v), ub = u.clone().multiplyScalar(R * .9), vb = v.clone().multiplyScalar(R * .9);
-      for (const p of [ut, ub, vt, vt, ub, vb]) { top.push(p.x, p.y, p.z); col.push(pedra.r, pedra.g, pedra.b); }
+      for (const p of [ut, ub, vt, vt, ub, vb]) { top.push(p.x, p.y, p.z); col.push(pedra.r, pedra.g, pedra.b); sl.push(0, 1, 0, 0, 0); }   // paredão: rocha
     }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(top, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const a = new Float32Array(sl.length / 5 * 4), l = new Float32Array(sl.length / 5);
+  for (let i = 0; i < l.length; i++) { a.set(sl.slice(i * 5, i * 5 + 4), i * 4); l[i] = sl[i * 5 + 4]; }
+  g.setAttribute('aSolo', new THREE.BufferAttribute(a, 4)); g.setAttribute('aLava', new THREE.BufferAttribute(l, 1));
   g.computeVertexNormals();
   return new THREE.Mesh(g, MAT);
 }
@@ -221,27 +230,55 @@ export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, 
   grupo.visible = false;
   space.add(grupo);
 
-  // etapa 4 (interactive-topography): no modo mapa, curvas de nível tiradas da altura do terreno, detalhe de rocha
-  // (hypbr, MIT) projetado nos três eixos e uma onda que corre pelas curvas a partir do domínio escolhido
-  const topoU = { uMapa: { value: 0 }, uOndaDir: { value: new THREE.Vector3(0, 0, 1) }, uOndaT: { value: -1 }, uRocha: { value: null } };
+  // etapa 4 (interactive-topography): no modo mapa, curvas de nível tiradas da altura do terreno; relevo de fotografias
+  // aéreas do Poly Haven (CC0) e basalto do hypbr (MIT), nos três eixos, só como luz e sombra (as cores seguem as do site);
+  // e uma onda que corre pelas curvas a partir do domínio escolhido
+  const tx = (f) => new THREE.TextureLoader().load(new URL(f, import.meta.url).href, (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; });
+  const topoU = { uMapa: { value: 0 }, uOndaDir: { value: new THREE.Vector3(0, 0, 1) }, uOndaT: { value: -1 }, uOndaF: { value: 1 }, uRocha: { value: null },
+    uG: { value: null }, uR: { value: null }, uS: { value: null }, uT: { value: null }, uN: { value: null } };
   if (e4) {
     if (new URLSearchParams(location.search).has('depurar')) window.bwTopo = { topoU, MAT };   // só para o script de prova
-    topoU.uRocha.value = new THREE.TextureLoader().load(new URL('../tex/doomstadt/volcanic_basalt_rock_albedo_delit.webp', import.meta.url).href, (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; });
+    topoU.uRocha.value = tx('../tex/doomstadt/volcanic_basalt_rock_albedo_delit.webp');
+    for (const [u, f] of [['uG', 'grama'], ['uR', 'rocha'], ['uS', 'areia'], ['uT', 'terra'], ['uN', 'neve']]) topoU[u].value = tx(`../tex/solo/${f}.webp`);
     MAT.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, topoU);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position;');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; attribute vec4 aSolo; attribute float aLava; varying vec4 vSolo; varying float vLava;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position; vSolo = aSolo; vLava = aLava;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vOP; uniform float uMapa, uOndaT; uniform vec3 uOndaDir; uniform sampler2D uRocha;
+varying vec3 vOP; varying vec4 vSolo; varying float vLava; uniform float uMapa, uOndaT, uOndaF; uniform vec3 uOndaDir;
+uniform sampler2D uRocha, uG, uR, uS, uT, uN;
 float topoLinha(float lv) { float d = abs(fract(lv + .5) - .5); return 1. - smoothstep(0., fwidth(lv) * 1.1, d); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-vec3 dirP = normalize(vOP), w = abs(dirP); w /= w.x + w.y + w.z;
-float rocha = dot(texture2D(uRocha, vOP.yz * 9.).rgb * w.x + texture2D(uRocha, vOP.xz * 9.).rgb * w.y + texture2D(uRocha, vOP.xy * 9.).rgb * w.z, vec3(.333));
-diffuseColor.rgb *= mix(1., mix(.72, 1.25, rocha), uMapa * .7);
+vec3 dirP = normalize(vOP), w = pow(abs(dirP), vec3(4.)); w /= w.x + w.y + w.z;
+vec2 ua = vOP.yz * 6., ub = vOP.xz * 6., uc = vOP.xy * 6.;
+vec2 ax = dFdx(ua), ay = dFdy(ua), bx = dFdx(ub), by = dFdy(ub), cx = dFdx(uc), cy = dFdy(uc);
+#define TRI(T) (textureGrad(T, ua, ax, ay).r * w.x + textureGrad(T, ub, bx, by).r * w.y + textureGrad(T, uc, cx, cy).r * w.z)
+float det = .5;
+if (uMapa > 0.) {
+  float sn = smoothstep(.72, .86, abs(dirP.y)) * (1. - vLava);
+  vec4 sw = vSolo * (1. - sn);
+  det = .5 * max(0., 1. - dot(sw, vec4(1.)) - sn - vLava);
+  if (sw.x > .001) det += sw.x * TRI(uG);
+  if (sw.y > .001) det += sw.y * TRI(uR);
+  if (sw.z > .001) det += sw.z * TRI(uS);
+  if (sw.w > .001) det += sw.w * TRI(uT);
+  if (sn > .001) det += sn * TRI(uN);
+  if (vLava > .001) det += vLava * (.5 + (TRI(uRocha) - .3) * 1.4);
+}
+diffuseColor.rgb *= mix(1., det * 2., uMapa * .85);
 float alt = (length(vOP) - 1.) / .004, linha = topoLinha(alt), mestra = topoLinha(alt / 5.);
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.95, .86, .62), uMapa * (linha * .22 + mestra * .38));
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.95, .86, .62), uMapa * (linha * .18 + mestra * .34));
 float ang = acos(clamp(dot(dirP, uOndaDir), -1., 1.)), frente = uOndaT * .32;
-float onda = uOndaT < 0. ? 0. : exp(-pow((ang - frente) / .05, 2.)) * (1. - clamp(uOndaT / 4., 0., 1.));`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(.25, 1., .6) * onda * (.55 + linha * 1.2 + mestra * 1.4) * uMapa;');
+float onda = uOndaT < 0. ? 0. : exp(-pow((ang - frente) / .09, 2.)) * (1. - clamp(uOndaT / 4., 0., 1.)) * uOndaF;
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.45, 1., .7), onda * .35 * uMapa);`)
+      // relevo: a mesma imagem vira altura e inclina a normal (bump pelas derivadas da tela)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+if (uMapa > 0.) {
+  vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition), r1 = cross(dpy, normal), r2 = cross(normal, dpx);
+  float dt = dot(dpx, r1);
+  normal = normalize(abs(dt) * normal - sign(dt) * (dFdx(det) * r1 + dFdy(det) * r2) * .004);
+}`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(.25, 1., .6) * onda * (.4 + linha * 1.1 + mestra * 1.2) * uMapa;');
     };
   }
   // atmosfera do planeta no mapa: borda clara pelo ângulo de visão (o ar vê mais espessura na borda)
@@ -267,7 +304,7 @@ float onda = uOndaT < 0. ? 0. : exp(-pow((ang - frente) / .05, 2.)) * (1. - clam
     const meus = tris.filter((t) => t[3] === d.id);
     if (!meus.length) { console.warn('domínio sem área', d.id); continue; }
     const centro = d.id === 'shield' ? new THREE.Vector3(0, -.73, .68).normalize() : dirLL(d.posicao.lat, d.posicao.lon);
-    const g = new THREE.Group(); g.add(peca(meus, terreno(d)), clima(d, centro, e3)); grupo.add(g);
+    const g = new THREE.Group(); g.add(peca(meus, terreno(d), solo(d)), clima(d, centro, e3)); grupo.add(g);
     // etapa 3: contorno que chega primeiro, já na posição final (3d-construction-sequence); fica fora do grupo que voa
     let fio = null;
     if (e3) {
@@ -316,12 +353,12 @@ float onda = uOndaT < 0. ? 0. : exp(-pow((ang - frente) / .05, 2.)) * (1. - clam
     // etapa 4: qual domínio está sob o raio (dedo, mouse); realce de passar e de escolher; onda a partir do escolhido
     pegar(raio) { const hit = raio.intersectObjects(pecas.map((p) => p.g.children[0]), false)[0]; return hit && pecas.find((p) => p.g.children[0] === hit.object)?.id; },
     realcar(passar, escolhido) { for (const p of pecas) p.realce = p.id === escolhido ? 'sel' : p.id === passar ? 'passar' : null; },
-    onda(id, t) { const p = porId.get(id); if (!p || reduce) return; topoU.uOndaDir.value.copy(p.centro); topoU.uOndaT.value = 0; ondaIni = t; },
+    onda(id, t, forca = 1) { const p = porId.get(id); if (!p || reduce) return; topoU.uOndaDir.value.copy(p.centro); topoU.uOndaT.value = 0; topoU.uOndaF.value = forca; ondaIni = t; },
     // conferência: maior desvio de posição, giro e escala de todas as peças (0 em m = 1)
     conferir() { let d = 0; for (const p of pecas) d = Math.max(d, p.g.position.length(), 1 - Math.abs(p.g.quaternion.w), Math.abs(p.g.scale.x - 1), p.fio?.visible ? 1 : 0); return d; },
     novos() { const n = novos; novos = 0; return n; },   // peças que acabaram de assentar (para o som)
     // modo mapa: o planeta pronto, girado por q (quaternion), câmera a dist do centro
-    mapa(t, q, dist) {
+    mapa(t, q, dist, inc = 0) {
       grupo.visible = true; grupo.quaternion.copy(q);
       magma.visible = true; magma.scale.setScalar(.88); fireRing.visible = false; magmaU.uTime.value = t; magmaU.uGlow.value = 1;
       for (const p of pecas) { p.g.visible = true; p.g.position.set(0, 0, 0); p.g.quaternion.identity(); p.g.scale.setScalar(1); p.g.children[1].userData.tick(t); if (p.fio) p.fio.visible = false; p.castelo?.construir(1); }
@@ -329,7 +366,9 @@ float onda = uOndaT < 0. ? 0. : exp(-pow((ang - frente) / .05, 2.)) * (1. - clam
       topoU.uMapa.value = e4 ? 1 : 0; ar.visible = e4;
       if (topoU.uOndaT.value >= 0 && ondaIni >= 0) { topoU.uOndaT.value = t - ondaIni; if (t - ondaIni > 4) { topoU.uOndaT.value = -1; ondaIni = -1; } }
       for (const p of pecas) if (p.fio && p.realce) { p.fio.visible = true; p.fio.material.opacity = p.realce === 'sel' ? .9 : .55; p.fio.material.color.set(p.realce === 'sel' ? 0x5dffa8 : 0xfff0c8); }
-      cam.position.set(0, 0, dist); cam.lookAt(0, 0, 0);
+      // inc > 0: a câmera se inclina sobre o domínio da frente (o castelo aparece de lado), sem tirá-lo do centro
+      if (inc > .001) { const h = dist - R, z = R + .01; cam.position.set(0, -Math.sin(inc) * h, z + Math.cos(inc) * h); cam.lookAt(0, 0, z + .07 * Math.min(1, inc)); }
+      else { cam.position.set(0, 0, dist); cam.lookAt(0, 0, 0); }
       camDist = 0;                                                    // ao voltar para a montagem, a câmera recomeça certa
     },
     // m: 0-1 na seção da montagem; devolve o índice da legenda ativa
