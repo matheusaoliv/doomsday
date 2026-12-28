@@ -32,7 +32,7 @@ const CONCRETO_TX = textura((g, n) => {
 const mat = (o) => new THREE.MeshStandardMaterial(o);
 const MATS = {
   pedra: mat({ map: PEDRA_TX, color: 0xc8c6b8, roughness: .92 }),
-  rocha: mat({ color: 0x2a2b27, roughness: 1, flatShading: true }),
+  rocha: mat({ color: 0x2a2b27, roughness: 1 }),
   telha: mat({ color: 0x3d4a44, roughness: .62, metalness: .25 }),          // ardósia verde-acinzentada
   concreto: mat({ map: CONCRETO_TX, color: 0xd8d4cc, roughness: .72, metalness: .1 }),
   metal: mat({ color: 0x9a8a62, roughness: .35, metalness: .9 }),            // latão escuro do anel
@@ -42,6 +42,21 @@ const MATS = {
   luzBase: mat({ color: 0x223, emissive: 0xdfe8ff, emissiveIntensity: 1.6 }),
 };
 const ANDAIME = mat({ color: 0x8a6a44, roughness: 1 });
+
+// materiais PBR do hypbr (MIT, calibrados em escaneamentos CC0 do Poly Haven e do ambientCG): cor, relevo e aspereza.
+// Enquanto carregam (ou se falharem) ficam as texturas de canvas acima.
+const carregador = new THREE.TextureLoader();
+function pbr(m, id, rep, cor, rel = 1) {
+  const url = (k) => new URL(`../tex/doomstadt/${id}_${k}.webp`, import.meta.url).href;
+  const t = (k, srgb) => carregador.load(url(k), (tx) => { tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(rep, rep); tx.anisotropy = 4; if (srgb) tx.colorSpace = THREE.SRGBColorSpace; m.needsUpdate = true; });
+  const orm = t('orm');
+  Object.assign(m, { map: t('albedo_delit', true), normalMap: t('normal'), roughnessMap: orm, aoMap: orm, roughness: 1, color: new THREE.Color(cor) });
+  m.normalScale.set(rel, rel);
+}
+pbr(MATS.pedra, 'castle_rubble_ashlar', 2.2, 0x9c968a, 1.4);
+pbr(MATS.telha, 'natural_slate_roof', 2.6, 0x8a948e);
+pbr(MATS.concreto, 'dark_brutalist_board_formed', .9, 0xb8b6b0, .8);
+pbr(MATS.rocha, 'volcanic_basalt_rock', 1, 0xb0a898, 1.2);
 
 // coordenadas de textura em metros do mundo: um poste fino e uma parede grande ganham o mesmo grão
 function uvMundo(geo, su, sv) { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv); return geo; }
@@ -67,6 +82,7 @@ export function criarCastelo({ morro: comMorro = true } = {}) {   // no planeta 
   const morro = new THREE.CylinderGeometry(4.7, 5.6, .8, 28, 2);
   const p = morro.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z); if (r > 1) { const k = 1 + (Math.sin(Math.atan2(z, x) * 5 + 1.3) * .05 + Math.sin(Math.atan2(z, x) * 11) * .03); p.setX(i, x * k); p.setZ(i, z * k); } }
+  uvMundo(morro, 2 * Math.PI * 5 / 2, 1);
   morro.translate(0, .4, 0); if (comMorro) por('rocha', morro);
   const Y = .8;                                                                                       // topo do morro
 

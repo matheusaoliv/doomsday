@@ -1,0 +1,4 @@
+Texturas PBR (cor, relevo e aspereza/oclusão, 512 px WebP) do hypbr PBR Material Atlas,
+https://hypbr.vercel.app (repositório github.com/wrong-nebula/hypbr), licença MIT.
+O atlas diz que os materiais são calibrados a partir de escaneamentos CC0 do Poly Haven e do ambientCG.
+Materiais: castle_rubble_ashlar, natural_slate_roof, dark_brutalist_board_formed, volcanic_basalt_rock.

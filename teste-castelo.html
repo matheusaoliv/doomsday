@@ -21,8 +21,10 @@ const s = new THREE.Scene(), NEVOA = new THREE.Color(0x1f3a33); s.fog = new THRE
 // céu: degradê de fim de tarde (âmbar no horizonte, verde-escuro em cima), a mesma cor da névoa embaixo
 const ceu = new THREE.Mesh(new THREE.SphereGeometry(80, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uN: { value: NEVOA } },
   vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-  fragmentShader: 'uniform vec3 uN; varying vec3 v; void main(){ float y = v.y; vec3 c = mix(uN, vec3(.55,.36,.16), exp(-max(y,0.)*9.)); c = mix(c, vec3(.03,.07,.07), smoothstep(.15,.7,y)); c = mix(uN, c, smoothstep(-.02,.22,y)); gl_FragColor = vec4(c,1.); }' }));
+  fragmentShader: 'uniform vec3 uN; varying vec3 v; void main(){ float y = v.y; vec3 c = mix(uN, vec3(.55,.36,.16), exp(-max(y,0.)*9.)); c = mix(c, vec3(.03,.07,.07), smoothstep(.15,.7,y)); c = mix(uN, c, smoothstep(-.02,.4,y)); gl_FragColor = vec4(c,1.); }' }));
 s.add(ceu);
+// mapa de ambiente feito do próprio céu: o latão e a pedra molhada refletem a mesma cor do ar
+const amb = new THREE.Scene(); amb.add(ceu.clone()); s.environment = new THREE.PMREMGenerator(r).fromScene(amb, .04).texture; s.environmentIntensity = .45;
 const perto = q.get('perto') === '1', a = (+(q.get('ang') ?? 20)) * Math.PI / 180;
 const cam = new THREE.PerspectiveCamera(perto ? 34 : 38, innerWidth / innerHeight, .1, 200);
 const dist = (perto ? 12 : 24) / Math.min(1, innerWidth / innerHeight * 1.25);
