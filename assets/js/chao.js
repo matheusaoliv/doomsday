@@ -35,7 +35,7 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 // etapa 5: no celular, cenários simplificados (cerca de 30% dos triângulos, metade do peso)
 const E5 = new URLSearchParams(location.search).get('etapa5') !== '0';   // etapa 5 ligada
 // etapa 8 em teste: montanhas refeitas no Blender (grade 2x mais fina, erosão por chuva, cor por rocha, sulco e neve)
-const E8 = new URLSearchParams(location.search).get('etapa8') === '1', NOVAS = ['lago'];
+const E8 = new URLSearchParams(location.search).get('etapa8') === '1', NOVAS = ['lago', 'deserto', 'gelo'];
 const modelo = (n, low) => `assets/models/${n}${E8 && NOVAS.includes(n) ? '-e8' : ''}${E5 && low ? '-cel' : ''}.glb`;
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const dirN = (x, y, z) => v3(x, y, z).normalize();
@@ -142,6 +142,8 @@ function lago(low, pronto) {
     const chao = medidor(gltf.scene, AGUA), p = (dx, dz, alt) => chao(cabana.x + dx, cabana.z + dz, alt);
     // deitado, a cabana fica no terço esquerdo; em pé, perto do centro (a tela é estreita)
     c.rails = { deitado: [p(22, 84, 3), p(22, 70, 2.4)], empe: [p(7, 84, 3), p(7, 70, 2.4)] };
+    // etapa 8: mais perto e baixo, com a cabana no terço direito (o texto fica à esquerda)
+    if (E8) c.rails = { deitado: [p(-24, 56, 2), p(-21, 44, 1.6)], empe: [p(4, 58, 2), p(4, 46, 1.6)] };
     c.look.set(cabana.x + 200, 230, cabana.z - 1000);
     const lamp = new THREE.PointLight(0xffa24a, 260, 60);
     janela.getWorldPosition(lamp.position); lamp.position.x += 2;
@@ -163,6 +165,7 @@ function deserto(low, pronto) {
     solPos: v3(900, 70, 150), dir: [dirN(-.42, .36, -1), dirN(-.16, .4, -1)], lookShift: -110 });
   loader.load(modelo('deserto', low), (gltf) => {
     c.scene.add(gltf.scene); fosco(gltf.scene);
+    if (E8) terreno8(gltf.scene, 0, c.skyU, { mont: [45, 110], praia: false });   // dunas ficam areia; rocha só nas mesas
     const carro = centro(achar(gltf.scene, 'Carro'));
     const chao = medidor(gltf.scene), p = (dx, dz, alt) => chao(carro.x + dx, carro.z + dz, alt);
     // câmera alta, no topo de uma duna (as dunas têm até 38 m; de baixo, a primeira tapa tudo)
@@ -203,6 +206,7 @@ function gelo(low, pronto) {
         totalEmissiveRadiance += vec3(.25, .85, 1.) * (linha * 1.1 + halo * .18) * plano * (1. - frente) * pulso * (1. - smoothstep(900., 2600., length(vWp - cameraPosition)));`);
       o.material.needsUpdate = true;
     });
+    if (E8) terreno8(gltf.scene, 0, c.skyU, { mont: [40, 120], praia: false });   // depois das rachaduras: encadeia no mesmo material
     const brilho = new THREE.PointLight(0xff3020, 300, 120);
     brilho.position.copy(est).add(v3(-14, 18, -2));            // a luz do mastro
     const neve = particulas(low ? 500 : 1200, v3(est.x - 250, est.y - 4, est.z - 150), v3(400, 40, 260), v3(-14, -3, 4), 0xdbe8ff, 1.4, .8);

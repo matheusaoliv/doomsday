@@ -11,6 +11,11 @@ from mathutils import noise, Vector
 args = sys.argv[sys.argv.index("--") + 1:]
 NOME, SAIDA = args[0], args[1]
 NEVE = "neve" in args
+# paleta por cena: lago (rocha cinza-marrom), deserto (arenito ocre com estratos fortes), gelo (rocha fria, neve mais baixa)
+PAL = {"lago": ((.085, .074, .064), (.13, .115, .095), (.035, .045, .028), .3, .6),
+       "deserto": ((.22, .11, .06), (.3, .19, .11), (.28, .18, .1), .8, .6),
+       "gelo": ((.06, .065, .075), (.1, .105, .115), (.08, .085, .095), .3, .42)}
+ROCHA, SOLTA, BAIXO, FORCA_ESTRATO, NEVE_LIM = PAL[next((a for a in args if a in PAL), "lago")]
 RES = 257
 random.seed(8); np.random.seed(8)
 
@@ -116,15 +121,15 @@ for k, v in enumerate(me.vertices):
     z = hn[j, i]
     var = noise.noise(Vector((X[i] / 60, Y[j] / 60, 0))) * .5 + .5
     estrato = .5 + .5 * math.sin(h[j, i] * .09 + noise.noise(Vector((X[i] / 300, Y[j] / 300, 1))) * 3)
-    rocha = np.array((.085, .074, .064)) * (.75 + .5 * var) * (.85 + .3 * estrato)
-    solta = np.array((.13, .115, .095))
-    grama = np.array((.035, .045, .028))
+    rocha = np.array(ROCHA) * (.75 + .5 * var) * (1 - FORCA_ESTRATO / 2 + FORCA_ESTRATO * estrato)
+    solta = np.array(SOLTA)
+    grama = np.array(BAIXO)
     c = rocha
     c = c * (1 - max(0, min(1, (.35 - inc) / .15)) * .5) + solta * max(0, min(1, (.35 - inc) / .15)) * .5   # menos inclinado: pedra solta
     if z < .25: c = c * (z / .25) + grama * (1 - z / .25) * (inc < .4)  + c * (1 - z / .25) * (inc >= .4)
     c = c * (1 - fl[j, i] * .45)                                     # sulcos escuros e úmidos
     if NEVE:
-        lim = .6 + noise.noise(Vector((X[i] / 200, Y[j] / 200, 2))) * .08
+        lim = NEVE_LIM + noise.noise(Vector((X[i] / 200, Y[j] / 200, 2))) * .08
         nv = max(0, min(1, (z - lim) / .08)) * max(0, min(1, (.62 - inc) / .2))
         c = c * (1 - nv) + np.array((.6, .62, .66)) * nv
     cores.append((*c, 1))

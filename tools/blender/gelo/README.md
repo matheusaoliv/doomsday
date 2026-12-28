@@ -10,3 +10,10 @@ $B --blend $PWD/$O/gelo.blend --tool terrain -- --size 6000 --res 129 --height 7
 blender -b $O/gelo.blend -P $O/montar.py -- $PWD/$O/gelo-bruto.glb
 npx -y @gltf-transform/cli@4.5.1 optimize $O/gelo-bruto.glb assets/models/gelo.glb --compress meshopt --simplify false --texture-compress false --palette false
 ```
+
+## Etapa 8 (teste, ?etapa8=1): montanhas refeitas
+```bash
+blender -b tools/blender/gelo/gelo-montado.blend -P tools/blender/montanhas.py -- Montes /tmp/gelo-e8-bruto.glb gelo neve
+npx -y @gltf-transform/cli@4.5.1 optimize /tmp/gelo-e8-bruto.glb assets/models/gelo-e8.glb --compress meshopt --simplify false --texture-compress false --palette false
+npx -y @gltf-transform/cli@4.5.1 optimize /tmp/gelo-e8-bruto.glb assets/models/gelo-e8-cel.glb --compress meshopt --simplify true --simplify-ratio 0.3 --simplify-error 0.002 --texture-compress false --palette false
+```
