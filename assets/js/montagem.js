@@ -249,6 +249,21 @@ const listar = (nomes) => nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e
 
 // roteiro na rolagem (m de 0 a 1): núcleo esfria; 3 peças com ficha; 4 ondas do norte ao sul; o Escudo; o mar enche; o planeta gira
 const ESFRIA = .07, SOZINHAS = [[.08, .18], [.19, .29], [.3, .4]], ONDAS = [[.43, .53], [.54, .64], [.65, .75], [.76, .86]], ESCUDO = [.87, .91], MAR = [.9, .95];
+// etapa 12 (teste, ?etapa12=1): a rolagem vira um tempo de filme com paradas onde se lê (cinematic-scroll/craft.md).
+// Cada pouso ganha uma parada; entre elas o tempo acelera e desacelera. Tudo (peças, câmera, legendas) lê esse tempo.
+const PARADAS = [.18, .29, .4, .53, .64, .75, .86, .95, 1], PARADA = .05;
+const TABELA = (() => {
+  const t = [[0, 0]]; let s = 0, antes = 0;
+  for (const p of PARADAS) { s += p - antes; t.push([s, p]); s += PARADA; t.push([s, p]); antes = p; }
+  return t.map(([x, y]) => [x / s, y]);
+})();
+const tempoFilme = (m) => {
+  for (let i = 1; i < TABELA.length; i++) {
+    const [x0, y0] = TABELA[i - 1], [x1, y1] = TABELA[i];
+    if (m <= x1) return x1 === x0 ? y1 : y0 + (y1 - y0) * ease((m - x0) / (x1 - x0));
+  }
+  return 1;
+};
 const ONDA_NOME = ['No norte', 'Na faixa de cima do meio', 'Na faixa de baixo do meio', 'No sul'];
 
 // as células de cada domínio (a mesma divisão serve para as peças do Blender: tools/blender/dominios/)
@@ -260,7 +275,7 @@ export async function celulas(nivel) {
   return { dados, ...dividir(seeds, [28, 36, 44][nivel]) };
 }
 
-export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel = low ? 0 : 2, reduce, e3 = false, e4 = false, e5 = false, e11 = false }) {
+export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel = low ? 0 : 2, reduce, e3 = false, e4 = false, e5 = false, e11 = false, e12 = false }) {
   const { dados, tris, viz } = await celulas(nivel);
   const grupo = new THREE.Group();
   grupo.visible = false;
@@ -381,8 +396,9 @@ if (uMapa > 0.) {
     }
     const n = pecas.length;
     // de onde a peça vem: longe, fora do planeta, girada
-    const de = centro.clone().multiplyScalar(5).add(new THREE.Vector3(Math.sin(n * 2.3), .8, Math.cos(n * 1.7) + 1.5));
-    const giro = new THREE.Quaternion().setFromEuler(new THREE.Euler(2.4 + n, 1.1 * n, .6));
+    // etapa 12: cada peça vem de fora em linha reta, pela própria direção (a vista explodida ao contrário), quase sem girar
+    const de = e12 ? centro.clone().multiplyScalar(2.6) : centro.clone().multiplyScalar(5).add(new THREE.Vector3(Math.sin(n * 2.3), .8, Math.cos(n * 1.7) + 1.5));
+    const giro = new THREE.Quaternion().setFromEuler(e12 ? new THREE.Euler(.35 * (n % 2 ? 1 : -1), .25, 0) : new THREE.Euler(2.4 + n, 1.1 * n, .6));
     pecas.push({ id: d.id, dado: d, g, centro, de, giro, vez: vezes.get(d.id), viz: [...(viz.get(d.id) || [])], pulso: 0, fio, castelo });
     await new Promise((r) => setTimeout(r));          // um respiro por peça: a incursão não trava enquanto o planeta é montado
   }
@@ -403,6 +419,15 @@ if (uMapa > 0.) {
   ];
   const centroOnda = ondas.map((lista) => lista.reduce((s, d) => s.add(porId.get(d.id)?.centro || new THREE.Vector3()), new THREE.Vector3()).normalize());
 
+  // etapa 12: câmera por chaves, uma por parada; entre duas paradas ela vai de uma chave à outra pelo mesmo tempo
+  const alvo = (foco) => foco.clone().add(new THREE.Vector3(0, .25, .35)).normalize();
+  const CHAVES = [
+    ...PRIMEIROS.map((id) => ({ dir: alvo(porId.get(id).centro), dist: 4.2 })),
+    ...centroOnda.map((c) => ({ dir: alvo(c), dist: 3.6 })),
+    { dir: alvo(porId.get('shield').centro), dist: 3.6 },
+    { dir: alvo(new THREE.Vector3(0, .35, 1).normalize()), dist: 4.3 },   // afasta: o mundo inteiro
+    { dir: alvo(new THREE.Vector3(0, .35, 1).normalize()), dist: 4.3 },
+  ];
   const camDir = new THREE.Vector3(0, 0, 1), alvoDir = new THREE.Vector3(), q0 = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
   let camDist = 0, tAntes = 0, novos = 0, ondaIni = -1;
   await Promise.all(trocas);
@@ -433,6 +458,7 @@ if (uMapa > 0.) {
     },
     // m: 0-1 na seção da montagem; devolve o índice da legenda ativa
     render(m, t, baseZ) {
+      if (e12) m = tempoFilme(m);
       grupo.visible = true; grupo.quaternion.identity(); ar.visible = false; topoU.uMapa.value = 0;
       // 1) o último quadro da incursão: magma .6, anel 1, câmera em baseZ + 1.5. Daqui o núcleo cresce e esfria.
       const esfria = ease(janela(m, 0, ESFRIA));
@@ -498,6 +524,14 @@ if (uMapa > 0.) {
         const k = reduce ? 1 : 1 - Math.exp(-dt * 3);
         camDir.lerp(new THREE.Vector3(0, 0, 1).lerp(alvoDir, perto).normalize(), k).normalize();
         camDist += (THREE.MathUtils.lerp(baseZ + 1.5, alvoDist, perto) - camDist) * k;
+      }
+      if (e12) {   // pura função do tempo: rolar para trás refaz o mesmo caminho, e o mesmo tempo dá o mesmo quadro
+        let i = PARADAS.findIndex((p) => m <= p); if (i < 0) i = PARADAS.length - 1;
+        const a = i ? PARADAS[i - 1] : .01, f = ease(janela(m, a, PARADAS[i]));
+        const de = i ? CHAVES[i - 1] : { dir: new THREE.Vector3(0, 0, 1), dist: (baseZ + 1.5) / caber };
+        camDir.copy(de.dir).lerp(CHAVES[i].dir, f).normalize();
+        if (m > .94) camDir.applyAxisAngle(Y, (m - .94) * 9);
+        camDist = THREE.MathUtils.lerp(de.dist, CHAVES[i].dist, f) * caber;
       }
       cam.position.copy(camDir).multiplyScalar(camDist);
       cam.lookAt(0, 0, 0);

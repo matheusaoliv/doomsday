@@ -78,12 +78,24 @@ def retalhos(p):        # lavouras: talhões irregulares com cerca viva escura; 
     if 'aranha' in CLIMA and abs(math.sin((p.x + p.z) * 140) * math.sin(p.y * 140)) < .06: c = mix(c, hexc(0xd8d8d0), .7)
     return h, neve(p, c)
 
-def cidade(p):          # quarteirões em degraus, vidro escuro, janelas na cor do domínio
-    q = [math.floor(x * 60) for x in p]; b = (math.sin(q[0] * 127.1 + q[1] * 311.7 + q[2] * 74.7 + NUM) * 43758.5453) % 1
-    torre = b > .4
-    h = .010 + .004 * macro(p) + (b * .026 if torre else 0)
-    c = mix(hexc(0x1c2630) if torre else hexc(0x2b2f35), hexc(int(D['cor'][1:], 16)), .55 if b > .85 else .08)
-    return h, c
+def _h2(i, j):          # sorteio fixo por quarteirão (mesma semente, mesma cidade)
+    return (math.sin(i * 127.1 + j * 311.7 + NUM * 74.7) * 43758.5453) % 1
+
+def cidade(p):          # quarteirões grandes, ruas escuras entre eles e centro mais alto: lê como cidade de longe
+    u = p.dot(_eu) / math.sin(_raio) * 5; v = p.dot(_ev) / math.sin(_raio) * 5   # ~10 quarteirões de lado a lado
+    iu, iv = math.floor(u), math.floor(v); fu, fv = u - iu, v - iv
+    base = .010 + .002 * macro(p)
+    if min(fu, 1 - fu, fv, 1 - fv) < .16:                       # rua
+        return base, hexc(0x181b20)
+    centro = 1 - ss(0, .85, _cen.angle(p) / _raio)
+    lu, lv = (fu - .16) / .68 * 2, (fv - .16) / .68 * 2         # 4 lotes por quarteirão, com vão estreito entre eles
+    if min(lu % 1, 1 - lu % 1, lv % 1, 1 - lv % 1) < .07:
+        return base + .003, hexc(0x22262c)
+    b = _h2(iu * 2 + math.floor(lu), iv * 2 + math.floor(lv))
+    alt = .006 + .055 * b ** 1.6 * (.25 + .75 * centro)         # centro denso e alto, periferia baixa
+    c = mix(hexc(0x3c4552), hexc(0x5c6676), b)                  # telhado claro: o quarteirão se destaca da rua
+    c = mix(c, hexc(int(D['cor'][1:], 16)), .55 if b > .8 else .08)
+    return base + alt, c
 
 def ilhas(p):           # ilhas num mar raso
     n = fbm(p, 7, O) * .6 + macro(p) * .4; ilha = max(0, n - .5) / .5
@@ -187,7 +199,7 @@ for v in me.vertices:
         c = mix(pedra, hexc(0x4a3428), ss(R * .9, R, r))
     else:
         _, c = RELEVO(Vector((d.x, d.z, -d.y)))
-        if RELEVO in (doomgard, canions, muralha):
+        if RELEVO in (doomgard, canions, muralha, cidade):   # paredes verticais escuras, topo claro
             inc = 1 - abs(v.normal.normalized().dot(d))
             c = mix(c, hexc(0x262e2a), ss(.15, .45, inc))
     ca.data[v.index].color = (*c, 1)
