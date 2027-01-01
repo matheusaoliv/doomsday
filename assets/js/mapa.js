@@ -370,7 +370,7 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false, e6 = false, e13 = f
     },
     voar,
     frame(t) {
-      const dt = Math.min(.1, t - tAntes); tAntes = t; tAgora = t;
+      const bruto = t - tAntes, dt = Math.min(.1, bruto), dtE = Math.min(.5, bruto); tAntes = t; tAgora = t;   // dtE: a entrada no domínio anda no tempo real mesmo em aparelho lento
       if (alvo) {
         const k = e4 ? 1 - Math.exp(-dt * 4.2) : .08;   // etapa 4: suavização pelo relógio, igual a 30 ou 144 quadros
         yaw += (alvo.yaw - yaw) * k; pitch += (alvo.pitch - pitch) * k; dist += (alvo.dist - dist) * k;
@@ -379,8 +379,8 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false, e6 = false, e13 = f
       incl = reduce ? inclAlvo : incl + (inclAlvo - incl) * (1 - Math.exp(-dt * 3));
       if (ride) {   // dentro do domínio: o tempo corre até a parada pedida; câmera e etiquetas leem só esse tempo
         if (ride.chegou === undefined) ride.chegou = 0;
-        ride.chegou = reduce ? 1 : Math.min(1, ride.chegou + dt / .9);   // da vista do mapa até a 1ª parada
-        ride.t = reduce ? ride.alvo : Math.abs(ride.alvo - ride.t) < .002 ? ride.alvo : ride.t + (ride.alvo - ride.t) * (1 - Math.exp(-dt * 2.4));
+        ride.chegou = reduce ? 1 : Math.min(1, ride.chegou + dtE / .9);   // da vista do mapa até a 1ª parada
+        ride.t = reduce ? ride.alvo : Math.abs(ride.alvo - ride.t) < .002 ? ride.alvo : ride.t + (ride.alvo - ride.t) * (1 - Math.exp(-dtE * 2.4));
         const k = chave(ride.t); dist = k.dist; incl = inclAlvo = k.inc;
         if (ride.t < 1 && ride.chegou < 1) { const f = ease(ride.chegou); dist = THREE.MathUtils.lerp(ride.de.dist, k.dist, f); incl = THREE.MathUtils.lerp(ride.de.inc, k.inc, f); }
       }
