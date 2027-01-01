@@ -27,6 +27,7 @@ const E4 = new URLSearchParams(location.search).get('etapa4') !== '0';   // etap
 const E3 = new URLSearchParams(location.search).get('etapa3') !== '0';   // etapa 3 ligada; ?etapa3=0 mostra a anterior
 const E7 = new URLSearchParams(location.search).get('etapa7') !== '0';   // etapa 7 ligada (Terra em esfera com mapas Solar System Scope, CC BY 4.0); ?etapa7=0 mostra a anterior
 const E11 = new URLSearchParams(location.search).get('etapa11') !== '0';   // etapa 11 ligada: as peças dos 41 domínios feitas no Blender; ?etapa11=0 mostra as anteriores
+const E13 = new URLSearchParams(location.search).get('etapa13') === '1';   // etapa 13 em teste: entrar num domínio a partir do mapa
 const E12 = new URLSearchParams(location.search).get('etapa12') !== '0';   // etapa 12 ligada: montagem pela rolagem com paradas e câmera só pelo tempo; ?etapa12=0 mostra a anterior
 const E2 = new URLSearchParams(location.search).get('etapa2') !== '0';   // etapa 2 ligada; ?etapa2=0 mostra a versão anterior para comparar
 
@@ -775,7 +776,7 @@ criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel, reduce, e3: E3,
   for (const { s: n, html } of m.legendas) { const li = document.createElement('li'); li.dataset.s = n; li.innerHTML = html; ol.append(li); }
   monCaps = [...ol.children];
   mont = m;
-  mapa = iniciarMapa({ mont: m, cam, reduce, e4: E4, e6: E6 });
+  mapa = iniciarMapa({ mont: m, cam, reduce, e4: E4, e6: E6, e13: E13 });
   const ir = $('mapaIr');
   [...m.pecas].sort((a, b) => a.dado.numero_no_mapa - b.dado.numero_no_mapa).forEach((p) => ir.add(new Option(`${p.dado.numero_no_mapa}. ${p.dado.nome_pt}`, p.id)));
   ir.addEventListener('change', () => ir.value && mapa.voar(ir.value));

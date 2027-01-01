@@ -219,3 +219,25 @@ main:has(.inc--static) #incCanvas, .inc--static .inc__hud, .inc--static .inc__ba
   .e5 .mapa__ficha { left: auto; right: 8px; width: 270px; bottom: 64px; max-height: calc(100% - 128px); font-size: 12px; }
   .e5 .mapa__ficha:not(:has(h3)) { display: none; }
 }
+
+/* etapa 13: entrar num domínio */
+.mapa__entrar-btn { display: block; width: 100%; min-height: 44px; margin: 0 0 10px; border: 0; border-radius: 10px; background: var(--doom); color: #04120a; font: 700 14px/1 var(--ff-mono); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.mapa__entrar-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.mapa__entrada { position: absolute; right: 16px; bottom: 16px; width: min(400px, calc(100% - 32px)); max-height: 60vh; overflow: auto; padding: 14px 16px; border-radius: 12px; background: var(--panel); backdrop-filter: blur(14px); z-index: 3; font-size: 14px; }
+.mapa__entrada h3 { margin: 0 0 6px; font: 700 24px/1.15 var(--ff-display); color: var(--gold); }
+.mapa__entrada dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 8px 0 0; } .mapa__entrada dt { color: var(--muted); } .mapa__entrada dd { margin: 0; }
+.mapa__etrilho { display: flex; gap: 6px; margin: 10px 0 8px; }
+.mapa__etrilho button, .mapa__ebtns button { min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 22px; border: 1px solid rgba(255,255,255,.35); background: rgba(4,6,5,.8); color: var(--ink); font: 600 13px/1 var(--ff-mono); cursor: pointer; }
+.mapa__etrilho button[aria-current="true"] { border-color: var(--doom); color: var(--doom); }
+.mapa__ebtns { display: flex; flex-wrap: wrap; gap: 6px; } .mapa__ebtns button:disabled { opacity: .35; cursor: default; }
+.mapa__ebtns .mapa__sair { margin-left: auto; border-color: var(--gold); color: var(--gold); }
+.mapa__etrilho button:focus-visible, .mapa__ebtns button:focus-visible { outline: 2px solid var(--doom); outline-offset: 2px; }
+.em-dominio .mapa__passeio, .em-dominio .mapa__ctl, .em-dominio .mapa__topo { display: none; }
+.mapa__etqs { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.mapa__etq { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; opacity: 0; transition: opacity .45s; color: var(--ink); text-shadow: 0 1px 2px #000; font: 600 11px/1 var(--ff-mono); letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; }
+.mapa__etq i { width: 1px; height: 0; background: rgba(255,255,255,.8); transition: height .45s .1s; }
+.mapa__etq b { width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px rgba(255,255,255,.9); transform: scale(0); transition: transform .35s .3s; }
+.mapa__etq em { font-style: normal; padding: 5px 9px; border: 1px solid rgba(255,255,255,.35); border-radius: 6px; background: rgba(4,6,5,.82); backdrop-filter: blur(6px); }
+.mapa__etq.is-on { opacity: 1; } .mapa__etq.is-on i { height: 36px; } .mapa__etq.is-on b { transform: none; }
+@media (max-width: 600px) { .mapa__entrada { left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 52vh; padding: 12px; } .mapa__entrada dl { font-size: 13px; } .mapa__etrilho { margin: 8px 0 6px; } .mapa__etq em { font-size: 10px; padding: 4px 7px; } .mapa__entrada h3 { font-size: 20px; } }
+@media (prefers-reduced-motion: reduce) { .mapa__etq, .mapa__etq i, .mapa__etq b { transition: opacity .2s linear; } .mapa__etq i { height: 36px; } .mapa__etq b { transform: none; } }

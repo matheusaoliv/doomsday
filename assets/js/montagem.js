@@ -382,8 +382,10 @@ if (uMapa > 0.) {
       m.geometry.dispose(); m.geometry = geo;
       if (lava) m.add(lava);
       if (castelo) {   // o castelo pousa no chão novo: mede a altura da peça no centro do domínio
-        const hit = new THREE.Raycaster(centro.clone().multiplyScalar(R + .3), centro.clone().negate()).intersectObject(new THREE.Mesh(geo), false)[0];
-        if (hit) castelo.grupo.position.copy(centro).multiplyScalar(R + .3 - hit.distance - .8 * .024);
+        // altura do chão no centro: média dos vértices a menos de 3° dele (o raio contra a malha atravessava o chão)
+        const P = geo.attributes.position, w = new THREE.Vector3(); let soma = 0, n = 0;
+        for (let i = 0; i < P.count; i++) { w.fromBufferAttribute(P, i); if (w.length() > R * .95 && w.angleTo(centro) < .052) { soma += w.length(); n++; } }
+        if (n) castelo.grupo.position.copy(centro).multiplyScalar(soma / n - .8 * .024);
       }
       if (fio) { fio.geometry.dispose(); fio.geometry = contorno(geo); }
     }).catch((e) => console.warn('peça do Blender não carregou', d.id, e)));   // sem o arquivo, fica a peça do navegador

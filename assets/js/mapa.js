@@ -54,7 +54,21 @@ const PASSEIO = [
   { id: null, dist: 4, t: 'O planeta inteiro', p: 'São 41 domínios com mares entre eles. Toque num nome, ou escolha na lista, para abrir a ficha.' },
 ];
 
-export function iniciarMapa({ mont, cam, reduce, e4 = false, e6 = false }) {
+// etapa 13 (teste, ?etapa13=1): entrar num domínio (walk-in). Um tempo só (0 a nº de paradas - 1) move câmera, etiquetas e texto;
+// as paradas andam por botão e por seta, e a rolagem da página continua livre. Piloto: Doomstadt. Texto só com o que está nos dados
+// ou descreve o desenho do próprio site.
+const ENTRADA = {
+  doomstadt: [
+    { nome: 'Vista aérea', dist: 1.75, inc: 0, t: (d) => `${d.nome_pt} do alto`, p: (d) => `Nº ${d.numero_no_mapa} no mapa da HQ, no meio do planeta. ${d.resumo}` },
+    { nome: 'Chegada', dist: 1.45, inc: .85, t: () => 'A chegada', p: () => 'Muralha irregular e torres redondas em volta da torre central. O desenho é do site, não da HQ.',
+      etiquetas: [{ txt: 'Muralha', u: .018, v: -.012, h: .02 }, { txt: 'Torres redondas', u: -.02, v: .006, h: .025 }] },
+    { nome: 'Dentro da muralha', dist: 1.2, inc: 1.15, t: () => 'Dentro da muralha', p: () => 'No centro, a torre de Destino: dois monólitos, uma fenda de energia verde e um anel no alto. Desenho do site.',
+      etiquetas: [{ txt: 'Torre de Destino', u: 0, v: 0, h: .05 }] },
+    { nome: 'Verbete', dist: 1.5, inc: .35, t: (d) => d.nome_pt, p: null },
+  ],
+};
+
+export function iniciarMapa({ mont, cam, reduce, e4 = false, e6 = false, e13 = false }) {
   const $ = (id) => document.getElementById(id);
   const sec = $('mapa'), palco = $('mapaPalco'), marcas = $('mapaMarcas'), ficha = $('mapaFicha');
   const porId = new Map(mont.pecas.map((p) => [p.id, p]));
@@ -84,6 +98,10 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false, e6 = false }) {
       <dl><dt>Governante</dt><dd>${esc(d.governante)}</dd><dt>Origem na HQ</dt><dd>${esc(d.origem_hq)}</dd>
       <dt>Vizinhos no mapa do site</dt><dd>${viz.length ? esc(viz.join(', ')) : 'nenhum (cercado de mar)'} <em>(não confirmado na fonte)</em></dd>
       <dt>Confiança</dt><dd>${esc(d.confianca)}</dd><dt>Fontes</dt><dd>${fontes || 'não informado'}</dd></dl>`;
+    if (e13 && ENTRADA[p.id] && !palco.classList.contains('is-hq')) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'mapa__entrar-btn'; b.textContent = `Entrar em ${d.nome_pt}`;
+      b.addEventListener('click', () => entrar(p.id)); ficha.prepend(b);
+    }
   }
 
   // voar: gira o planeta até o domínio ficar de frente e aproxima
@@ -103,7 +121,7 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false, e6 = false }) {
 
   // arrastar gira (no toque, o arraste vertical continua rolando a página: touch-action pan-y)
   let arr = null;
-  palco.addEventListener('pointerdown', (e) => { if (e.target.closest('button,a,input,label')) return; arr = { x: e.clientX, y: e.clientY, id: e.pointerId }; alvo = null; inclAlvo = 0; });
+  palco.addEventListener('pointerdown', (e) => { if (ride || e.target.closest('button,a,input,label')) return; arr = { x: e.clientX, y: e.clientY, id: e.pointerId }; alvo = null; inclAlvo = 0; });
   addEventListener('pointermove', (e) => {
     if (!arr || e.pointerId !== arr.id) return;
     yaw += (e.clientX - arr.x) * .006; if (e.pointerType === 'mouse') pitch += (e.clientY - arr.y) * .006;
@@ -116,6 +134,7 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false, e6 = false }) {
   $('mapaMenos').addEventListener('click', () => zoom(1.25));
   $('mapaInicio').addEventListener('click', () => { alvo = { yaw: 0, pitch: .35, dist: 4 }; inclAlvo = 0; escolhido = null; ficha.innerHTML = ficha.dataset.vazio; });
   palco.addEventListener('keydown', (e) => {
+    if (ride) return;   // dentro do domínio as setas andam pelas paradas (tratado abaixo)
     const k = { ArrowLeft: [.15, 0], ArrowRight: [-.15, 0], ArrowUp: [0, .15], ArrowDown: [0, -.15] }[e.key];
     if (!k || e.target.closest('input')) return;
     e.preventDefault(); alvo = null; inclAlvo = 0; yaw += k[0]; pitch = THREE.MathUtils.clamp(pitch + k[1], -1.3, 1.3);
@@ -156,6 +175,54 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false, e6 = false }) {
     });
     palco.addEventListener('keydown', (e) => { if (cap < 0) return; if (e.key === 'PageDown') { e.preventDefault(); ir(cap + 1); } if (e.key === 'PageUp') { e.preventDefault(); ir(cap - 1); } if (e.key === 'Escape') parar(); });
   }
+
+  // etapa 13: a entrada no domínio
+  let ride = null;   // { id, t, alvo, paradas, antes }
+  const caixaE = document.createElement('section'); caixaE.className = 'mapa__entrada'; caixaE.hidden = true; caixaE.setAttribute('aria-label', 'Dentro do domínio');
+  const etqs = document.createElement('div'); etqs.className = 'mapa__etqs'; etqs.setAttribute('aria-hidden', 'true');
+  if (e13) palco.append(etqs, caixaE);
+  function textoParada() {
+    const k = Math.round(ride.alvo), par = ride.paradas[k], d = porId.get(ride.id).dado;
+    const verbete = par.p ? `<p>${esc(par.p(d))}</p>` : `<p>${esc(d.resumo)}</p><dl><dt>Governante</dt><dd>${esc(d.governante)}</dd><dt>Origem na HQ</dt><dd>${esc(d.origem_hq)}</dd><dt>Confiança</dt><dd>${esc(d.confianca)}</dd><dt>Fontes</dt><dd>${(d.fonte || []).map((u, i) => `<a href="${esc(u)}" rel="noopener" target="_blank">fonte ${i + 1}</a>`).join(' · ') || 'não informado'}</dd></dl>`;
+    caixaE.innerHTML = `<p class="mapa__cap">Parada ${k + 1} de ${ride.paradas.length} · ${esc(par.nome)}</p><h3>${esc(par.t(d))}</h3>${verbete}
+      <div class="mapa__etrilho">${ride.paradas.map((q, j) => `<button type="button" data-p="${j}" aria-label="Parada ${j + 1}: ${esc(q.nome)}" aria-current="${j === k}">${j + 1}</button>`).join('')}</div>
+      <div class="mapa__ebtns"><button type="button" data-a="ant" ${k === 0 ? 'disabled' : ''}>‹ Anterior</button>${k < ride.paradas.length - 1 ? '<button type="button" data-a="prox">Próxima ›</button>' : ''}<button type="button" data-a="sair" class="mapa__sair">Voltar ao mapa</button></div>`;
+    etqs.innerHTML = (par.etiquetas || []).map((e) => `<span class="mapa__etq"><em>${esc(e.txt)}</em><i></i><b></b></span>`).join('');
+  }
+  const irParada = (k) => { if (!ride) return; k = THREE.MathUtils.clamp(k, 0, ride.paradas.length - 1); if (k === Math.round(ride.alvo)) return; ride.alvo = k; if (reduce) ride.t = k; textoParada(); if (e6) som.tocar('capitulo'); caixaE.querySelector(k === ride.paradas.length - 1 ? '[data-a="sair"]' : '[data-a="prox"]')?.focus({ preventScroll: true }); };
+  function entrar(id) {
+    const p = porId.get(id); if (!p || !ENTRADA[id]) return;
+    const c = p.centro;
+    ride = { id, t: 0, alvo: 0, paradas: ENTRADA[id] };
+    yaw = -Math.atan2(c.x, c.z); pitch = Math.asin(THREE.MathUtils.clamp(c.y, -1, 1)); alvo = null;
+    ride.de = { dist, inc: incl };   // a 1ª parada parte de onde a câmera estava
+    palco.classList.add('em-dominio'); ficha.hidden = true; caixaE.hidden = false; textoParada();
+    caixaE.querySelector('[data-a="prox"]').focus({ preventScroll: true });
+  }
+  function sair() {
+    if (!ride) return; const id = ride.id; ride = null;
+    palco.classList.remove('em-dominio'); caixaE.hidden = true; etqs.innerHTML = ''; ficha.hidden = false;
+    voar(id, 2.3, 0, false);                                          // volta ao mapa com o domínio de frente e a ficha aberta
+    ficha.querySelector('.mapa__entrar-btn')?.focus({ preventScroll: true });
+  }
+  caixaE.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.a === 'ant') irParada(Math.round(ride.alvo) - 1); else if (b.dataset.a === 'prox') irParada(Math.round(ride.alvo) + 1);
+    else if (b.dataset.a === 'sair') sair(); else if (b.dataset.p) irParada(+b.dataset.p);
+  });
+  palco.addEventListener('keydown', (e) => {
+    if (!ride) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); irParada(Math.round(ride.alvo) + 1); }
+    if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); irParada(Math.round(ride.alvo) - 1); }
+    if (e.key === 'Escape') { e.preventDefault(); sair(); }
+  });
+  // câmera da entrada: pura função do tempo (entre duas paradas, interpolação suave das chaves)
+  const chave = (t) => {
+    const P = ride.paradas, i = Math.min(Math.floor(t), P.length - 2), f = ease(THREE.MathUtils.clamp(t - i, 0, 1));
+    const a = i === 0 && t < 1 ? { dist: THREE.MathUtils.lerp(ride.de.dist, P[0].dist, ride.chegou ?? 1), inc: THREE.MathUtils.lerp(ride.de.inc, P[0].inc, ride.chegou ?? 1) } : P[i];
+    return { dist: THREE.MathUtils.lerp(a.dist, P[i + 1].dist, f), inc: THREE.MathUtils.lerp(a.inc, P[i + 1].inc, f) };
+  };
+  const ease = (x) => x * x * (3 - 2 * x);
 
   // vista do mapa oficial: um botão sobre cada número da imagem
   const pontos = [];
@@ -296,7 +363,11 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false, e6 = false }) {
 
   return {
     // ativo quando o mapa ocupa o meio da tela (medido a cada quadro: mais confiável que observar a rolagem)
-    ativo() { const r = sec.getBoundingClientRect(); ativo = r.top < innerHeight * .45 && r.bottom > innerHeight * .55; return ativo; },
+    ativo() {
+      const r = sec.getBoundingClientRect(); ativo = r.top < innerHeight * .45 && r.bottom > innerHeight * .55;
+      if (!ativo && cam.view?.enabled) cam.clearViewOffset();   // a câmera é a mesma da montagem: sai do mapa sem o deslocamento
+      return ativo;
+    },
     voar,
     frame(t) {
       const dt = Math.min(.1, t - tAntes); tAntes = t; tAgora = t;
@@ -306,10 +377,21 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false, e6 = false }) {
         if (Math.abs(alvo.yaw - yaw) + Math.abs(alvo.pitch - pitch) + Math.abs(alvo.dist - dist) < .002) alvo = null;
       } else if (!arr && !reduce && !ficha.querySelector('dl')) yaw += .0008;   // parado, gira bem devagar
       incl = reduce ? inclAlvo : incl + (inclAlvo - incl) * (1 - Math.exp(-dt * 3));
+      if (ride) {   // dentro do domínio: o tempo corre até a parada pedida; câmera e etiquetas leem só esse tempo
+        if (ride.chegou === undefined) ride.chegou = 0;
+        ride.chegou = reduce ? 1 : Math.min(1, ride.chegou + dt / .9);   // da vista do mapa até a 1ª parada
+        ride.t = reduce ? ride.alvo : Math.abs(ride.alvo - ride.t) < .002 ? ride.alvo : ride.t + (ride.alvo - ride.t) * (1 - Math.exp(-dt * 2.4));
+        const k = chave(ride.t); dist = k.dist; incl = inclAlvo = k.inc;
+        if (ride.t < 1 && ride.chegou < 1) { const f = ease(ride.chegou); dist = THREE.MathUtils.lerp(ride.de.dist, k.dist, f); incl = THREE.MathUtils.lerp(ride.de.inc, k.inc, f); }
+      }
       // de perto e inclinada, a câmera não recua para caber o planeta inteiro na tela estreita
       const cabe = 1 / Math.min(1, cam.aspect * 1.3), caber = THREE.MathUtils.lerp(cabe, Math.sqrt(cabe), Math.min(1, incl / .9));
       q.copy(qx.setFromAxisAngle(X, pitch)).multiply(qy.setFromAxisAngle(Y, yaw));
       if (e4) mont.realcar(foco || passar, escolhido);
+      // celular em pé dentro do domínio: o painel cobre a metade de baixo, então o quadro sobe (deslocamento da vista)
+      const sobe = ride && palco.clientWidth < palco.clientHeight;
+      if (sobe) cam.setViewOffset(palco.clientWidth, palco.clientHeight, 0, palco.clientHeight * .2, palco.clientWidth, palco.clientHeight);
+      else if (cam.view?.enabled) cam.clearViewOffset();
       mont.mapa(t, q, dist * caber, incl);
       cam.updateMatrixWorld();
       // posiciona os números; esconde os do outro lado do planeta e, na camada do filme, os não confirmados
@@ -319,13 +401,23 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false, e6 = false }) {
         v.copy(p.centro).multiplyScalar(1.03).applyQuaternion(q);
         const frente = v.z > .25 && (camada === 'hq' || conf.has(p.id));
         const b = botoes[i];
-        b.hidden = !frente;
+        b.hidden = !frente || !!ride;
         if (!frente) return;
         const fz = v.z; v.project(cam);
         const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h;
         b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
         if (e4) vis.push({ b, p, x, y, pri: p.id === escolhido ? 3 : p.id === (foco || passar) ? 2 : fz });
       });
+      if (ride) {   // etiquetas presas a um ponto do chão do domínio; só aparecem com a câmera parada na parada delas
+        const par = ride.paradas[Math.round(ride.alvo)], parado = Math.abs(ride.t - ride.alvo) < .04 && (ride.chegou ?? 1) >= 1;
+        const c = porId.get(ride.id).centro, eu = new THREE.Vector3(0, 1, 0).cross(c).normalize(), ev = c.clone().cross(eu).normalize();
+        [...etqs.children].forEach((el, j) => {
+          const e = par.etiquetas[j];
+          v.copy(c).addScaledVector(eu, e.u).addScaledVector(ev, e.v).normalize().multiplyScalar(1 + e.h).applyQuaternion(q).project(cam);
+          el.style.transform = `translate(${((v.x + 1) / 2 * w).toFixed(1)}px, ${((1 - v.y) / 2 * h).toFixed(1)}px) translate(-50%, -100%)`;
+          el.classList.toggle('is-on', parado && v.z < 1);
+        });
+      }
       // etapa 4: nomes por extenso sem encavalar (o escolhido e o de baixo do dedo primeiro, depois os mais de frente)
       if (e4 && (quadro++ % 6 === 0 || mudouNome())) {   // quem mostra o nome: 10 vezes por segundo basta
         const caixas = [], fonte = w < 600 ? 7.4 : 7;
