@@ -35,7 +35,10 @@ for (const [i, id] of IDS.entries()) {
   if (depois) {
     const g = await loader.loadAsync(`../../assets/models/dominios/${id}-n${nivel}.glb`);
     g.scene.updateMatrixWorld(true);
-    g.scene.traverse((o) => { if (o.isMesh && !m) { m = new THREE.Mesh(o.geometry.clone().applyMatrix4(o.matrixWorld), MAT); } });
+    const lava = [];
+    g.scene.traverse((o) => { if (!o.isMesh) return; const geo = o.geometry.clone().applyMatrix4(o.matrixWorld);
+      if (o.material.name === 'Lava') lava.push(new THREE.Mesh(geo, o.material)); else m ??= new THREE.Mesh(geo, MAT); });
+    lava.forEach((l) => m.add(l));
   } else m = peca(tris.filter((t) => t[3] === id), terreno(d), solo(d));
   // a peça vai para o polo (+Y) e desce para o chão da cena
   const p = new THREE.Group(); p.add(m); m.quaternion.setFromUnitVectors(centro, new THREE.Vector3(0, 1, 0)); m.position.y = -1;

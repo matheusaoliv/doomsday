@@ -15,10 +15,15 @@ async function geoBlender(id, nivel) {
   gltf ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const sc = (await gltf.loadAsync(new URL(`../models/dominios/${id}-n${nivel}.glb`, import.meta.url).href)).scene;
   sc.updateMatrixWorld(true);
-  let geo = null;
-  sc.traverse((o) => { if (o.isMesh && !geo) geo = o.geometry.clone().applyMatrix4(o.matrixWorld); });   // meshopt guarda a escala no nó
+  let geo = null, lava = null;   // meshopt guarda a escala no nó: a geometria leva a matriz junto
+  sc.traverse((o) => {
+    if (!o.isMesh) return;
+    const g = o.geometry.clone().applyMatrix4(o.matrixWorld);
+    if (o.material.name === 'Lava') { o.material.flatShading = true; lava = new THREE.Mesh(g, o.material); }   // fendas que brilham (Limbo)
+    else geo ??= g;
+  });
   geo.computeVertexNormals();
-  return geo;
+  return { geo, lava };
 }
 
 const R = 1;                          // raio do planeta montado (o núcleo fica um pouco abaixo)
@@ -182,7 +187,7 @@ function pontos(centro, n, raio, alt, cor, size, opacity, aditivo, vel = .05) {
 const NUVEM = new THREE.MeshStandardMaterial({ color: 0xe8ecef, roughness: 1, transparent: true, opacity: .8 });
 
 // clima de cada peça (preso nela, então voa junto). Nada pisca: tudo varia devagar.
-function clima(d, centro, semTorre = false) {
+function clima(d, centro, semTorre = false, anel = false) {
   const g = new THREE.Group(), up = centro.clone(), base = up.clone().multiplyScalar(R + .012);
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), up), ticks = [];
   const add = (o) => { g.add(o); if (o.userData.tick) ticks.push(o.userData.tick); };
@@ -200,7 +205,8 @@ function clima(d, centro, semTorre = false) {
     const mat = new THREE.MeshStandardMaterial({ color: 0x20262c, roughness: 1, transparent: true, opacity: .85 });
     for (let i = 0; i < 9; i++) {
       const s = new THREE.Mesh(new THREE.IcosahedronGeometry(.03 + Math.random() * .03, 1), mat);
-      s.position.copy(centro).add(new THREE.Vector3().randomDirection().multiplyScalar(.12)).normalize().multiplyScalar(R + .1);
+      const lado = new THREE.Vector3().randomDirection().projectOnPlane(centro).normalize();
+      s.position.copy(centro).add(anel ? lado.multiplyScalar(.2 + Math.random() * .04) : new THREE.Vector3().randomDirection().multiplyScalar(.12)).normalize().multiplyScalar(R + (anel ? .07 : .1));
       g.add(s);
     }
     const luz = new THREE.PointLight(0x7ab8ff, 0, .5);
@@ -336,19 +342,20 @@ if (uMapa > 0.) {
     const meus = tris.filter((t) => t[3] === d.id);
     if (!meus.length) { console.warn('domínio sem área', d.id); continue; }
     const centro = d.id === 'shield' ? new THREE.Vector3(0, -.73, .68).normalize() : dirLL(d.posicao.lat, d.posicao.lon);
-    const g = new THREE.Group(); g.add(peca(meus, terreno(d), e5 && low ? soloUm(solo(d)) : solo(d)), clima(d, centro, e3)); grupo.add(g);
+    const g = new THREE.Group(); g.add(peca(meus, terreno(d), e5 && low ? soloUm(solo(d)) : solo(d)), clima(d, centro, e3, e11 && BLENDER.includes(d.id))); grupo.add(g);
     // etapa 3: contorno que chega primeiro, já na posição final (3d-construction-sequence); fica fora do grupo que voa
     let fio = null;
     if (e3) {
       fio = new THREE.LineSegments(new THREE.EdgesGeometry(g.children[0].geometry, 35), new THREE.LineBasicMaterial({ color: 0xffc07a, transparent: true, opacity: 0, depthWrite: false }));
       fio.visible = false; grupo.add(fio);
     }
-    if (e11 && BLENDER.includes(d.id)) trocas.push(geoBlender(d.id, nivel).then((geo) => {
+    if (e11 && BLENDER.includes(d.id)) trocas.push(geoBlender(d.id, nivel).then(({ geo, lava }) => {
       const m = g.children[0], w = e5 && low ? soloUm(solo(d)) : solo(d), n = geo.attributes.position.count;   // o mesmo relevo fotográfico do mapa
       const a = new Float32Array(n * 4), l = new Float32Array(n).fill(w[4]);
       for (let i = 0; i < n; i++) a.set(w.slice(0, 4), i * 4);
       geo.setAttribute('aSolo', new THREE.BufferAttribute(a, 4)); geo.setAttribute('aLava', new THREE.BufferAttribute(l, 1));
       m.geometry.dispose(); m.geometry = geo;
+      if (lava) m.add(lava);
       if (fio) { fio.geometry.dispose(); fio.geometry = new THREE.EdgesGeometry(geo, 60); }   // 60°: só a borda da peça, não cada duna
     }).catch((e) => console.warn('peça do Blender não carregou', d.id, e)));   // sem o arquivo, fica a peça do navegador
     let castelo = null;

@@ -1,12 +1,13 @@
 # Etapa 11 (teste): uma peça de domínio feita no Blender, em cima da mesma célula de assets/js/montagem.js.
-# Relevo por ruído no Blender (método do blender-environment-kits, levado da grade quadrada para a célula na esfera),
+# Relevo grande: mapa de altura da ferramenta terrain do blender-environment-kits (.raw de 16 bits), pousado na célula;
+# por cima, o detalhe de cada domínio (dunas, fendas, musgo) por ruído.
 # sombra de contato assada pelo Cycles em cor por vértice (blender-texture-baking, sem imagem) e paredão até o núcleo.
-# Uso: $BLENDER_EXE -b --factory-startup -P peca.py -- celulas.json <id> <nivel> saida.blend
+# Uso: $BLENDER_EXE -b --factory-startup -P peca.py -- celulas.json <id> <nivel> saida.blend relevo.raw
 # Depois: run_in_blender.py --blend saida.blend --tool export_asset -- --preset web --objects Peca --out X.glb
-import bpy, bmesh, json, math, sys
+import bpy, bmesh, json, math, struct, sys
 from mathutils import Vector, noise
 
-celulas, ID, NIVEL, SAIDA = sys.argv[sys.argv.index('--') + 1:][:4]
+celulas, ID, NIVEL, SAIDA, RAW = sys.argv[sys.argv.index('--') + 1:][:5]
 NIVEL = int(NIVEL)
 ALVO = [1500, 3000, 4400][NIVEL]          # triângulos do topo; com o paredão fica abaixo de 5 mil
 R = 1.0
@@ -34,14 +35,14 @@ def greenland(p):       # dunas ocre: cristas longas viradas para o vento, barla
     f = (s / (2 * math.pi)) % 1
     perfil = ss(0, .72, f) if f < .72 else 1 - ss(.72, 1, f)
     amp = .5 + .5 * fbm(p, 5, 3)
-    h = .010 + .011 * perfil * amp + .002 * fbm(p, 40)
+    h = .010 + .006 * macro(p) + .011 * perfil * amp + .002 * fbm(p, 40)
     c = mix(hexc(0x9a6428), hexc(0xe3b36c), perfil * .8 + fbm(p, 30, 5) * .3)
     return h, c
 
 def limbo(p):           # fendas de lava: basalto escuro partido em placas, lava viva nas fendas, dois cones
     d, _ = noise.voronoi(p * 11 + Vector((fbm(p, 20), fbm(p, 20, 4), 0)) * .25, distance_metric='DISTANCE')
     fenda = 1 - ss(.0, .06, d[1] - d[0])
-    h = .016 + .005 * fbm(p, 6, 0, 3) - fenda * .008
+    h = .012 + .014 * macro(p) + .002 * fbm(p, 6, 0, 3) - fenda * .008
     for cx in (Vector((.42, -.55, -.72)), Vector((.5, -.62, -.6))):
         a = p.angle(cx.normalized()); h += .02 * max(0, 1 - a / .05) ** 2
     rocha = mix(hexc(0x231c1a), hexc(0x4a3a33), fbm(p, 35, 2))
@@ -49,16 +50,28 @@ def limbo(p):           # fendas de lava: basalto escuro partido em placas, lava
     return h, mix(rocha, lava, ss(.35, .8, fenda))
 
 def doomgard(p):        # planalto de pedra em degraus, paredões entre os níveis, musgo em cima
-    n = fbm(p, 4, 0, 3)
-    k = n * 4; deg = math.floor(k) + ss(.8, 1, k - math.floor(k))
-    h = .010 + deg * .011 + .001 * fbm(p, 40)
-    c = mix(hexc(0x3a4640), hexc(0x6b8278), fbm(p, 24, 4) * .8)
+    m = macro(p)                             # os degraus vêm do --terrace da ferramenta
+    h = .010 + .042 * m + .001 * fbm(p, 40)
+    c = mix(hexc(0x5a6a62), hexc(0x93ab9c), fbm(p, 24, 4) * .6 + m * .4)
     return h, c
 
 RELEVO = {'greenland': greenland, 'limbo': limbo, 'doomgard': doomgard}[ID]
 
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)   # cena vazia (tira o cubo, a luz e a câmera)
 tris = json.load(open(celulas))[str(NIVEL)][ID]
+# mapa de altura: 257x257, 16 bits little-endian, linha 0 = borda -Y; pousado no plano tangente do centro da célula
+_raw = open(RAW, 'rb').read(); N = int(round((len(_raw) // 2) ** .5))
+ALT = struct.unpack(f'<{N * N}H', _raw[:N * N * 2])
+_cen = Vector((0, 0, 0))
+for t in tris:
+    for v in t: _cen += Vector(v)
+_cen.normalize(); _eu = _cen.cross(Vector((0, 1, 0))).normalized(); _ev = _cen.cross(_eu)
+_raio = max(_cen.angle(Vector(v)) for t in tris for v in t)
+def macro(p):           # 0..1, bilinear
+    x = (p.dot(_eu) / math.sin(_raio) * .5 + .5) * (N - 1); y = (p.dot(_ev) / math.sin(_raio) * .5 + .5) * (N - 1)
+    x = min(max(x, 0), N - 1.001); y = min(max(y, 0), N - 1.001); i, j = int(x), int(y); fx, fy = x - i, y - j
+    a = ALT[j * N + i] * (1 - fx) + ALT[j * N + i + 1] * fx; b = ALT[(j + 1) * N + i] * (1 - fx) + ALT[(j + 1) * N + i + 1] * fx
+    return (a * (1 - fy) + b * fy) / 65535
 bm = bmesh.new(); vs = {}
 def vert(v):
     k = tuple(round(x, 6) for x in v)
@@ -129,6 +142,16 @@ nt = mat.node_tree; bsdf = nt.nodes['Principled BSDF']
 ncor = nt.nodes.new('ShaderNodeVertexColor'); ncor.layer_name = 'Cor'
 nt.links.new(ncor.outputs['Color'], bsdf.inputs['Base Color']); bsdf.inputs['Roughness'].default_value = .9
 me.materials.append(mat)
+# lava: as faces das fendas vão para um material que emite luz (o brilho do site pega o que passa de 1)
+if ID == 'limbo':
+    lava = bpy.data.materials.new('Lava'); lava.use_nodes = True
+    lb = lava.node_tree.nodes['Principled BSDF']; lc = lava.node_tree.nodes.new('ShaderNodeVertexColor'); lc.layer_name = 'Cor'
+    lava.node_tree.links.new(lc.outputs['Color'], lb.inputs['Base Color'])
+    lb.inputs['Emission Color'].default_value = (1, .22, .04, 1); lb.inputs['Emission Strength'].default_value = 1.6
+    me.materials.append(lava)
+    quente = {v.index for v in me.vertices if v.index not in PAREDE and ca.data[v.index].color[0] > .2}
+    for pl in me.polygons:
+        if sum(i in quente for i in pl.vertices) >= 2: pl.material_index = 1
 sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 64
 sc.world = sc.world or bpy.data.worlds.new('W')
 sc.render.bake.target = 'VERTEX_COLORS'
