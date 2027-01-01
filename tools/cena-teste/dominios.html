@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cena de teste: peças dos domínios</title>
+<style>html,body{margin:0;height:100%;background:#07080b;color:#ddd;font:14px system-ui}canvas{display:block}
+#r{position:fixed;left:12px;top:10px;letter-spacing:.04em}</style>
+<script type="importmap">{"imports":{"three":"../../assets/vendor/three/three.module.js","three/addons/":"../../assets/vendor/three/addons/"}}</script>
+</head>
+<body>
+<div id="r"></div>
+<script type="module">
+// Etapa 11 (teste): as mesmas células de montagem.js. ?depois=1 troca a peça feita no navegador pela peça do Blender.
+// ?nivel=0|1|2 escolhe o detalhe (o mesmo do site). Uso: servir a raiz do repositório e abrir esta página.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { celulas, peca, terreno, solo, dirLL, MAT } from '../../assets/js/montagem.js';
+
+const q = new URLSearchParams(location.search), depois = q.get('depois') === '1', nivel = +(q.get('nivel') ?? 2);
+const IDS = ['greenland', 'limbo', 'doomgard'];
+document.getElementById('r').textContent = (depois ? 'Depois: peças do Blender' : 'Antes: peças do navegador') + ` · nível ${nivel}`;
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(innerWidth, innerHeight);
+r.toneMapping = THREE.AgXToneMapping; r.toneMappingExposure = 1.25; document.body.append(r.domElement);
+const cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, .01, 50);
+cena.add(new THREE.AmbientLight(0x8899bb, .35));
+const sol = new THREE.DirectionalLight(0xfff4e8, 3.2); sol.position.set(-2, 3, 2); cena.add(sol);
+const { dados, tris } = await celulas(nivel);
+window.bwCelulas = { dados, tris };   // tools/blender/dominios/celulas.js lê daqui
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const larg = innerWidth / innerHeight < 1;
+for (const [i, id] of IDS.entries()) {
+  const d = dados.find((x) => x.id === id), centro = dirLL(d.posicao.lat, d.posicao.lon);
+  let m;
+  if (depois) {
+    const g = await loader.loadAsync(`../../assets/models/dominios/${id}-n${nivel}.glb`);
+    g.scene.updateMatrixWorld(true);
+    g.scene.traverse((o) => { if (o.isMesh && !m) { m = new THREE.Mesh(o.geometry.clone().applyMatrix4(o.matrixWorld), MAT); } });
+  } else m = peca(tris.filter((t) => t[3] === id), terreno(d), solo(d));
+  // a peça vai para o polo (+Y) e desce para o chão da cena
+  const p = new THREE.Group(); p.add(m); m.quaternion.setFromUnitVectors(centro, new THREE.Vector3(0, 1, 0)); m.position.y = -1;
+  p.scale.setScalar(.8); p.position.set(larg ? 0 : (i - 1) * .62, larg ? (1 - i) * .55 : 0, 0); cena.add(p);
+}
+cam.position.set(0, larg ? 1.9 : 1.05, larg ? 2.3 : 1.85); cam.lookAt(0, 0, 0);
+r.render(cena, cam);
+window.bwPronto = true;
+</script>
+</body>
+</html>

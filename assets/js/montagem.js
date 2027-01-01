@@ -5,6 +5,21 @@
 import * as THREE from 'three';
 import { criarCastelo } from './castelo.js';
 import { dominiosP } from './dados.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+// etapa 11 (teste, ?etapa11=1): peças feitas no Blender sobre as mesmas células (tools/blender/dominios/)
+const BLENDER = ['greenland', 'limbo', 'doomgard'];
+let gltf = null;
+async function geoBlender(id, nivel) {
+  gltf ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const sc = (await gltf.loadAsync(new URL(`../models/dominios/${id}-n${nivel}.glb`, import.meta.url).href)).scene;
+  sc.updateMatrixWorld(true);
+  let geo = null;
+  sc.traverse((o) => { if (o.isMesh && !geo) geo = o.geometry.clone().applyMatrix4(o.matrixWorld); });   // meshopt guarda a escala no nó
+  geo.computeVertexNormals();
+  return geo;
+}
 
 const R = 1;                          // raio do planeta montado (o núcleo fica um pouco abaixo)
 const PRIMEIROS = ['doomstadt', 'isle-of-agamotto', 'doomgard'];   // chegam um de cada vez, com ficha
@@ -222,12 +237,17 @@ const listar = (nomes) => nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e
 const ESFRIA = .07, SOZINHAS = [[.08, .18], [.19, .29], [.3, .4]], ONDAS = [[.43, .53], [.54, .64], [.65, .75], [.76, .86]], ESCUDO = [.87, .91], MAR = [.9, .95];
 const ONDA_NOME = ['No norte', 'Na faixa de cima do meio', 'Na faixa de baixo do meio', 'No sul'];
 
-export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel = low ? 0 : 2, reduce, e3 = false, e4 = false, e5 = false }) {
+// as células de cada domínio (a mesma divisão serve para as peças do Blender: tools/blender/dominios/)
+export async function celulas(nivel) {
   const dados = (await dominiosP).dominios.filter((d) => d.numero_no_mapa);
   const seeds = [];
   dados.forEach((d) => { if (d.id !== 'shield') [[d.posicao.lat, d.posicao.lon], ...(d.posicao.extra || [])].forEach(([la, lo]) => seeds.push({ id: d.id, d: dirLL(la, lo) })); });
   MARES.forEach((d) => seeds.push({ id: null, d }));
-  const { tris, viz } = dividir(seeds, [28, 36, 44][nivel]);
+  return { dados, ...dividir(seeds, [28, 36, 44][nivel]) };
+}
+
+export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel = low ? 0 : 2, reduce, e3 = false, e4 = false, e5 = false, e11 = false }) {
+  const { dados, tris, viz } = await celulas(nivel);
   const grupo = new THREE.Group();
   grupo.visible = false;
   space.add(grupo);
@@ -311,7 +331,7 @@ if (uMapa > 0.) {
   }));
   vezes.set('shield', ESCUDO);
 
-  const pecas = [];
+  const pecas = [], trocas = [];
   for (const d of dados) {
     const meus = tris.filter((t) => t[3] === d.id);
     if (!meus.length) { console.warn('domínio sem área', d.id); continue; }
@@ -323,6 +343,14 @@ if (uMapa > 0.) {
       fio = new THREE.LineSegments(new THREE.EdgesGeometry(g.children[0].geometry, 35), new THREE.LineBasicMaterial({ color: 0xffc07a, transparent: true, opacity: 0, depthWrite: false }));
       fio.visible = false; grupo.add(fio);
     }
+    if (e11 && BLENDER.includes(d.id)) trocas.push(geoBlender(d.id, nivel).then((geo) => {
+      const m = g.children[0], w = e5 && low ? soloUm(solo(d)) : solo(d), n = geo.attributes.position.count;   // o mesmo relevo fotográfico do mapa
+      const a = new Float32Array(n * 4), l = new Float32Array(n).fill(w[4]);
+      for (let i = 0; i < n; i++) a.set(w.slice(0, 4), i * 4);
+      geo.setAttribute('aSolo', new THREE.BufferAttribute(a, 4)); geo.setAttribute('aLava', new THREE.BufferAttribute(l, 1));
+      m.geometry.dispose(); m.geometry = geo;
+      if (fio) { fio.geometry.dispose(); fio.geometry = new THREE.EdgesGeometry(geo, 60); }   // 60°: só a borda da peça, não cada duna
+    }).catch((e) => console.warn('peça do Blender não carregou', d.id, e)));   // sem o arquivo, fica a peça do navegador
     let castelo = null;
     if (e3 && d.id === 'doomstadt') {
       castelo = criarCastelo({ morro: false });
@@ -358,6 +386,7 @@ if (uMapa > 0.) {
 
   const camDir = new THREE.Vector3(0, 0, 1), alvoDir = new THREE.Vector3(), q0 = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
   let camDist = 0, tAntes = 0, novos = 0, ondaIni = -1;
+  await Promise.all(trocas);
   return {
     legendas,
     pecas: pecas.map((p) => ({ id: p.id, dado: p.dado, centro: p.centro, viz: p.viz })),
@@ -457,3 +486,6 @@ if (uMapa > 0.) {
     },
   };
 }
+
+// para a cena de teste das peças do Blender (tools/cena-teste/dominios.html)
+export { peca, terreno, solo, dirLL, MAT };
