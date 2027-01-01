@@ -514,7 +514,8 @@ function frame() {
     hud.classList.remove('is-on'); count.classList.remove('is-on');
     const s = mont.render(state.m, t, baseZ);
     if (E6) som.estado('montagem'); som.atualizar(.3); if (mont.novos()) som.baque();
-    if (s !== lastStep) { monCaps.forEach((li) => li.classList.toggle('is-on', +li.dataset.s === s)); lastStep = s; }
+    if (E12) { const l = mont.legenda(state.m); monCaps.forEach((li) => { const on = +li.dataset.s === l.s; li.classList.toggle('is-on', on); li.style.transition = 'none'; li.style.opacity = on ? l.a : 0; li.style.transform = on && !reduce ? `translateY(${(1 - l.a) * 12}px)` : ''; }); }
+    else if (s !== lastStep) { monCaps.forEach((li) => li.classList.toggle('is-on', +li.dataset.s === s)); lastStep = s; }
     bgU.uTime.value = t; bgU.uDark.value = 0;
     desenhar(t);
     requestAnimationFrame(frame); return;
@@ -768,7 +769,7 @@ addEventListener('touchstart', () => tocando && parar(), { passive: true });
 
 // legendas da montagem: nome, governante, origem e confiança vêm do arquivo de dados (nada inventado aqui)
 if (E3) renderer.localClippingEnabled = true;   // castelo: obra cortada pelo plano que sobe
-criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel, reduce, e3: E3, e4: E4, e5: E5, e11: E11, e12: E12 }).then((m) => {
+criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel, reduce, e3: E3, e4: E4, e5: E5, e11: E11, e12: E12, terra: DIA }).then((m) => {
   if (E3) window.bwMont = m;   // só no teste: a conferência de 100% é chamada pelo script de prova
   const ol = $('monCaps');
   for (const { s: n, html } of m.legendas) { const li = document.createElement('li'); li.dataset.s = n; li.innerHTML = html; ol.append(li); }

@@ -251,10 +251,12 @@ const listar = (nomes) => nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e
 const ESFRIA = .07, SOZINHAS = [[.08, .18], [.19, .29], [.3, .4]], ONDAS = [[.43, .53], [.54, .64], [.65, .75], [.76, .86]], ESCUDO = [.87, .91], MAR = [.9, .95];
 // etapa 12 (teste, ?etapa12=1): a rolagem vira um tempo de filme com paradas onde se lê (cinematic-scroll/craft.md).
 // Cada pouso ganha uma parada; entre elas o tempo acelera e desacelera. Tudo (peças, câmera, legendas) lê esse tempo.
-const PARADAS = [.18, .29, .4, .53, .64, .75, .86, .95, 1], PARADA = .05;
+// A 1ª parada é a abertura (a Terra se parte, o núcleo esfria): ela vale o dobro da rolagem, porque nesse trecho o palco
+// ainda está subindo para a tela e a legenda só aparece depois.
+const PARADAS = [.075, .18, .29, .4, .53, .64, .75, .86, .95, 1], PARADA = .05, PESO0 = 2.2;
 const TABELA = (() => {
   const t = [[0, 0]]; let s = 0, antes = 0;
-  for (const p of PARADAS) { s += p - antes; t.push([s, p]); s += PARADA; t.push([s, p]); antes = p; }
+  for (const p of PARADAS) { s += (p - antes) * (antes ? 1 : PESO0); t.push([s, p]); s += PARADA; t.push([s, p]); antes = p; }
   return t.map(([x, y]) => [x / s, y]);
 })();
 const tempoFilme = (m) => {
@@ -275,7 +277,7 @@ export async function celulas(nivel) {
   return { dados, ...dividir(seeds, [28, 36, 44][nivel]) };
 }
 
-export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel = low ? 0 : 2, reduce, e3 = false, e4 = false, e5 = false, e11 = false, e12 = false }) {
+export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel = low ? 0 : 2, reduce, e3 = false, e4 = false, e5 = false, e11 = false, e12 = false, terra = null }) {
   const { dados, tris, viz } = await celulas(nivel);
   const grupo = new THREE.Group();
   grupo.visible = false;
@@ -408,6 +410,29 @@ if (uMapa > 0.) {
   const mar = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48), new THREE.MeshStandardMaterial({ color: 0x0e4a5c, roughness: .35, metalness: .1 }));
   mar.visible = false; grupo.add(mar);
 
+  // etapa 12: a Terra que sobrou se parte. Uma casca com a textura da Terra, cortada nas mesmas células dos domínios,
+  // aparece sobre o núcleo, racha (o magma brilha nas fendas) e cada pedaço sai pela própria direção antes das peças novas chegarem.
+  const casca = [];
+  if (e12) {
+    const mat = new THREE.MeshStandardMaterial({ map: terra, emissiveMap: terra, emissive: terra ? 0x8a8a8a : 0, color: terra ? 0xffffff : 0x3a4a3a, roughness: .95, transparent: true, side: THREE.DoubleSide });   // brilho próprio: a Terra se lê mesmo contra o magma
+    const uvDe = (v) => [(Math.atan2(v.x, v.z) / Math.PI + 1) / 2, Math.asin(THREE.MathUtils.clamp(v.y, -1, 1)) / Math.PI + .5];
+    for (const d of dados) {
+      const meus = tris.filter((t) => t[3] === d.id); if (!meus.length) continue;
+      const c = meus.reduce((s, [a, b, cc]) => s.add(a).add(b).add(cc), new THREE.Vector3()).normalize();
+      const pos = [], uv = [];
+      for (const [a, b, cc] of meus) {
+        const us = [a, b, cc].map(uvDe);
+        if (Math.max(...us.map((u) => u[0])) - Math.min(...us.map((u) => u[0])) > .5) us.forEach((u) => { if (u[0] < .5) u[0] += 1; });   // triângulo que cruza a costura do mapa
+        for (const [i, v] of [a, b, cc].entries()) { const w = v.clone().lerp(c, .04).normalize(); pos.push(w.x, w.y, w.z); uv.push(...us[i]); }   // encolhe um pouco: a fenda mostra o magma
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
+      const mesh = new THREE.Mesh(g, mat); mesh.visible = false; grupo.add(mesh);
+      const h = hash(c.x, c.y, c.z);
+      casca.push({ mesh, c, eixo: new THREE.Vector3(c.z, h - .5, -c.x).normalize(), atraso: h * .3, mat });
+    }
+  }
+
   // legendas: nomes, resumo, governante, origem e confiança saem do arquivo de dados
   const nome = (id) => porId.get(id)?.dado.nome_pt;
   const ficha = (d) => `<h3>${d.nome_pt}</h3><p>${d.resumo}</p><small>Governante: ${d.governante} · Origem: ${d.origem_hq} · Confiança: ${d.confianca} · nº ${d.numero_no_mapa} no mapa da HQ</small>`;
@@ -422,6 +447,7 @@ if (uMapa > 0.) {
   // etapa 12: câmera por chaves, uma por parada; entre duas paradas ela vai de uma chave à outra pelo mesmo tempo
   const alvo = (foco) => foco.clone().add(new THREE.Vector3(0, .25, .35)).normalize();
   const CHAVES = [
+    null,                                                            // abertura: a câmera fica onde a incursão terminou
     ...PRIMEIROS.map((id) => ({ dir: alvo(porId.get(id).centro), dist: 4.2 })),
     ...centroOnda.map((c) => ({ dir: alvo(c), dist: 3.6 })),
     { dir: alvo(porId.get('shield').centro), dist: 3.6 },
@@ -441,10 +467,19 @@ if (uMapa > 0.) {
     onda(id, t, forca = 1) { const p = porId.get(id); if (!p || reduce) return; topoU.uOndaDir.value.copy(p.centro); topoU.uOndaT.value = 0; topoU.uOndaF.value = forca; ondaIni = t; },
     // conferência: maior desvio de posição, giro e escala de todas as peças (0 em m = 1)
     conferir() { let d = 0; for (const p of pecas) d = Math.max(d, p.g.position.length(), 1 - Math.abs(p.g.quaternion.w), Math.abs(p.g.scale.x - 1), p.fio?.visible ? 1 : 0); return d; },
+    // etapa 12: legenda ativa e quanto ela aparece, pela rolagem crua (entra em 6-22% da janela, sai em 83-95%; a última fica)
+    legenda(m) {
+      const meio = PARADAS.map((_, i) => (TABELA[2 * i][0] + TABELA[2 * i + 1][0]) / 2), S = [0, 1, 2, 3, 5, 6, 7, 8, 9, 10];
+      const jan = [[0, meio[0], -1], ...meio.map((a, i) => [a, meio[i + 1] ?? 2, S[i]])];   // antes da 1ª janela: nenhuma legenda
+      const [a, b, s] = jan.find(([a, b]) => m < b) || jan.at(-1), f = (m - a) / (b - a);
+      const entra = s < 0 ? 0 : THREE.MathUtils.smoothstep(f, .06, .22), sai = b > 1 ? 0 : THREE.MathUtils.smoothstep(f, .83, .95);
+      return { s, a: entra * (1 - sai) };
+    },
     novos() { const n = novos; novos = 0; return n; },   // peças que acabaram de assentar (para o som)
     // modo mapa: o planeta pronto, girado por q (quaternion), câmera a dist do centro
     mapa(t, q, dist, inc = 0) {
       grupo.visible = true; grupo.quaternion.copy(q);
+      for (const k of casca) k.mesh.visible = false;
       magma.visible = true; magma.scale.setScalar(.88); fireRing.visible = false; magmaU.uTime.value = t; magmaU.uGlow.value = 1;
       for (const p of pecas) { p.g.visible = true; p.g.position.set(0, 0, 0); p.g.quaternion.identity(); p.g.scale.setScalar(1); p.g.children[1].userData.tick(t); if (p.fio) p.fio.visible = false; p.castelo?.construir(1); }
       mar.visible = true; mar.scale.setScalar(R + .004);
@@ -465,6 +500,17 @@ if (uMapa > 0.) {
       magma.visible = true; magma.scale.setScalar(.6 + (.88 - .6) * esfria);
       fireRing.visible = esfria < 1; fireRing.scale.setScalar(.96 * (1 + esfria * 2)); fireRing.material.opacity = 1 - esfria;
       magmaU.uTime.value = t;
+      if (e12) {   // a casca: aparece (0 a .006), racha e se abre (.018 a .075); com movimento reduzido só esmaece
+        const vis = janela(m, 0, .006) * (1 - janela(m, .05, .078)), raio = (.6 + (.88 - .6) * esfria) * 1.015;
+        casca[0] && (casca[0].mat.opacity = vis);
+        for (const k of casca) {
+          const f = reduce ? 0 : ease(janela(m, .018 + k.atraso * .03, .075));
+          k.mesh.visible = vis > 0;
+          k.mesh.position.copy(k.c).multiplyScalar(f * 1.4);
+          k.mesh.quaternion.setFromAxisAngle(k.eixo, f * .9);
+          k.mesh.scale.setScalar(raio);
+        }
+      }
       let pulsoMax = 0;
       for (const p of pecas) {
         const [a, b] = p.vez, f = janela(m, a, b), e = ease(f);
@@ -528,10 +574,11 @@ if (uMapa > 0.) {
       if (e12) {   // pura função do tempo: rolar para trás refaz o mesmo caminho, e o mesmo tempo dá o mesmo quadro
         let i = PARADAS.findIndex((p) => m <= p); if (i < 0) i = PARADAS.length - 1;
         const a = i ? PARADAS[i - 1] : .01, f = ease(janela(m, a, PARADAS[i]));
-        const de = i ? CHAVES[i - 1] : { dir: new THREE.Vector3(0, 0, 1), dist: (baseZ + 1.5) / caber };
-        camDir.copy(de.dir).lerp(CHAVES[i].dir, f).normalize();
+        const inicio = { dir: new THREE.Vector3(0, 0, 1), dist: (baseZ + 1.5) / caber };
+        const de = (i && CHAVES[i - 1]) || inicio, para = CHAVES[i] || inicio;
+        camDir.copy(de.dir).lerp(para.dir, f).normalize();
         if (m > .94) camDir.applyAxisAngle(Y, (m - .94) * 9);
-        camDist = THREE.MathUtils.lerp(de.dist, CHAVES[i].dist, f) * caber;
+        camDist = THREE.MathUtils.lerp(de.dist, para.dist, f) * caber;
       }
       cam.position.copy(camDir).multiplyScalar(camDist);
       cam.lookAt(0, 0, 0);
