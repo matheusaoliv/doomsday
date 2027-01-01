@@ -18,7 +18,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { celulas, peca, terreno, solo, dirLL, MAT } from '../../assets/js/montagem.js';
 
 const q = new URLSearchParams(location.search), depois = q.get('depois') === '1', nivel = +(q.get('nivel') ?? 2);
-const IDS = ['greenland', 'limbo', 'doomgard'];
+const IDS = (q.get('ids') || 'greenland,limbo,doomgard').split(',');
 document.getElementById('r').textContent = (depois ? 'Depois: peças do Blender' : 'Antes: peças do navegador') + ` · nível ${nivel}`;
 const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(innerWidth, innerHeight);
 r.toneMapping = THREE.AgXToneMapping; r.toneMappingExposure = 1.25; document.body.append(r.domElement);

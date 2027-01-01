@@ -9,8 +9,16 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 // etapa 11 (teste, ?etapa11=1): peças feitas no Blender sobre as mesmas células (tools/blender/dominios/)
-const BLENDER = ['greenland', 'limbo', 'doomgard'];
 let gltf = null;
+// contorno da peça: a aresta de cima de cada triângulo do paredão (o que tem um vértice lá embaixo, a 0,9 do raio)
+function contorno(geo) {
+  const p = geo.attributes.position, ix = geo.index.array, v = new THREE.Vector3(), seg = [];
+  for (let t = 0; t < ix.length; t += 3) {
+    const alto = [0, 1, 2].filter((k) => v.fromBufferAttribute(p, ix[t + k]).length() > R * .95);
+    if (alto.length === 2) for (const k of alto) seg.push(p.getX(ix[t + k]), p.getY(ix[t + k]), p.getZ(ix[t + k]));
+  }
+  return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(seg, 3));
+}
 async function geoBlender(id, nivel) {
   gltf ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const sc = (await gltf.loadAsync(new URL(`../models/dominios/${id}-n${nivel}.glb`, import.meta.url).href)).scene;
@@ -342,21 +350,25 @@ if (uMapa > 0.) {
     const meus = tris.filter((t) => t[3] === d.id);
     if (!meus.length) { console.warn('domínio sem área', d.id); continue; }
     const centro = d.id === 'shield' ? new THREE.Vector3(0, -.73, .68).normalize() : dirLL(d.posicao.lat, d.posicao.lon);
-    const g = new THREE.Group(); g.add(peca(meus, terreno(d), e5 && low ? soloUm(solo(d)) : solo(d)), clima(d, centro, e3, e11 && BLENDER.includes(d.id))); grupo.add(g);
+    const g = new THREE.Group(); g.add(peca(meus, terreno(d), e5 && low ? soloUm(solo(d)) : solo(d)), clima(d, centro, e3, e11)); grupo.add(g);
     // etapa 3: contorno que chega primeiro, já na posição final (3d-construction-sequence); fica fora do grupo que voa
     let fio = null;
     if (e3) {
       fio = new THREE.LineSegments(new THREE.EdgesGeometry(g.children[0].geometry, 35), new THREE.LineBasicMaterial({ color: 0xffc07a, transparent: true, opacity: 0, depthWrite: false }));
       fio.visible = false; grupo.add(fio);
     }
-    if (e11 && BLENDER.includes(d.id)) trocas.push(geoBlender(d.id, nivel).then(({ geo, lava }) => {
+    if (e11) trocas.push(geoBlender(d.id, nivel).then(({ geo, lava }) => {
       const m = g.children[0], w = e5 && low ? soloUm(solo(d)) : solo(d), n = geo.attributes.position.count;   // o mesmo relevo fotográfico do mapa
       const a = new Float32Array(n * 4), l = new Float32Array(n).fill(w[4]);
       for (let i = 0; i < n; i++) a.set(w.slice(0, 4), i * 4);
       geo.setAttribute('aSolo', new THREE.BufferAttribute(a, 4)); geo.setAttribute('aLava', new THREE.BufferAttribute(l, 1));
       m.geometry.dispose(); m.geometry = geo;
       if (lava) m.add(lava);
-      if (fio) { fio.geometry.dispose(); fio.geometry = new THREE.EdgesGeometry(geo, 60); }   // 60°: só a borda da peça, não cada duna
+      if (castelo) {   // o castelo pousa no chão novo: mede a altura da peça no centro do domínio
+        const hit = new THREE.Raycaster(centro.clone().multiplyScalar(R + .3), centro.clone().negate()).intersectObject(new THREE.Mesh(geo), false)[0];
+        if (hit) castelo.grupo.position.copy(centro).multiplyScalar(R + .3 - hit.distance - .8 * .024);
+      }
+      if (fio) { fio.geometry.dispose(); fio.geometry = contorno(geo); }
     }).catch((e) => console.warn('peça do Blender não carregou', d.id, e)));   // sem o arquivo, fica a peça do navegador
     let castelo = null;
     if (e3 && d.id === 'doomstadt') {

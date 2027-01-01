@@ -1,5 +1,10 @@
 # Peças dos domínios (etapa 11, teste: `?etapa11=1`)
 
+Todos os 41 domínios, nos 3 níveis (123 GLB, ~0,5 / 0,8 / 1,1 MB por nível):
+`BLENDER_EXE=... CELULAS=/tmp/celulas.json TMP=/tmp/dom GT=gltf-transform bash todas.sh [id ...]`
+O tipo de relevo vem da família do terreno em data/dominios.json (retalhos, cidade, ilhas, cânions, terra morta,
+dunas, lava, muralha do Escudo); a semente é o número do domínio no mapa. Os passos um a um estão abaixo.
+
 Cada peça é feita no Blender 5.3.1 sobre a **mesma célula** que `assets/js/montagem.js` usa (`celulas(nivel)`),
 então mapa e montagem continuam com os mesmos dados. Sem o GLB, o site usa a peça feita no navegador.
 

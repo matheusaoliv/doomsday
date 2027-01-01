@@ -26,7 +26,7 @@ const E6 = new URLSearchParams(location.search).get('etapa6') !== '0';   // etap
 const E4 = new URLSearchParams(location.search).get('etapa4') !== '0';   // etapa 4 ligada; ?etapa4=0 mostra a anterior
 const E3 = new URLSearchParams(location.search).get('etapa3') !== '0';   // etapa 3 ligada; ?etapa3=0 mostra a anterior
 const E7 = new URLSearchParams(location.search).get('etapa7') !== '0';   // etapa 7 ligada (Terra em esfera com mapas Solar System Scope, CC BY 4.0); ?etapa7=0 mostra a anterior
-const E11 = new URLSearchParams(location.search).get('etapa11') === '1';   // etapa 11 em teste: 3 peças do Blender na montagem e no mapa
+const E11 = new URLSearchParams(location.search).get('etapa11') === '1';   // etapa 11 em teste: as peças dos 41 domínios feitas no Blender na montagem e no mapa
 const E2 = new URLSearchParams(location.search).get('etapa2') !== '0';   // etapa 2 ligada; ?etapa2=0 mostra a versão anterior para comparar
 
 // ---------------------------------------------------------------- cenas

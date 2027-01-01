@@ -55,7 +55,59 @@ def doomgard(p):        # planalto de pedra em degraus, paredões entre os níve
     c = mix(hexc(0x5a6a62), hexc(0x93ab9c), fbm(p, 24, 4) * .6 + m * .4)
     return h, c
 
-RELEVO = {'greenland': greenland, 'limbo': limbo, 'doomgard': doomgard}[ID]
+# os outros domínios, pelo tipo de terreno do data/dominios.json (as mesmas famílias de TERRENO em montagem.js)
+import os
+D = next(x for x in json.load(open(os.path.join(os.path.dirname(__file__), '../../../data/dominios.json')))['dominios'] if x['id'] == ID)
+NUM = D['numero_no_mapa'] or 0; O = NUM * 3.7; CLIMA = D.get('clima') or ''
+
+def lat(p): return math.degrees(math.asin(max(-1, min(1, p.y))))
+def neve(p, c):         # neve perto dos polos
+    l = abs(lat(p)); return mix(c, hexc(0xdfe6ea), ss(48, 60, l + fbm(p, 9) * 8)) if l > 46 else c
+
+PAL = [[0x4b6b2f, 0x7a7d34, 0x35553a], [0x8a6a32, 0xa58a45, 0x5e5a2c], [0x5a6b3a, 0x7c8a55, 0x44503a],
+       [0x6a4f45, 0x8a7055, 0x4a3c36], [0x3d5f4a, 0x5d7f5a, 0x2c4a3e]]
+def retalhos(p):        # lavouras: talhões irregulares com cerca viva escura; crateras na guerra, teias nos aranhas
+    pal = [0x3f6a2a, 0x6f7a2e, 0x2f5a3a] if ID == 'doomstadt' else PAL[NUM % 5]
+    d, cel = noise.voronoi(p * 38 + Vector((O, 0, 0)), distance_metric='DISTANCE')
+    k = int(abs(cel[0].x * 7.31 + cel[0].y * 3.17 + cel[0].z * 5.13) * 10) % 3
+    borda = 1 - ss(0, .05, d[1] - d[0])
+    c = mix(hexc(pal[k]), hexc(0x1f2a18), borda * .7)
+    h = .010 + .010 * macro(p) + .0015 * (k - 1) * (1 - borda)
+    if 'guerra' in CLIMA:
+        cr = ss(.6, .7, fbm(p, 30, O)); c = mix(c, hexc(0x1c1612), cr * .85); h -= cr * .004
+    if 'aranha' in CLIMA and abs(math.sin((p.x + p.z) * 140) * math.sin(p.y * 140)) < .06: c = mix(c, hexc(0xd8d8d0), .7)
+    return h, neve(p, c)
+
+def cidade(p):          # quarteirões em degraus, vidro escuro, janelas na cor do domínio
+    q = [math.floor(x * 60) for x in p]; b = (math.sin(q[0] * 127.1 + q[1] * 311.7 + q[2] * 74.7 + NUM) * 43758.5453) % 1
+    torre = b > .4
+    h = .010 + .004 * macro(p) + (b * .026 if torre else 0)
+    c = mix(hexc(0x1c2630) if torre else hexc(0x2b2f35), hexc(int(D['cor'][1:], 16)), .55 if b > .85 else .08)
+    return h, c
+
+def ilhas(p):           # ilhas num mar raso
+    n = fbm(p, 7, O) * .6 + macro(p) * .4; ilha = max(0, n - .5) / .5
+    if ilha <= 0: return .006, mix(hexc(0x1d6f80), hexc(0x0c3a4a), .5 - n * .5)
+    return .008 + ilha * .045, mix(hexc(0xb59e6a), hexc(0x5d6b4a), ss(.15, .4, ilha))
+
+def canions(p):         # degraus vermelhos (o --terrace da ferramenta); fundo verde onde o clima é selva
+    m = macro(p); h = .010 + .034 * m
+    c = mix(hexc(0x6e2a1c), hexc(0xc0643a), m + fbm(p, 30, O) * .15)
+    if 'selva' in CLIMA: c = mix(c, hexc(0x2f5a2a), 1 - ss(.15, .3, m))
+    return h, c
+
+def morta(p):           # terra morta: cinza esverdeado, rachado
+    d, _ = noise.voronoi(p * 30 + Vector((O, 0, 0)), distance_metric='DISTANCE')
+    r = 1 - ss(0, .04, d[1] - d[0])
+    return .010 + .010 * macro(p) - r * .003, mix(mix(hexc(0x5d6358), hexc(0x8a9086), fbm(p, 20, O)), hexc(0x1e201c), r * .8)
+
+def muralha(p):         # o Escudo: muralha alta de blocos de pedra
+    q = [math.floor(x * 80) for x in p]; b = (math.sin(q[0] * 12.9 + q[1] * 78.2 + q[2] * 37.7) * 43758.5453) % 1
+    return .045 + .008 * macro(p) + (.006 if b > .5 else 0), mix(hexc(0x8a8478), hexc(0x5a564e), b * .6 + fbm(p, 25) * .4)
+
+FAMILIA = {'dunas ocre': greenland, 'fendas de lava': limbo, 'torres de vidro e neon': cidade, 'ilhas e mar': ilhas,
+           'cânions vermelhos': canions, 'terra morta cinzenta': morta}
+RELEVO = {'greenland': greenland, 'limbo': limbo, 'doomgard': doomgard, 'shield': muralha}.get(ID) or FAMILIA.get(D['visual'], retalhos)
 
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)   # cena vazia (tira o cubo, a luz e a câmera)
 tris = json.load(open(celulas))[str(NIVEL)][ID]
@@ -94,10 +146,14 @@ for v in me.vertices:
     d = v.co.normalized(); p3 = Vector((d.x, d.z, -d.y))   # de volta ao sistema do site para o ruído
     h, _ = RELEVO(p3); v.co = d * (R + h)
 # reduz ao alvo (as bordas ficam como estão para encaixar nos vizinhos)
-bm = bmesh.new(); bm.from_mesh(me); nb = sum(e.is_boundary for e in bm.edges); bm.free()
-TOPO = min(ALVO, 4850 - 2 * nb)          # o paredão gasta 2 triângulos por aresta de borda
-m = ob.modifiers.new('red', 'DECIMATE'); m.ratio = TOPO / len(me.polygons); m.use_collapse_triangulate = True
-bpy.ops.object.modifier_apply(modifier='red')
+# o paredão gasta 2 triângulos por aresta de borda; a borda também encolhe ao reduzir, então reduz em passos
+topo = ALVO
+for _ in range(5):
+    m = ob.modifiers.new('red', 'DECIMATE'); m.ratio = min(1, topo / len(me.polygons)); m.use_collapse_triangulate = True
+    bpy.ops.object.modifier_apply(modifier='red')
+    bm = bmesh.new(); bm.from_mesh(me); nb = sum(e.is_boundary for e in bm.edges); bm.free()
+    if len(me.polygons) + 2 * nb <= 4700: break
+    topo = max(len(me.polygons) * .5, 4650 - 2 * nb * .8)
 
 # paredão: cada aresta de borda desce até 0,9 do raio, como em montagem.js
 bm = bmesh.new(); bm.from_mesh(me)
@@ -131,7 +187,7 @@ for v in me.vertices:
         c = mix(pedra, hexc(0x4a3428), ss(R * .9, R, r))
     else:
         _, c = RELEVO(Vector((d.x, d.z, -d.y)))
-        if ID == 'doomgard':
+        if RELEVO in (doomgard, canions, muralha):
             inc = 1 - abs(v.normal.normalized().dot(d))
             c = mix(c, hexc(0x262e2a), ss(.15, .45, inc))
     ca.data[v.index].color = (*c, 1)
@@ -143,7 +199,7 @@ ncor = nt.nodes.new('ShaderNodeVertexColor'); ncor.layer_name = 'Cor'
 nt.links.new(ncor.outputs['Color'], bsdf.inputs['Base Color']); bsdf.inputs['Roughness'].default_value = .9
 me.materials.append(mat)
 # lava: as faces das fendas vão para um material que emite luz (o brilho do site pega o que passa de 1)
-if ID == 'limbo':
+if RELEVO is limbo:
     lava = bpy.data.materials.new('Lava'); lava.use_nodes = True
     lb = lava.node_tree.nodes['Principled BSDF']; lc = lava.node_tree.nodes.new('ShaderNodeVertexColor'); lc.layer_name = 'Cor'
     lava.node_tree.links.new(lc.outputs['Color'], lb.inputs['Base Color'])
