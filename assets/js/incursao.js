@@ -27,7 +27,8 @@ const E4 = new URLSearchParams(location.search).get('etapa4') !== '0';   // etap
 const E3 = new URLSearchParams(location.search).get('etapa3') !== '0';   // etapa 3 ligada; ?etapa3=0 mostra a anterior
 const E7 = new URLSearchParams(location.search).get('etapa7') !== '0';   // etapa 7 ligada (Terra em esfera com mapas Solar System Scope, CC BY 4.0); ?etapa7=0 mostra a anterior
 const E11 = new URLSearchParams(location.search).get('etapa11') !== '0';   // etapa 11 ligada: as peças dos 41 domínios feitas no Blender; ?etapa11=0 mostra as anteriores
-const E14 = new URLSearchParams(location.search).get('etapa14') === '1';   // etapa 14 em teste: cinema, item 1 (sombra de contato do castelo)
+const E14 = new URLSearchParams(location.search).get('etapa14') !== '0';   // etapa 14 aprovada: sombra de contato do castelo e castelo em terra firme
+const E15 = new URLSearchParams(location.search).get('etapa15') === '1';   // etapa 15 em teste: cinema, item 2 (cor de filme)
 const E13 = new URLSearchParams(location.search).get('etapa13') !== '0';   // etapa 13 ligada: entrar num domínio a partir do mapa; ?etapa13=0 tira o botão
 const E12 = new URLSearchParams(location.search).get('etapa12') !== '0';   // etapa 12 ligada: montagem pela rolagem com paradas e câmera só pelo tempo; ?etapa12=0 mostra a anterior
 const E2 = new URLSearchParams(location.search).get('etapa2') !== '0';   // etapa 2 ligada; ?etapa2=0 mostra a versão anterior para comparar
@@ -386,6 +387,36 @@ const fmt = new Intl.NumberFormat('pt-BR');
 // pós-processamento de cinema (níveis 1 e 2): brilho só no que é quente (> 1) + acabamento num passe só
 // (aberração nas bordas, granulação, vinheta, sombras frias e luzes quentes). Nível 0 desenha direto.
 let composer = null, finish = null, bloom = null;
+// etapa 15, cor de filme: sombra azul-petróleo, luz âmbar, curva em S suave, preto de película e brilho que não estoura.
+// Recebe a cor já em tela (alvo sRGB, sem o ACES) e é a mesma conta no passe de acabamento e no atalho abaixo.
+const COR_FILME = `vec3 corFilme(vec3 c, float comp) {
+  c = clamp(mix(c, c * 1.12 + .012, comp), 0., 4.);   // comp 1: a mesma compensação de exposição do acabamento
+  vec3 e = max(c - .8, 0.), x = min(c, .8) + .2 * (1. - exp(-e / .2));   // ombro: acima de .8 entra devagar e o branco ainda chega perto de 1
+  float L = dot(x, vec3(.2126, .7152, .0722));
+  x *= mix(vec3(.9, 1.01, 1.09), vec3(1.07, 1., .88), smoothstep(.08, .7, L));
+  x = clamp(x, 0., 1.); x = mix(x, x * x * (3. - 2. * x), .28 * smoothstep(.2, .5, x));   // S só dos meios para cima: o escuro do mapa não afunda
+  float L2 = dot(x, vec3(.2126, .7152, .0722));
+  x = mix(vec3(L2), x, 1.08 - .2 * smoothstep(.7, 1., L2));   // um pouco mais de cor nos meios, menos nas luzes
+  return x * .965 + vec3(.016, .018, .024);   // preto de película, levemente frio
+}`;
+// quadros que não passam pelo acabamento (nível 0 e cenas no chão): desenham na tela como antes; depois o quadro
+// pronto é copiado e volta pela cor de filme. Assim o ACES e os shaders do site ficam exatamente como eram.
+const camCor = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); camCor.position.z = .5;
+let texCor = null, quadCor = null;
+function corFim() {
+  if (!E15) return;
+  const v = renderer.getDrawingBufferSize(new THREE.Vector2());
+  if (!texCor || texCor.image.width !== v.x || texCor.image.height !== v.y) {
+    texCor?.dispose(); texCor = new THREE.FramebufferTexture(v.x, v.y);
+    if (!quadCor) { quadCor = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: null } }, vertexShader: PLANE_VS,
+      fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; ${COR_FILME}
+      void main(){ gl_FragColor = vec4(corFilme(texture2D(tDiffuse, vUv).rgb, 0.), 1.); }`, toneMapped: false, depthTest: false, depthWrite: false }));
+      quadCor.frustumCulled = false; }
+    quadCor.material.uniforms.tDiffuse.value = texCor;
+  }
+  renderer.copyFramebufferToTexture(texCor);
+  renderer.render(quadCor, camCor);
+}
 function montarPos() {
   // alvo já em sRGB: os materiais padrão saem como na tela e os shaders do site (que já escrevem cor de tela) não são convertidos de novo
   composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, colorSpace: THREE.SRGBColorSpace }));
@@ -393,14 +424,16 @@ function montarPos() {
   const sp = new RenderPass(space, cam); sp.clear = false; composer.addPass(sp);
   bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), nivel === 2 ? .45 : .35, .5, .9);
   composer.addPass(bloom);
-  finish = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uCA: { value: .0015 }, uGrain: { value: .035 } }, vertexShader: PLANE_VS,
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float uT, uCA, uGrain; varying vec2 vUv;
+  finish = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uCA: { value: .0015 }, uGrain: { value: .035 }, uFilme: { value: E15 ? 1 : 0 } }, vertexShader: PLANE_VS,
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float uT, uCA, uGrain, uFilme; varying vec2 vUv; ${COR_FILME}
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main(){ vec2 d = vUv - .5; float r = dot(d, d);
       vec3 c = vec3(texture2D(tDiffuse, vUv - d * uCA * r * 8.).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv + d * uCA * r * 8.).b);
       float l = dot(c, vec3(.299, .587, .114));
-      c = mix(c * vec3(.93, 1., 1.06), c * vec3(1.05, 1., .94), smoothstep(.15, .75, l));
-      c = c * 1.12 + .012;   // compensa a exposição (sem o ACES da tela)
+      if (uFilme < .5) {
+        c = mix(c * vec3(.93, 1., 1.06), c * vec3(1.05, 1., .94), smoothstep(.15, .75, l));
+        c = c * 1.12 + .012;   // compensa a exposição (sem o ACES da tela)
+      } else c = corFilme(c, 1.);
       c *= mix(.72, 1., smoothstep(.62, .12, r * 2.));
       c += (h(vUv * 1000. + fract(uT)) - .5) * uGrain;
       gl_FragColor = vec4(c, 1.); }` });
@@ -409,7 +442,7 @@ function montarPos() {
 const usaPos = nivel > 0 && new URLSearchParams(location.search).get('pos') !== '0';
 if (usaPos) montarPos();
 function desenhar(t, abalo = 0) {
-  if (!composer) { renderer.render(bgScene, cam); renderer.render(space, cam); return; }
+  if (!composer) { renderer.render(bgScene, cam); renderer.render(space, cam); corFim(); return; }
   finish.uniforms.uT.value = reduce ? 0 : t;
   finish.uniforms.uCA.value = .0015 + abalo * .006;
   composer.render();
@@ -526,6 +559,7 @@ function frame() {
   if (E6) som.estado(kind === 'ground' ? CHAO_3D[gType] : 'espaco');
 
   if (kind === 'ground' && CHAO_3D[gType] && chao3d.render(CHAO_3D[gType], t, k, reduce, fx2 && ceuDe(t, gType))) {
+    corFim();
     fx2?.esconder();
     hud.classList.remove('is-on');
     requestAnimationFrame(frame); return;
@@ -538,7 +572,7 @@ function frame() {
     earthSky.position.set(gType % 2 ? -3 : 3, 3 + grow, -26);
     earthSky.userData.model.rotation.y = t * .01 + 2;
     earthSky.userData.atmoU.uI.value = gType >= 4 ? .4 : 1;
-    renderer.render(ground, gCam);
+    renderer.render(ground, gCam); corFim();
     hud.classList.remove('is-on');
     requestAnimationFrame(frame); return;
   }
