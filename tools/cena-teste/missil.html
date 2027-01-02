@@ -1,0 +1,18 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Míssil (etapa 16)</title>
+<style>html,body{margin:0;background:#e08a62}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../../assets/vendor/three/three.module.js","three/addons/":"../../assets/vendor/three/addons/"}}</script>
+</head><body><script type="module">
+// Etapa 16 (teste): o míssil do Blender de perto, com a luz das cenas no chão (vermelha da outra Terra + sol baixo)
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; document.body.append(r.domElement);
+const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .1, 500);
+s.add(new THREE.HemisphereLight(0x6a5a6a, 0x2a1408, 1.1));
+const a = new THREE.DirectionalLight(0xff6448, 1.7); a.position.set(-3, 2, -5); const b = new THREE.DirectionalLight(0xffd8b0, 1.3); b.position.set(6, 1, 3); s.add(a, b);
+const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('../../assets/models/missil.glb');
+g.scene.traverse((o) => { if (o.isMesh) o.material.vertexColors = true; });
+const giro = +(new URLSearchParams(location.search).get('giro') ?? .6);
+g.scene.rotation.y = giro; s.add(g.scene); c.position.set(0, 12, 60); c.lookAt(0, 12, 0);
+r.render(s, c); document.body.dataset.pronto = 1;
+</script></body></html>

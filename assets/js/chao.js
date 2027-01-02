@@ -7,7 +7,8 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import './harbour-water.js';
 import { margem } from './margem.js';
-import { terreno8 } from './terreno8.js';   // água com reflexo pela profundidade e ondas em camadas (skill 3d-harbour-water)
+import { terreno8 } from './terreno8.js';
+import { lancamentos } from './missil.js';   // etapa 16: mísseis do Blender, decolagem e trajetória   // água com reflexo pela profundidade e ondas em camadas (skill 3d-harbour-water)
 
 const AGUA = 9;                       // altura da água do lago (tools/blender/lago/montar.py: AGUA)
 const EARTH_DIR = new THREE.Vector3(.38, .44, -1).normalize();   // de onde vem a outra Terra (alto, à direita)
@@ -40,6 +41,7 @@ const E8 = new URLSearchParams(location.search).get('etapa8') !== '0', NOVAS = [
 const E9 = new URLSearchParams(location.search).get('etapa9') !== '0';
 // etapa 10 em teste: casas (vila do deserto, bairros da cidade, beira do lago, base de pesquisa no gelo)
 const E10 = new URLSearchParams(location.search).get('etapa10') === '1';
+const E16 = new URLSearchParams(location.search).get('etapa16') === '1';   // etapa 16 em teste: mísseis novos
 const modelo = (n, low) => `assets/models/${n}${E8 && NOVAS.includes(n) ? '-e8' : ''}${E9 && n === 'cidade' ? (E10 ? '-e10' : '-e9') : ''}${E5 && low ? '-cel' : ''}.glb`;
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const dirN = (x, y, z) => v3(x, y, z).normalize();
@@ -205,7 +207,8 @@ function deserto(low, pronto) {
     // vento: areia correndo rente às dunas, da direita para a esquerda
     const areia = particulas(low ? 500 : 1400, v3(carro.x - 220, carro.y - 6, carro.z - 120), v3(440, 30, 260), v3(-38, 0, 6), 0xe0b07a, 2.4, .7);
     // os governos respondem: três foguetes saem de trás das dunas em direção à outra Terra
-    const foguetes = rastros(c.scene, [[-900, 0, -1700, 0], [-300, 0, -2100, .12], [400, 0, -1500, .24]], c.o.dir[0], 0xffe6c8);
+    const foguetes = E16 ? lancamentos(c.scene, [[-900, -1700, 0], [-300, -2100, .12], [400, -1500, .24]], c.o.dir[0], chao, { low, fria: 0xd8c4b0 })
+      : rastros(c.scene, [[-900, 0, -1700, 0], [-300, 0, -2100, .12], [400, 0, -1500, .24]], c.o.dir[0], 0xffe6c8);
     c.scene.add(farol, areia);
     if (E10) {   // vila: uma fileira de casas térreas atrás do carro e outra mais rala atrás, de frente para a estrada
       const vila = [];
@@ -213,7 +216,7 @@ function deserto(low, pronto) {
       [-60, -25, 15, 50, 85].forEach((dx, i) => vila.push([`Terrea${1 + (i + 2) % 5}`, carro.x + dx, carro.z - 66, .05]));
       casas(c, vila, chao);
     }
-    c.update = (t, e) => { areia.material.uniforms.uTime.value = t; crescer(foguetes, e); };
+    c.update = (t, e, _n, still) => { areia.material.uniforms.uTime.value = t; E16 ? foguetes.update(t, e, still) : crescer(foguetes, e); };
     pronto(c);
   });
 }
@@ -249,9 +252,10 @@ function gelo(low, pronto) {
     const brilho = new THREE.PointLight(0xff3020, 300, 120);
     brilho.position.copy(est).add(v3(-14, 18, -2));            // a luz do mastro
     const neve = particulas(low ? 500 : 1200, v3(est.x - 250, est.y - 4, est.z - 150), v3(400, 40, 260), v3(-14, -3, 4), 0xdbe8ff, 1.4, .8);
-    const foguete = rastros(c.scene, [[-260, 0, -1100, .1]], c.o.dir[0], 0xd8f2ff);   // a última tentativa
+    const foguete = E16 ? lancamentos(c.scene, [[-260, -1100, .1]], c.o.dir[0], chao, { low, fria: 0xd4dcea, vento: [-30, 0, 10] })   // a última tentativa
+      : rastros(c.scene, [[-260, 0, -1100, .1]], c.o.dir[0], 0xd8f2ff);
     c.scene.add(brilho, neve);
-    c.update = (t, e) => { u.uTime.value = t; u.uE.value = e; neve.material.uniforms.uTime.value = t; crescer(foguete, e); brilho.intensity = 300 * (.5 + .5 * Math.sign(Math.sin(t * 3))); };
+    c.update = (t, e, _n, still) => { u.uTime.value = t; u.uE.value = e; neve.material.uniforms.uTime.value = t; E16 ? foguete.update(t, e, still) : crescer(foguete, e); brilho.intensity = 300 * (.5 + .5 * Math.sign(Math.sin(t * 3))); };
     pronto(c);
   });
 }
@@ -414,7 +418,7 @@ export function criarChao(renderer, earth, low) {
       const rv = ceu ? ceu.v : 0;   // relâmpago (etapa 2)
       c.skyU.uRaio.value = rv; c.raio.intensity = rv * 3.2;
       if (ceu) c.raio.position.set(ceu.lado * 600, 900, -400).add(c.cam.position);
-      c.update(t, e, nome);
+      c.update(t, e, nome, still);
       renderer.render(c.scene, c.cam);
       return true;
     },
