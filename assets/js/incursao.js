@@ -27,6 +27,7 @@ const E4 = new URLSearchParams(location.search).get('etapa4') !== '0';   // etap
 const E3 = new URLSearchParams(location.search).get('etapa3') !== '0';   // etapa 3 ligada; ?etapa3=0 mostra a anterior
 const E7 = new URLSearchParams(location.search).get('etapa7') !== '0';   // etapa 7 ligada (Terra em esfera com mapas Solar System Scope, CC BY 4.0); ?etapa7=0 mostra a anterior
 const E11 = new URLSearchParams(location.search).get('etapa11') !== '0';   // etapa 11 ligada: as peças dos 41 domínios feitas no Blender; ?etapa11=0 mostra as anteriores
+const E14 = new URLSearchParams(location.search).get('etapa14') === '1';   // etapa 14 em teste: cinema, item 1 (sombra de contato do castelo)
 const E13 = new URLSearchParams(location.search).get('etapa13') !== '0';   // etapa 13 ligada: entrar num domínio a partir do mapa; ?etapa13=0 tira o botão
 const E12 = new URLSearchParams(location.search).get('etapa12') !== '0';   // etapa 12 ligada: montagem pela rolagem com paradas e câmera só pelo tempo; ?etapa12=0 mostra a anterior
 const E2 = new URLSearchParams(location.search).get('etapa2') !== '0';   // etapa 2 ligada; ?etapa2=0 mostra a versão anterior para comparar
@@ -770,7 +771,7 @@ addEventListener('touchstart', () => tocando && parar(), { passive: true });
 
 // legendas da montagem: nome, governante, origem e confiança vêm do arquivo de dados (nada inventado aqui)
 if (E3) renderer.localClippingEnabled = true;   // castelo: obra cortada pelo plano que sobe
-criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel, reduce, e3: E3, e4: E4, e5: E5, e11: E11, e12: E12, terra: DIA }).then((m) => {
+criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel, reduce, e3: E3, e4: E4, e5: E5, e11: E11, e12: E12, e14: E14, terra: DIA }).then((m) => {
   if (E3) window.bwMont = m;   // só no teste: a conferência de 100% é chamada pelo script de prova
   const ol = $('monCaps');
   for (const { s: n, html } of m.legendas) { const li = document.createElement('li'); li.dataset.s = n; li.innerHTML = html; ol.append(li); }

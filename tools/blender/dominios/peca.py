@@ -225,11 +225,24 @@ sc.world = sc.world or bpy.data.worlds.new('W')
 sc.render.bake.target = 'VERTEX_COLORS'
 me.color_attributes.active_color = ao
 sc.cycles.bake_type = 'AO'
+# OCLUSOR (opcional): forma de um objeto feito no site (o castelo da Doomstadt) entra só numa 2ª assada. A razão entre as duas
+# assadas é a sombra que só ele faz; ela é reforçada (expoente) para o pé das muralhas assentar no chão. Depois é apagado.
 bpy.ops.object.bake(type='AO', target='VERTEX_COLORS')
-# junta: cor final = cor x sombra (forte nas fendas e ao pé dos paredões)
+so = [ao.data[i].color[0] for i in range(len(me.vertices))]            # oclusão só do relevo
+razao = [1.0] * len(so)
+ocl = os.environ.get('OCLUSOR')
+if ocl and os.path.exists(ocl):
+    antes = set(bpy.data.objects)
+    bpy.ops.wm.obj_import(filepath=ocl)   # OBJ em Y para cima (coordenadas do site); o importador converte para Z para cima
+    oclusores = [o for o in bpy.data.objects if o not in antes]
+    bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.bake(type='AO', target='VERTEX_COLORS')
+    razao = [max(.2, min(1, ao.data[i].color[0] / max(so[i], 1e-3))) ** 2.5 for i in range(len(so))]
+    for o in oclusores: bpy.data.objects.remove(o, do_unlink=True)
+# junta: cor final = cor x sombra (forte nas fendas e ao pé dos paredões) x sombra do oclusor
 for i, v in enumerate(me.vertices):
-    o = ao.data[i].color[0]; c = ca.data[i].color
-    k = .35 + .65 * o
+    c = ca.data[i].color
+    k = (.35 + .65 * so[i]) * razao[i]
     ca.data[i].color = (c[0] * k, c[1] * k, c[2] * k, 1)
 me.color_attributes.remove(ao)
 me.color_attributes.active_color = me.color_attributes['Cor']

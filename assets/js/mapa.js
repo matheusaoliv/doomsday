@@ -192,7 +192,7 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false, e6 = false, e13 = f
   const irParada = (k) => { if (!ride) return; k = THREE.MathUtils.clamp(k, 0, ride.paradas.length - 1); if (k === Math.round(ride.alvo)) return; ride.alvo = k; if (reduce) ride.t = k; textoParada(); if (e6) som.tocar('capitulo'); caixaE.querySelector(k === ride.paradas.length - 1 ? '[data-a="sair"]' : '[data-a="prox"]')?.focus({ preventScroll: true }); };
   function entrar(id) {
     const p = porId.get(id); if (!p || !ENTRADA[id]) return;
-    const c = p.centro;
+    const c = p.foco || p.centro;   // dentro do domínio a câmera mira o castelo, não o número do mapa
     ride = { id, t: 0, alvo: 0, paradas: ENTRADA[id] };
     yaw = -Math.atan2(c.x, c.z); pitch = Math.asin(THREE.MathUtils.clamp(c.y, -1, 1)); alvo = null;
     ride.de = { dist, inc: incl };   // a 1ª parada parte de onde a câmera estava
@@ -410,7 +410,7 @@ export function iniciarMapa({ mont, cam, reduce, e4 = false, e6 = false, e13 = f
       });
       if (ride) {   // etiquetas presas a um ponto do chão do domínio; só aparecem com a câmera parada na parada delas
         const par = ride.paradas[Math.round(ride.alvo)], parado = Math.abs(ride.t - ride.alvo) < .04 && (ride.chegou ?? 1) >= 1;
-        const c = porId.get(ride.id).centro, eu = new THREE.Vector3(0, 1, 0).cross(c).normalize(), ev = c.clone().cross(eu).normalize();
+        const c = porId.get(ride.id).foco || porId.get(ride.id).centro, eu = new THREE.Vector3(0, 1, 0).cross(c).normalize(), ev = c.clone().cross(eu).normalize();
         [...etqs.children].forEach((el, j) => {
           const e = par.etiquetas[j];
           v.copy(c).addScaledVector(eu, e.u).addScaledVector(ev, e.v).normalize().multiplyScalar(1 + e.h).applyQuaternion(q).project(cam);

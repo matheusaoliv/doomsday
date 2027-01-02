@@ -19,9 +19,9 @@ function contorno(geo) {
   }
   return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(seg, 3));
 }
-async function geoBlender(id, nivel) {
+async function geoBlender(id, nivel, sufixo = '') {
   gltf ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const sc = (await gltf.loadAsync(new URL(`../models/dominios/${id}-n${nivel}.glb`, import.meta.url).href)).scene;
+  const sc = (await gltf.loadAsync(new URL(`../models/dominios/${id}${sufixo}-n${nivel}.glb`, import.meta.url).href)).scene;
   sc.updateMatrixWorld(true);
   let geo = null, lava = null;   // meshopt guarda a escala no nó: a geometria leva a matriz junto
   sc.traverse((o) => {
@@ -277,7 +277,7 @@ export async function celulas(nivel) {
   return { dados, ...dividir(seeds, [28, 36, 44][nivel]) };
 }
 
-export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel = low ? 0 : 2, reduce, e3 = false, e4 = false, e5 = false, e11 = false, e12 = false, terra = null }) {
+export async function criarMontagem({ space, cam, magma, fireRing, magmaU, low, nivel = low ? 0 : 2, reduce, e3 = false, e4 = false, e5 = false, e11 = false, e12 = false, e14 = false, terra = null }) {
   const { dados, tris, viz } = await celulas(nivel);
   const grupo = new THREE.Group();
   grupo.visible = false;
@@ -367,6 +367,10 @@ if (uMapa > 0.) {
     const meus = tris.filter((t) => t[3] === d.id);
     if (!meus.length) { console.warn('domínio sem área', d.id); continue; }
     const centro = d.id === 'shield' ? new THREE.Vector3(0, -.73, .68).normalize() : dirLL(d.posicao.lat, d.posicao.lon);
+    // firme: o meio da terra firme da célula (centróide pela área). O castelo fica aqui: no centro dos dados a terra até o mar
+    // é menor que o castelo e a muralha do sul ficava em cima da água. O número do mapa continua no centro dos dados.
+    // etapa 14 (teste): só com ?etapa14=1, até o ok
+    const firme = !e14 ? centro : meus.reduce((s, [a, b, c]) => s.addScaledVector(a.clone().add(b).add(c), b.clone().sub(a).cross(c.clone().sub(a)).length()), new THREE.Vector3()).normalize();
     const g = new THREE.Group(); g.add(peca(meus, terreno(d), e5 && low ? soloUm(solo(d)) : solo(d)), clima(d, centro, e3, e11)); grupo.add(g);
     // etapa 3: contorno que chega primeiro, já na posição final (3d-construction-sequence); fica fora do grupo que voa
     let fio = null;
@@ -374,7 +378,8 @@ if (uMapa > 0.) {
       fio = new THREE.LineSegments(new THREE.EdgesGeometry(g.children[0].geometry, 35), new THREE.LineBasicMaterial({ color: 0xffc07a, transparent: true, opacity: 0, depthWrite: false }));
       fio.visible = false; grupo.add(fio);
     }
-    if (e11) trocas.push(geoBlender(d.id, nivel).then(({ geo, lava }) => {
+    // etapa 14 (teste): Doomstadt com a sombra de contato do castelo assada no Blender
+    if (e11) trocas.push(geoBlender(d.id, nivel, e14 && d.id === 'doomstadt' ? '-sombra' : '').then(({ geo, lava }) => {
       const m = g.children[0], w = e5 && low ? soloUm(solo(d)) : solo(d), n = geo.attributes.position.count;   // o mesmo relevo fotográfico do mapa
       const a = new Float32Array(n * 4), l = new Float32Array(n).fill(w[4]);
       for (let i = 0; i < n; i++) a.set(w.slice(0, 4), i * 4);
@@ -384,17 +389,17 @@ if (uMapa > 0.) {
       if (castelo) {   // o castelo pousa no chão novo: mede a altura da peça no centro do domínio
         // altura do chão no centro: média dos vértices a menos de 3° dele (o raio contra a malha atravessava o chão)
         const P = geo.attributes.position, w = new THREE.Vector3(); let soma = 0, n = 0;
-        for (let i = 0; i < P.count; i++) { w.fromBufferAttribute(P, i); if (w.length() > R * .95 && w.angleTo(centro) < .052) { soma += w.length(); n++; } }
-        if (n) castelo.grupo.position.copy(centro).multiplyScalar(soma / n - .8 * .024);
+        for (let i = 0; i < P.count; i++) { w.fromBufferAttribute(P, i); if (w.length() > R * .95 && w.angleTo(firme) < .052) { soma += w.length(); n++; } }
+        if (n) castelo.grupo.position.copy(firme).multiplyScalar(soma / n - .8 * .024);
       }
       if (fio) { fio.geometry.dispose(); fio.geometry = contorno(geo); }
     }).catch((e) => console.warn('peça do Blender não carregou', d.id, e)));   // sem o arquivo, fica a peça do navegador
     let castelo = null;
     if (e3 && d.id === 'doomstadt') {
       castelo = criarCastelo({ morro: false });
-      const h = terreno(d)(centro).h;
-      castelo.grupo.position.copy(centro).multiplyScalar(R + h - .8 * .024);   // a base (y = .8) encosta no chão do domínio
-      castelo.grupo.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), centro);
+      const h = terreno(d)(firme).h;
+      castelo.grupo.position.copy(firme).multiplyScalar(R + h - .8 * .024);   // a base (y = .8) encosta no chão do domínio
+      castelo.grupo.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), firme);
       castelo.grupo.scale.setScalar(.024);
       g.add(castelo.grupo); castelo.construir(0);
     }
@@ -403,7 +408,7 @@ if (uMapa > 0.) {
     // etapa 12: cada peça vem de fora em linha reta, pela própria direção (a vista explodida ao contrário), quase sem girar
     const de = e12 ? centro.clone().multiplyScalar(2.6) : centro.clone().multiplyScalar(5).add(new THREE.Vector3(Math.sin(n * 2.3), .8, Math.cos(n * 1.7) + 1.5));
     const giro = new THREE.Quaternion().setFromEuler(e12 ? new THREE.Euler(.35 * (n % 2 ? 1 : -1), .25, 0) : new THREE.Euler(2.4 + n, 1.1 * n, .6));
-    pecas.push({ id: d.id, dado: d, g, centro, de, giro, vez: vezes.get(d.id), viz: [...(viz.get(d.id) || [])], pulso: 0, fio, castelo });
+    pecas.push({ id: d.id, dado: d, g, centro, foco: castelo ? firme : centro, de, giro, vez: vezes.get(d.id), viz: [...(viz.get(d.id) || [])], pulso: 0, fio, castelo });
     await new Promise((r) => setTimeout(r));          // um respiro por peça: a incursão não trava enquanto o planeta é montado
   }
   const porId = new Map(pecas.map((p) => [p.id, p]));
@@ -461,7 +466,7 @@ if (uMapa > 0.) {
   await Promise.all(trocas);
   return {
     legendas,
-    pecas: pecas.map((p) => ({ id: p.id, dado: p.dado, centro: p.centro, viz: p.viz })),
+    pecas: pecas.map((p) => ({ id: p.id, dado: p.dado, centro: p.centro, foco: p.foco, viz: p.viz })),
     esconder() { grupo.visible = false; ar.visible = false; topoU.uMapa.value = 0; },
     // etapa 4: qual domínio está sob o raio (dedo, mouse); realce de passar e de escolher; onda a partir do escolhido
     pegar(raio) { const hit = raio.intersectObjects(pecas.map((p) => p.g.children[0]), false)[0]; return hit && pecas.find((p) => p.g.children[0] === hit.object)?.id; },
